@@ -17,7 +17,7 @@ export function buildPlazaDoors({ Group, scene, box, sign, wide = false }) {
     const part = (color, size, distance, y, z = .105) =>
       box(leaf, color, size, [-side * distance, y, z]);
     const middle = width / 2;
-    part(green, [width, height, thickness], middle, height / 2, 0);
+    part(wide ? (side < 0 ? 0x115954 : 0x873d33) : green, [width, height, thickness], middle, height / 2, 0);
     for (const distance of [.10, width - .10]) {
       part(trim, [.16, 2.96, .15], distance, 1.52);
       part(brass, [.028, 2.80, .048], distance, 1.52, .19);
@@ -43,7 +43,7 @@ export function buildPlazaDoors({ Group, scene, box, sign, wide = false }) {
         inset.rotation.z = Math.PI / 4;
       }
     }
-    const plaque = sign(side < 0 ? 'MARKET' : 'ARCADE', 1.34, .27, true);
+    const plaque = sign(wide ? (side < 0 ? 'JUNIPER' : 'LANTERN') : (side < 0 ? 'MARKET' : 'ARCADE'), 1.34, .27, true);
     plaque.position.set(-side * (width - .96), 2.52, .155);
     leaf.add(plaque);
     part(brass, [.12, .34, .06], width - .26, 1.30, .146);

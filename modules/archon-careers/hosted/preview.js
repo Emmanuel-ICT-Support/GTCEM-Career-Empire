@@ -5,7 +5,7 @@ import {createRestaurantProgress} from './restaurant-scene.mjs?v=night-markets-2
 import {restaurants,restaurantProgress} from './noodle-story.mjs?v=night-markets-20261127';
 import {boardView,artBoardView,clampBoardOrbit,boardZoom,boardAim,moveBoardLook,boardWheelInput} from './parallel/gameplay/board-camera.mjs?v=board-look-20261120';
 import {addShowcaseBase,attachShowcaseDetails,updateStaffClothing} from './staff-pieces.mjs?v=night-markets-20261127';
-import { buildPlazaDoors, plazaDoorLayout, posePlazaDoors } from './parallel/gameplay/plaza-doors.mjs';
+import { buildPlazaDoors, plazaDoorLayout, posePlazaDoors } from './parallel/gameplay/plaza-doors.mjs?v=market-gates';
 import * as T from './vendor/three.module.js';
 import { labels, startingPieces, legalMoves, squareName, territoryEffects } from './board-rules.mjs?v=night-markets-20261127';
 
@@ -1418,7 +1418,7 @@ function create() {
 function reset() {
   boardOrbit=null;boardLook=null;lookMode=false;
   cancelAnimationFrame(frame);
-  open=shared;opening=null;motion=null;active=null;artTile=null;artView='board';
+  open=false;opening=null;motion=null;active=null;artTile=null;artView='board';
   el('art-stage').hidden=true;
   if(shared) {
     camera.position.set(boardView.x,boardView.y,boardView.z);
@@ -1438,13 +1438,12 @@ function reset() {
     piece.body.rotation.y=piece.team==='A'?Math.PI:0;
     pose(piece,0);
   }
-  posePlazaDoors(gates,shared?1:0);
+  posePlazaDoors(gates,0);
   controls.replaceChildren();controls.hidden=true;
-  el('unlock').hidden=shared;el('roster').hidden=true;
+  el('unlock').hidden=false;el('unlock').disabled=false;el('unlock').textContent='Open the market gates';el('roster').hidden=true;
   status.textContent=shared?'Select on the board or use Board tools.':'Unlock the Market Arcade shutters.';
   if(shared) {
-    controls.hidden=false;
-    el('board-tools').hidden=false;
+    el('board-tools').hidden=true;
     updateControls();
   }
   for(const restaurant of restaurantViews)restaurant.sync(sharedState?.tiles??{});
@@ -1669,9 +1668,10 @@ function draw(now) {
   if(!reduce)for(const piece of pieces)animateRig(piece,motion?.piece===piece,dt);
   let reveal=open?1:0;
   if(opening!==null) {
-    reveal=reduce?1:Math.min(1,(now-opening)/1550);
+    reveal=reduce?1:Math.min(1,(now-opening)/1950);
     if(reveal===1) {
-      open=true;opening=null;controls.hidden=false;el('roster').hidden=false;
+      open=true;opening=null;controls.hidden=false;el('roster').hidden=shared;
+      if(shared)el('board-tools').hidden=false;
       status.textContent=shared?'Shared city board ready.':'Choose a piece to see its legal moves.';
       updateControls();
     }
@@ -1722,10 +1722,10 @@ function draw(now) {
     const halfFrustum=Math.tan(T.MathUtils.degToRad(camera.fov/2))/camera.zoom;
     const distance=.94*Math.min(height/2,width/camera.aspect)/halfFrustum;
     const lerp=T.MathUtils.lerp;
-    cameraGoal.set(lerp(centre,perthScene?4.4:2.65,eased),
-      lerp(height/2,perthScene?15.3:11.4,eased),
-      lerp(depth+thickness/2+distance,perthScene?4.8:9.65,eased));
-    focusGoal.set(lerp(centre,0,eased),lerp(height/2,.20,eased),lerp(depth,0,eased));
+    cameraGoal.set(lerp(centre,shared?boardView.x:perthScene?4.4:2.65,eased),
+      lerp(height/2,shared?boardView.y:perthScene?15.3:11.4,eased),
+      lerp(depth+thickness/2+distance,shared?boardView.z:perthScene?4.8:9.65,eased));
+    focusGoal.set(lerp(centre,0,eased),lerp(height/2,shared?.75:.20,eased),lerp(depth,shared?-2.2:0,eased));
   }
   const blend=reduce||!open||motion||boardOrbit?1:.18;
   camera.position.lerp(cameraGoal,blend);
@@ -1819,7 +1819,7 @@ async function launch() {
       }
     }
   }
-  catch {status.textContent='This preview requires WebGL. Try opening it in a desktop browser.';}
+  catch {el('unlock').hidden=true;status.textContent='This preview requires WebGL. Try opening it in a desktop browser.';}
 }
 // The room supplies the active roster. Rebuild the sideline from that roster
 // so reconnecting, a support-hub return, and a new round all show the same pieces.

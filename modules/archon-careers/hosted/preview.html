@@ -7,52 +7,12 @@
 #art-stage{margin-top:12px;padding:16px 20px;background:#193640;border:1px solid #527277;border-radius:13px}#art-stage h2{margin:0 0 8px}#art-stage button{margin:6px 8px 0 0}#art-stage p{margin:7px 0}.art-answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.art-answers p{padding:12px;background:#10232b;border-radius:8px}</style>
 <link id="embedded-styles" rel="stylesheet" href="./parallel/gameplay/player.css?v=board-close-20261120" media="not all">
 <main><header><div><small>CAREER EMPIRE · NOODLE RIVALRY</small><h1 id="heading">The Market</h1></div><button id="back" hidden>Back to Market</button></header>
-<div id="menu"></div><div id="scene" hidden><button id="unlock">🔒 Open the arcade shutters</button></div>
+<div id="menu"></div><div id="scene" hidden><button id="unlock" disabled>Loading the Night Markets…</button></div>
 <div id="controls" hidden></div><small id="motion-help">Drag to orbit. In a match, scroll to look; Shift+drag or Look around changes aim. Pinch, Ctrl/Cmd+scroll or +/− zoom. Reset recentres. Click or tap to select.</small><p id="status" role="status"></p>
 <section id="art-stage" hidden aria-live="polite"></section><p id="roster" hidden>Teal · Student A &nbsp; Amber · Student B &nbsp; | &nbsp; EL Electrician · CP Carpenter · NS Nurse · SD Software Developer · RE Renewable Energy Technician · EC Early Childhood Educator</p></main>
 <style>
-#market-entry {position:absolute;inset:0;z-index:3;display:grid;place-items:center;overflow:hidden;background:transparent}
-#market-entry::before,#market-entry::after {content:"";position:absolute;inset:0 50% 0 0;background-image:repeating-linear-gradient(0deg,#10232b66 0 2px,transparent 3px 24px),url('./art/perth-dusk-panorama.jpg');background-size:auto,200% 100%;background-position:left;transition:transform 1.1s ease-in-out}
-#market-entry::after {inset:0 0 0 50%;background-position:right}
-#market-entry.entering::before {transform:translateX(-100%)}
-#market-entry.entering::after {transform:translateX(100%)}
-#market-entry button {position:relative;z-index:1;box-shadow:0 3px 18px #10232b;font-weight:bold}
-#market-entry.entering button {visibility:hidden}
-@media(prefers-reduced-motion:reduce){#market-entry::before,#market-entry::after{transition:none}}
+#unlock{z-index:2;background:#fff0cd;border:2px solid #ba8747;color:#173a36;white-space:nowrap}
+#scene:has(#unlock:disabled){background:#152f35 url('./art/perth-dusk-panorama.jpg') center/cover}
 </style>
-<script>
-if (parent !== window && new URLSearchParams(location.search).has('match')) {
-  const scene = document.getElementById('scene');
-  const unlock = document.getElementById('unlock');
-  unlock.hidden = true;
-  const entrance = document.createElement('div');
-  entrance.id = 'market-entry';
-  const enter = document.createElement('button');
-  enter.disabled = true;
-  enter.textContent = 'Loading the Night Markets…';
-  entrance.append(enter);
-  scene.append(entrance);
-  const status = document.getElementById('status');
-  const observer = new MutationObserver(() => {
-    const tools = document.getElementById('board-tools');
-    if (tools && !tools.hidden && scene.querySelector('canvas')) {
-      observer.disconnect();
-      enter.disabled = false;
-      enter.textContent = 'Open the arcade shutters';
-    } else if (status.textContent.includes('WebGL')) {
-      observer.disconnect();
-      entrance.remove();
-    }
-  });
-  observer.observe(document.querySelector('main'), {subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
-  enter.onclick = () => {
-    enter.disabled = true;
-    entrance.classList.add('entering');
-    const finish = () => { entrance.remove(); document.querySelector('#board-tools summary')?.focus({preventScroll:true}); };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
-    else setTimeout(finish, 1150);
-  };
-}
-</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-<script type="module" src="./preview.js?v=dual-replay"></script>
+<script type="module" src="./preview.js?v=market-gates"></script>
