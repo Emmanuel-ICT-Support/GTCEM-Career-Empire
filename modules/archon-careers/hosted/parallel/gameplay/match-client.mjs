@@ -33,7 +33,7 @@ export function createMatchClient({ request, onState, onError, onBusy }) {
 export function phaseCopy(match) {
   const judge = match.role === 'Judge';
   const ownTurn = match.turn === match.role;
-  const turn = match.turn === 'A' ? 'Teal' : 'Amber';
+  const turn = match.turn === 'A' ? 'Teal' : 'Coral';
   switch (match.phase) {
     case 'board':
       return ['On the board', ownTurn ? 'Choose your next move' : `${turn} to move`,
@@ -44,10 +44,10 @@ export function phaseCopy(match) {
       return ['Initiative challenge', 'Write your response',
         judge ? 'Both players are writing privately. Their responses appear together when both have submitted.'
           : match.submitted.includes(match.role) ? 'Your response is in. Both answers appear once the other player submits.'
-          : 'Describe what you would do, how it would help, and why an employer would value it.'];
+          : 'Choose your response to the incident.'];
     case 'review':
       return ['Meeting of Minds', 'Compare both responses',
-        judge ? 'Invite both players to explain their thinking. Use the guide below to record your verdict.'
+        judge ? 'Invite both players to explain their thinking. Identify the detail that tips your decision.'
           : 'Discuss the initiative each answer shows. The adjudicator will record the verdict and explain their reasoning.'];
     case 'territory':
       return ['Territory', 'Set the square’s rule',

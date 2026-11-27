@@ -4,17 +4,18 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#193747,#071219 70%);color:#eff7f5;font:17px system-ui;min-height:100vh}main{max-width:1100px;margin:auto;padding:30px}header,section{border:1px solid #35505c;border-radius:18px;padding:22px;background:#10232c}header p,.muted{color:#b2ccd3}h1{margin:5px 0;font-size:clamp(28px,6vw,54px)}h2{margin:0 0 12px}.tag{letter-spacing:.13em;color:#8fe0d4;font-size:13px;font-weight:700}.layout{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-top:18px}svg{display:block;width:100%;filter:drop-shadow(0 18px 12px #050b10)}.cell{cursor:pointer;stroke:#152832;stroke-width:2}.legal{stroke:#ffc579;stroke-width:4}.legal:hover,.legal:focus{fill:#b37a44;outline:none}.card{background:#182f3a;border:1px solid #41616d;border-radius:12px;padding:13px;margin:12px 0;overflow-wrap:anywhere;white-space:pre-wrap}button,select,textarea{font:inherit;border-radius:9px;padding:9px;border:1px solid #63949d}button{background:#9be1d5;color:#09272e;font-weight:700;cursor:pointer}textarea{width:100%;min-height:105px;background:#091820;color:white;display:block;margin:10px 0}select{margin:8px 0}#error{color:#ffc98f;min-height:1.3em}svg text{pointer-events:none}@media(max-width:760px){main{padding:12px}.layout{grid-template-columns:1fr}}
 #guide{border:1px solid #8fe0d4;border-radius:12px;background:#16343d;padding:14px;margin:14px 0}#guide summary{cursor:pointer;font-weight:700;color:#a8f2e4}#guide ol{padding-left:24px}#guide li+li{margin-top:5px}#guide small{color:#c1d6db}
-label.card{display:block;white-space:normal;cursor:pointer}label.card:has(input:checked){border-color:#8fe0d4;background:#234852}.territory-choices{border:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}.territory-choices legend{padding:0 0 10px;color:#b2ccd3}.territory-card{display:flex;flex-direction:column;align-items:center;gap:9px;padding:12px;background:linear-gradient(#294b56,#142b35);border:2px solid #41616d;border-radius:14px;cursor:pointer;text-align:center;font-size:14px}.territory-card svg{width:100%;max-width:110px;filter:drop-shadow(0 5px 9px #0b141d)}.territory-card circle{fill:var(--team);stroke:#eff8ed;stroke-width:3}.territory-card path{fill:none;stroke:#19343c;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.territory-card:has(input:checked),.territory-card:focus-within{border-color:var(--team);background:#294951}[hidden]{display:none!important}.result{border:2px solid var(--team);padding:15px;border-radius:12px;color:var(--team)}#stage[data-phase="writing"] h2,#stage[data-phase="review"] .card,#stage[data-phase="territory"] .territory-card,.result{animation:arrive .32s ease-out both}.result{position:relative;text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#355260,#10232c 70%);padding:30px 18px;box-shadow:0 0 34px color-mix(in srgb,var(--team) 30%,transparent)}.result h2{font-size:clamp(27px,4vw,44px);margin:8px 0}.result-medal{display:grid;place-items:center;margin:0 auto 14px;width:72px;height:72px;border:3px solid var(--team);border-radius:50%;font-size:43px;background:#142832;box-shadow:0 0 24px var(--team);animation:medal .65s cubic-bezier(.2,.8,.3,1.2) both}@keyframes arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes medal{from{opacity:0;transform:scale(.5) rotate(-18deg)}to{opacity:1;transform:scale(1) rotate(0)}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}</style>
-<link rel="stylesheet" href="./parallel/gameplay/player.css?v=board-close-20261120"><link rel="stylesheet" href="./noodle-rivalry.css?v=noodle-refit-20261119">
+label.card{display:block;white-space:normal;cursor:pointer}label.card:has(input:checked){border-color:#8fe0d4;background:#234852}.territory-choices{border:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}.territory-choices legend{padding:0 0 10px;color:#b2ccd3}.territory-card{display:flex;flex-direction:column;align-items:center;gap:9px;padding:12px;background:linear-gradient(#294b56,#142b35);border:2px solid #41616d;border-radius:14px;cursor:pointer;text-align:center;font-size:14px}.territory-card svg{width:100%;max-width:110px;filter:drop-shadow(0 5px 9px #0b141d)}.territory-card:has(input:checked),.territory-card:focus-within{border-color:var(--team);background:#294951}[hidden]{display:none!important}.result{border:2px solid var(--team);padding:15px;border-radius:12px;color:var(--team)}#stage[data-phase="writing"] h2,#stage[data-phase="review"] .card,#stage[data-phase="territory"] .territory-card,.result{animation:arrive .32s ease-out both}.result{position:relative;text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#355260,#10232c 70%);padding:30px 18px;box-shadow:0 0 34px color-mix(in srgb,var(--team) 30%,transparent)}.result h2{font-size:clamp(27px,4vw,44px);margin:8px 0}.result-medal{display:grid;place-items:center;margin:0 auto 14px;width:72px;height:72px;border:3px solid var(--team);border-radius:50%;font-size:43px;background:#142832;box-shadow:0 0 24px var(--team);animation:medal .65s cubic-bezier(.2,.8,.3,1.2) both}@keyframes arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes medal{from{opacity:0;transform:scale(.5) rotate(-18deg)}to{opacity:1;transform:scale(1) rotate(0)}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}</style>
+<link rel="stylesheet" href="./parallel/gameplay/player.css?v=board-close-20261120"><link rel="stylesheet" href="./noodle-rivalry.css?v=night-markets-20261127">
+<link rel="stylesheet" href="./duel-market.css">
 <main><nav aria-label="Career Empire"><a href="../../../playable-3d/?experience=sunday-markets" id="market-return">Market entrance</a> · <strong>Test release</strong><p>For Tania’s testing. Full browser acceptance is still in progress. An adjudicator creates a Game ID for two players; no teacher setup is needed.</p></nav><header id="match-bar"><div class="tag">CAREER EMPIRE · CAREERS ARCHON</div><h1>Noodle Rivalry</h1><div class="match-actions"><p id="seat">Take a seat for a workplace challenge.</p><a id="round-action" href="#stage" hidden>Round activity</a><button id="leave" hidden>Exit to lobby</button><p id="game-code" hidden>Game ID <strong id="game-code-value"></strong></p></div></header>
 <div id="lobby-intro">
   <section class="rivalry-intro" aria-labelledby="rivalry-title">
     <p class="tag">SATURDAY LUNCH · PERTH MARKET DISTRICT</p>
     <h2 id="rivalry-title">Two kitchens. One bustling plaza.</h2>
-    <p>Juniper Kitchen and its new neighbour, Lantern Noodles, are getting ready for the lunch rush. Each needs a team that notices a need and makes a useful move.</p>
-    <div class="rivalry-shops"><div data-team="A"><span aria-hidden="true">♨</span><h3>Juniper Kitchen</h3><p>Teal team · thoughtful service, fresh ideas</p></div><div data-team="B"><span aria-hidden="true">♨</span><h3>Lantern Noodles</h3><p>Amber team · bright bowls, clever teamwork</p></div></div>
+    <p>Juniper’s Kitchen and its new neighbour, Lantern Noodle Bar, are getting ready for the lunch rush. Each needs a team that notices a need and makes a useful move.</p>
+    <div class="rivalry-shops"><div data-team="A"><span aria-hidden="true">♨</span><h3>Juniper’s Kitchen</h3><p>Teal team · thoughtful service, fresh ideas</p></div><div data-team="B"><span aria-hidden="true">♨</span><h3>Lantern Noodle Bar</h3><p>Coral team · bright bowls, clever teamwork</p></div></div>
     <p><strong>You lead the staff.</strong> Move your owner, cooks, waiter, kitchen hands, cashier and cleaner across the plaza. Challenge a rival, answer the same workplace question privately, then discuss both answers with your student adjudicator.</p>
-    <p><strong>Win a square, build your bar.</strong> Confirm its territory rule to gain brighter lights, bunting and more customers. As your bar gains momentum, the rival’s lights and queue ease back. These are game effects, not real-world guarantees.</p>
+    <p><strong>Win a square, build your bar.</strong> Confirm the square’s rule to grow from a noodle cart to a pop-up stall, a van and a busy noodle bar. As your bar gains momentum, the rival’s lights and queue ease back. These are game effects, not real-world guarantees.</p>
     <p><strong>Win the match</strong> by leaving the other team with no legal moves. Restaurant upgrades show territory progress; they do not decide the winner or award an academic grade.</p>
     <video id="gameplay-preview" hidden muted playsinline preload="none" aria-label="Historical gameplay footage"></video>
   </section>
@@ -30,7 +31,7 @@ label.card{display:block;white-space:normal;cursor:pointer}label.card:has(input:
 <section id="lobby"><h2 id="lobby-title" tabindex="-1">Choose your seat</h2>
 <div class="lobby-paths" id="entry">
 <div><h3>Adjudicator</h3><p>Create a game ID to share with two players. Guide the discussion using the Initiative key and record your reasoned verdict.</p><button id="reserve">Create a game</button></div>
-<div><h3>Player</h3><p>Join Juniper Kitchen (Teal) or Lantern Noodles (Amber). Move your staff and answer the same workplace questions.</p>
+<div><h3>Player</h3><p>Join Juniper’s Kitchen (Teal) or Lantern Noodle Bar (Coral). Move your staff and answer the same workplace questions.</p>
 <form id="join"><label for="game-id">8-character game ID</label><input id="game-id" name="id" required maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"> <button>Join game</button></form></div>
 </div><button id="cancel-entry" hidden>Back to seat choices</button>
 <div id="saved"></div><p id="lobby-error" role="status"></p>
@@ -48,10 +49,14 @@ label.card{display:block;white-space:normal;cursor:pointer}label.card:has(input:
 <li>The adjudicator records the verdict and explains why. After a decisive duel, the winner chooses an available territory effect when prompted. Select a marked square to read its rule.</li>
 <li>A side wins when its opponent has no legal moves. If neither side can move, the match is drawn.</li>
 <li>Both teams start with the same staff and moves. Territory effects add to or restrict those moves.</li>
-</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" src="./preview.html?match&v=board-look-20261120" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><p id="error" role="status"></p></section></div></main>
+</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" src="./preview.html?match&v=night-markets-20261127" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><p id="error" role="status"></p></section></div></main>
 <script type="module">
-import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=noodle-refit-20261119';
-import {squareName,territoryEffects,territoryChoices} from './board-rules.mjs?v=noodle-refit-20261119';
+import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=night-markets-20261127';
+import {incidentFilm} from './incident-film.mjs';
+import {playRestaurantShot} from './market-reveal.mjs?v=night-markets-20261127';
+import {artwork,motifs,motifKeys} from './market-mosaic.mjs';
+import {legalMoves} from './board-rules.mjs?v=night-markets-20261127';
+import {squareName,territoryEffects,territoryChoices} from './board-rules.mjs?v=night-markets-20261127';
 import { createMatchClient, phaseCopy } from './parallel/gameplay/match-client.mjs';
 // Hosted packaging supplies the public configuration and the shared client module.
 const endpoint = document.querySelector('meta[name="archon-room-endpoint"]')?.content.trim();
@@ -209,7 +214,11 @@ let roomKey='';
 let actionBusy=false;
 function renderBoard() {
   if (!match) return;
-  const {round,role,turn,phase,pieces,tiles,clash,result}=match;
+  const {round,role,turn,phase,pieces,clash,result}=match;
+  let tiles=match.tiles;
+  if(phase==='resolved'&&deferredTile){
+    tiles={...tiles};delete tiles[deferredTile];
+  }
   board.contentWindow.postMessage({type:'city-state',state:{round,role,turn,phase,pieces,tiles,clash,result}},location.origin);
 }
 const status = document.querySelector('#board-instructions');
@@ -219,11 +228,13 @@ const boardLink = document.querySelector('.board-link');
 for(const [link,target] of [[roundAction,stage],[boardLink,boardArea]]) {
   link.addEventListener('click',event=>{
     event.preventDefault();
+    document.body.classList.toggle('duel-open',target===stage);
     target.focus();
     target.scrollIntoView({block:'start'});
   });
 }
 document.querySelector('#leave').onclick=()=>{
+  document.body.classList.remove('duel-open');
   stopHostedPolling();
   client.use(null);
   seat=null;match=null;displayed='';context='';roomKey='';
@@ -255,11 +266,16 @@ function renderRestaurantProgress(){
  const panel=document.querySelector('#restaurant-score');const score=restaurantProgress(match.tiles);panel.replaceChildren();
  for(const team of ['A','B']) {const item=document.createElement('div');item.dataset.team=team;
   const name=document.createElement('strong');name.textContent=restaurants[team].name;
-  const count=document.createElement('span');count.textContent=score[team].territories+' territory squares · '+score[team].label;
+  const count=document.createElement('span');count.textContent=score[team].territories+(score[team].territories===1?' square':' squares')+' · '+score[team].label;
   const meter=document.createElement('meter');meter.min=0;meter.max=4;meter.value=score[team].level;meter.setAttribute('aria-label',restaurants[team].name+' upgrade level');
-  item.append(name,count,meter);panel.append(item);
+  const rival=score[team==='A'?'B':'A'];
+  const gap=score[team].territories-rival.territories;
+  const race=document.createElement('small');race.className='race-margin';
+  race.textContent=gap>0?'Leading by '+gap:gap<0?Math.abs(gap)+' behind':'Level on territory';
+  item.append(name,count,meter,race);panel.append(item);
  }
 }
+let lastTerritoryDuel=null,deferredTile=null;
 function render() {
   const code=match.gameId;
   gameCode.hidden=typeof code!=='string'||!code;
@@ -294,6 +310,10 @@ function render() {
   if (next === displayed) return;
   displayed = next;
   const phase=match.phase;
+  const duelId=match.round+':'+match.duelCount;
+  if(phase==='territory')lastTerritoryDuel=duelId;
+  const newlyClaimed=lastTerritoryDuel===duelId;
+  deferredTile=phase==='resolved'&&newlyClaimed&&match.tile?.effect?match.tile.col+','+match.tile.row:null;
   const duelCard=cardForMatch(match);
   renderRestaurantProgress();
   const nextContext=[match.round,match.duelCount,phase,match.role].join(':');
@@ -304,6 +324,7 @@ function render() {
   }
   context=nextContext;
   stage.dataset.phase=phase;
+  if(changed)document.body.classList.toggle('duel-open',['writing','review','territory','resolved'].includes(phase));
   const onBoard=phase==='board';
   stage.hidden=onBoard;
   boardLink.hidden=onBoard;
@@ -358,14 +379,23 @@ function render() {
   stage.querySelector('p').textContent=hint;
   if(duelCard) {
     const scenario=document.createElement('div');
-    scenario.className='scenario';
+    scenario.className='scenario';scenario.dataset.incident=(match.duelCount-1)%4;
     scenario.innerHTML='<h3></h3><p></p>';
     scenario.querySelector('h3').textContent=duelCard.title;
     scenario.querySelector('p').textContent=duelCard.prompt;
+    if(phase==='writing'){
+      scenario.prepend(incidentFilm(Number(scenario.dataset.incident), duelCard.title));
+    }
+    for(const [title,cues] of [['Initiative hints',duelCard.initiative],['Employability skill hints',duelCard.hints]]){
+      const details=document.createElement('details'),summary=document.createElement('summary');
+      summary.textContent=title;details.append(summary);
+      const keywords=document.createElement('p');keywords.textContent=cues.join(' · ');details.append(keywords);scenario.append(details);
+    }
     stage.append(scenario);
   }
   if (phase === 'writing') {
     stage.insertAdjacentHTML('beforeend',`<p class="answer-count" role="status">${match.submitted.length} of 2 answers submitted. Answers reveal together.</p>`);
+    if(!judge && match.submitted.includes(match.role))stage.insertAdjacentHTML('beforeend','<p class="locked-ticket"><i aria-hidden="true"></i>Ticket locked in · Waiting for the other crew</p>');
     if (!judge && !match.submitted.includes(match.role)) stage.insertAdjacentHTML('beforeend','<form data-action="submit"><label for="answer">Your private answer</label><textarea id="answer" required minlength="10" maxlength="500"></textarea><p class="muted">10–500 characters. Your response is final when submitted.</p><button>Submit response</button></form>');
   }
   if (['review','territory','resolved'].includes(phase)) {
@@ -387,51 +417,64 @@ function render() {
   if (['review','territory','resolved'].includes(phase) && duelCard?.note) {
     const note=document.createElement('p');
     note.className='card marking-note';
-    note.textContent='Marking note · '+duelCard.note;
-    stage.append(note);
+    const model=document.createElement('details');model.innerHTML='<summary>One possible response</summary>';note.textContent=duelCard.note;model.append(note);
+    stage.append(model);
   }
   if (phase === 'review') {
-    stage.insertAdjacentHTML('beforeend',`
-      <details id="guide" open>
-        <summary>Initiative marking guide</summary>
-        <p><strong>What is initiative?</strong> Notice what needs doing and take a useful step without waiting to be told. Work safely and within your role.</p>
-        <strong>Five ways to show initiative</strong>
-        <ol>
-          <li><strong>Being proactive.</strong> Act early when you spot a need, such as checking supplies before a rush.</li>
-          <li><strong>Improving work practices.</strong> Suggest a better way to do a task, such as labelling collection orders.</li>
-          <li><strong>Voicing opinions.</strong> Share a constructive idea or concern, such as flagging a confusing queue sign.</li>
-          <li><strong>Helping coworkers.</strong> Offer useful support when you see a need, such as coordinating packing help while keeping the till covered.</li>
-          <li><strong>Seeking responsibility.</strong> Ask to take on an appropriate task or learn a new one, such as checking stock with supervision.</li>
-        </ol>
-        <p><strong>Discuss both answers.</strong> Which of the five does Player A show? Which does Player B show? Point to a specific action in each answer. An answer can show more than one. Consider the workplace action, permission or safety checks, and likely benefit; benefits and promotion are possibilities, not guarantees.</p>
-        <p><strong>Choose the stronger answer.</strong> Look for a specific workplace action, a clear benefit and an explanation of why an employer would value it. Explain which answer makes that connection more clearly.</p>
-        <small>Adapted from Carolan, Year 12 CEM Unit 3, chapter 2, pp. 24–26 and 28–30.</small>
-        <details class="initiative-infographic">
-          <summary>View the Initiative infographic</summary>
-          <img class="initiative-guide" src="./art/initiative-guide.png" alt="Initiative summary with workplace examples, five ways to show initiative, and a short-answer builder. The marking criteria and examples are provided above." width="1024" height="1536" loading="lazy">
-        </details>
-      </details>`);
-    if (judge) stage.insertAdjacentHTML('beforeend','<form data-action="verdict"><label for="winner">Verdict </label><select id="winner" required><option value="">Choose</option><option>A</option><option>B</option><option value="tie">Tie · defender holds</option></select><label for="reason">Explain using the rubric</label><textarea id="reason" required minlength="10" maxlength="500"></textarea><button>Apply verdict</button></form>');
+    stage.insertAdjacentHTML('beforeend','<p>Which response fits the situation best? Look for initiative in the action the crew starts, and an employability skill in how they carry it out. Which detail supports your verdict?</p>');
+    if (judge) stage.insertAdjacentHTML('beforeend','<form data-action="verdict"><label for="winner">Verdict </label><select id="winner" required><option value="">Choose</option><option>A</option><option>B</option><option value="tie">Tie · defender holds</option></select><label for="reason">Which detail tipped your decision, and why?</label><textarea id="reason" required minlength="10" maxlength="500"></textarea><button>Apply verdict</button></form>');
   }
   if (['territory','resolved'].includes(phase)) {
     const note=document.createElement('p');
-    note.textContent=(match.verdict.winner==='tie'?'Tie':'Player '+match.verdict.winner+' wins')+' · '+match.verdict.reason;
-    stage.append(note);
+    note.textContent=(match.verdict.winner==='tie'?'Tie':restaurants[match.verdict.winner].name+' wins')+' · '+match.verdict.reason;
+    note.className='verdict-stamp';stage.append(note);
+    if(phase==='resolved' && newlyClaimed && tile?.effect && tile.holder===match.verdict.winner){
+      const scene=document.createElement('canvas');scene.className='market-reveal';scene.width=1000;scene.height=480;
+      scene.setAttribute('aria-label','Both restaurants at Cockburn Gateway');stage.prepend(scene);
+      const scores=restaurantProgress(match.tiles);
+      playRestaurantShot(scene,board,scores[tile.holder],tile.holder,match.tiles,()=>{
+        deferredTile=null;renderBoard();
+        const claim=document.createElement('div');claim.className='claim-tile';const k=motifKeys.indexOf(tile.effect);
+        if(k>=0)claim.innerHTML=artwork(k,tile.holder==='B');
+        claim.append(document.createTextNode(squareName(tile.col,tile.row)+' · '+territoryEffects[tile.effect].name));scene.after(claim);
+      });
+    }
     if (phase==='territory') {
       if(match.role===match.verdict.winner) {
-        const colour=match.role==='A'?'#2acdb4':'#efaa42';
+        const colour=restaurants[match.role].colour;
         stage.insertAdjacentHTML('beforeend',`<h3>Set the rule for ${squareName(tile.col,tile.row)}</h3>
           <p>This square keeps your team colour and its rule for the rest of the match.</p>
           <form data-action="territory" style="--team:${colour}">
           <fieldset class="territory-choices"><legend>Choose one territory card</legend>
           ${Object.entries(territoryChoices).map(([key,effect])=>`
             <label class="territory-card">
-              <svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="53"/>
-              <path d="${effect.icon}"/></svg>
+              ${artwork(motifKeys.indexOf(key),match.role==='B')}
+              <b>${motifs[motifKeys.indexOf(key)]}</b>
               <span><input required type="radio" name="effect" value="${key}"> <strong>${effect.name}</strong></span>
               <span>${effect.description}</span>
             </label>`).join('')}
           </fieldset><p><button>Confirm territory effect</button></p></form>`);
+        const picker=stage.querySelector('.territory-choices');
+        const preview=document.createElement('div');preview.className='square-preview';picker.after(preview);
+        picker.onchange=e=>{
+          const effect=e.target.value,k=motifKeys.indexOf(effect);
+          if(k<0)return;
+          const key=tile.col+','+tile.row;const occupant=match.pieces.find(piece=>piece.col===tile.col&&piece.row===tile.row);
+          const reachable=new Set(occupant&&effect==='route'?legalMoves(occupant,match.pieces,{...match.tiles,[key]:{...tile,effect}}).map(m=>m.col+','+m.row):[]);
+          preview.replaceChildren();
+          for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+            const coord=col+','+row,node=document.createElement('span');node.title=squareName(col,row);
+            if(coord===key)node.innerHTML=artwork(k,match.role==='B');
+            else {
+              const existing=match.tiles[coord],previous=motifKeys.indexOf(existing?.effect);
+              if(previous>=0)node.innerHTML=artwork(previous,existing.holder==='B');
+              if(reachable.has(coord))node.classList.add('reachable');
+            }
+            const piece=match.pieces.find(p=>p.col===col&&p.row===row);
+            if(piece&&coord!==key){const marker=document.createElement('small');marker.textContent=piece.team==='A'?'●':'◆';node.append(marker);}
+            preview.append(node);
+          }
+        };
       } else stage.insertAdjacentHTML('beforeend','<p>Waiting for the winning player to choose a territory effect.</p>');
     }
     if (judge && phase==='resolved') stage.insertAdjacentHTML('beforeend','<button id="continue">Continue match</button> <button id="reset">Reset match</button>');

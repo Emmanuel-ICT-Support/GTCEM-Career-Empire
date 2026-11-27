@@ -1,0 +1,47 @@
+#stage[data-phase=writing],#stage[data-phase=review],#stage[data-phase=territory],#stage[data-phase=resolved]{background:linear-gradient(145deg,#182e39,#0b1925 76%);color:#faf0d7;border:1px solid #8b7957;border-radius:18px;box-shadow:0 15px 46px #07151e45}
+#stage .scenario{border-radius:14px;background:#243e48;color:#fff2d6;border:1px solid #647778;padding:clamp(14px,2.5vw,26px)}
+#stage .scenario h3{font:700 clamp(25px,3.6vw,44px)/1.1 Georgia,serif;color:#fff2d6}
+#stage .scenario p,#stage .scenario summary{color:#fff2d6}
+.shift-frames{display:flex;gap:8px;margin:12px 0}.shift-frames figure{flex:1;min-width:0;margin:0;border:1px solid #75938e66;border-radius:8px;background:#132c37;padding:10px;text-align:center;animation:slide-ticket .45s backwards}.shift-frames figure:nth-child(2){animation-delay:.12s}.shift-frames figure:nth-child(3){animation-delay:.24s}.shift-frames span{font-size:1.3rem}.shift-frames figcaption{font-size:.88rem;color:#ffebc4}
+#stage .answer-comparison .card,.locked-ticket{color:#23343a;background:linear-gradient(110deg,#fff5d7,#f2dfb8);border-radius:3px;border-top:5px solid #369b89;box-shadow:0 6px 16px #07182445;padding:14px;animation:slide-ticket .35s ease-out}.answer-comparison .card[data-team=B]{border-top-color:#bd664e!important}
+#stage .answer-comparison .card p,#stage .answer-comparison .card h3{color:#24353b;overflow-wrap:anywhere}
+.locked-ticket i{display:inline-block;width:1em;height:1em;border:2px solid currentColor;border-radius:50%;background:linear-gradient(90deg,transparent 46%,#24343a 48% 54%,transparent 55%) top center/100% 50% no-repeat;animation:turn 4s linear infinite}
+.verdict-stamp{border-inline-start:4px solid #edb768;padding:12px;background:#324947;color:#fff3ce;font-weight:bold;animation:slide-ticket .28s ease-out}
+#stage .territory-card svg{width:min(100%,96px);height:auto}.market-reveal{width:100%;height:auto;border-radius:12px}.claim-tile{display:flex;align-items:center;gap:.8rem;font-weight:bold}.claim-tile svg{width:76px;animation:unfold .6s ease-out}.square-preview:not(:empty){display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,242px);margin:auto;border:2px solid #d8b575}.square-preview span{aspect-ratio:1;display:grid;place-items:center;background:#17303b;border:1px solid #45606b;color:#f9d595}.square-preview .reachable{background:#488e80}.square-preview svg{width:100%;height:100%}
+@keyframes slide-ticket{from{opacity:0;transform:translateY(-9px) rotate(-1deg)}to{opacity:1;transform:none}}@keyframes turn{to{transform:rotate(1turn)}}@keyframes unfold{from{clip-path:circle(0)}to{clip-path:circle(90%)}}
+@media(prefers-reduced-motion:reduce){#stage *,#stage *::before{animation:none!important}}
+.incident-film{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:16/9;max-height:360px;border-radius:9px}
+.incident-shot{position:absolute;inset:0;background:url('./art/duel-incidents.jpg') 0 0/200% 200%}
+[data-incident="1"] .incident-shot{background-position:100% 0}
+[data-incident="2"] .incident-shot{background-position:0 100%}
+[data-incident="3"] .incident-shot{background-position:100% 100%}
+.incident-film+button{margin:.4rem 0 .8rem}
+.incident-beat{position:absolute;bottom:6%;left:4%;display:grid;justify-items:center;background:#132832ed;color:#fff2da;padding:.35rem .6rem;border:1px solid #e5c497;border-radius:8px;opacity:0}
+.incident-beat b{font-size:clamp(19px,3vw,34px)}
+.incident-beat:nth-child(3){left:38%;--dx:12px}
+.incident-beat:nth-child(4){left:auto;right:4%;--dx:35px}
+.incident-film.playing .incident-shot{animation:incident-camera 3.9s both;transform-origin:50% 60%}
+.incident-film.playing .incident-beat{animation:incident-arrival .65s both;animation-delay:.15s}
+.incident-film.playing .incident-beat:nth-child(3){animation-delay:1.3s}
+.incident-film.playing .incident-beat:nth-child(4){animation-delay:2.6s}
+[data-incident="0"] .incident-film.playing .incident-beat:nth-child(2) b{animation:pickup-ring .18s .4s 4 alternate}
+[data-incident="3"] .incident-film.playing .incident-beat:nth-child(2) b{animation:cup-tip .65s .45s both}
+@keyframes incident-cut{from{opacity:0}to{opacity:1}}
+@keyframes pickup-ring{to{transform:rotate(18deg)}}
+@keyframes cup-tip{to{transform:rotate(65deg)}}
+@keyframes incident-arrival{from{opacity:0;transform:translate(var(--dx,-30px),12px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes incident-camera{0%{transform:scale(1)}50%{transform:scale(1.12) translateX(1%)}100%{transform:scale(1.03)}}
+@media(prefers-reduced-motion:reduce){.incident-beat{opacity:1}.incident-film.playing .incident-beat{animation:incident-cut .01s step-end both!important;animation-delay:var(--beat-delay,0s)!important}.incident-beat:nth-child(3){--beat-delay:1.3s}.incident-beat:nth-child(4){--beat-delay:2.6s}.incident-film.playing .incident-shot{animation:none}}
+body.playing.duel-open #stage-area{position:fixed;z-index:30;inset:auto 0 3vh;margin:auto;width:min(760px,96vw);max-width:96vw;max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:#152a34;border-radius:16px;box-shadow:0 20px 80px #020b13b8;padding:12px;animation:slide-ticket .3s ease-out}
+.duel-open .board-link{position:sticky;top:0;z-index:2;background:#172f39;color:#fff3d6;padding:.45em .8em;border-radius:2em}
+.race-margin{font-weight:bold;letter-spacing:.02em}.restaurant-score>[data-team=B]{background:#fae2d4;border-color:#c96f52;color:#63392e}
+@media(prefers-reduced-motion:reduce){body.playing.duel-open #stage-area,#stage[data-phase=writing] .scenario::before{animation:none}}
+
+.square-preview span{position:relative}.square-preview small{position:absolute;inset:0;display:grid;place-items:center;color:white;text-shadow:0 1px 3px black}.square-preview .reachable{outline:2px solid #8be8cd;outline-offset:-2px}
+@media(prefers-reduced-motion:reduce){.claim-tile svg{animation:none}}
+
+.territory-card svg,.claim-tile svg{filter:drop-shadow(1px 3px 2px #07192399)}
+@media (prefers-reduced-motion:no-preference){
+ .territory-card svg{transition:transform .25s ease}
+ .territory-card:hover svg,.territory-card:focus-within svg{transform:perspective(300px) rotateX(9deg) rotateY(-12deg)}
+}

@@ -1,12 +1,13 @@
-import {loadStaffFaces,attachStaffFace} from './staff-faces.mjs?v=noodle-refit-20261119';
-import {installStaticStaff,staffLandingHeight} from './static-staff.mjs?v=noodle-refit-20261119';
-import {createRestaurantProgress} from './restaurant-scene.mjs?v=noodle-refit-20261119';
-import {restaurants} from './noodle-story.mjs?v=noodle-refit-20261119';
+import {artwork,motifKeys} from './market-mosaic.mjs';
+import {loadStaffFaces,attachStaffFace} from './staff-faces.mjs?v=night-markets-20261127';
+import {getStaticStaff,installStaticStaff,staffLandingHeight} from './static-staff.mjs?v=night-markets-20261127';
+import {createRestaurantProgress} from './restaurant-scene.mjs?v=night-markets-20261127';
+import {restaurants} from './noodle-story.mjs?v=night-markets-20261127';
 import {boardView,artBoardView,clampBoardOrbit,boardZoom,boardAim,moveBoardLook,boardWheelInput} from './parallel/gameplay/board-camera.mjs?v=board-look-20261120';
-import {addShowcaseBase,attachShowcaseDetails,updateStaffClothing} from './staff-pieces.mjs?v=noodle-refit-20261119';
+import {addShowcaseBase,attachShowcaseDetails,updateStaffClothing} from './staff-pieces.mjs?v=night-markets-20261127';
 import { buildPlazaDoors, plazaDoorLayout, posePlazaDoors } from './parallel/gameplay/plaza-doors.mjs';
 import * as T from './vendor/three.module.js';
-import { labels, startingPieces, legalMoves, squareName, territoryEffects } from './board-rules.mjs?v=noodle-refit-20261119';
+import { labels, startingPieces, legalMoves, squareName, territoryEffects } from './board-rules.mjs?v=night-markets-20261127';
 
 const el = id => document.getElementById(id);
 const status = el('status');
@@ -24,7 +25,7 @@ let boardOrbit=null;
 let boardLook=null,lookMode=false;
 function lookBoard(dx,dy){
   if(!shared||!open||motion)return;
-  if(!boardLook){const direction=cameraFocus.clone().sub(camera.position);boardLook={yaw:Math.atan2(direction.x,-direction.z),pitch:Math.atan2(direction.y,Math.hypot(direction.x,direction.z))};if(!boardOrbit){orbitTarget.set(0,.2,0);boardOrbit=new T.Spherical().setFromVector3(camera.position.clone().sub(orbitTarget));}}
+  if(!boardLook){const direction=cameraFocus.clone().sub(camera.position);boardLook={yaw:Math.atan2(direction.x,-direction.z),pitch:Math.atan2(direction.y,Math.hypot(direction.x,direction.z))};if(!boardOrbit){orbitTarget.set(0,.75,-2.2);boardOrbit=new T.Spherical().setFromVector3(camera.position.clone().sub(orbitTarget));}}
   boardLook=moveBoardLook(boardLook,dx,dy);
 }
 const cameraRail=document.createElement('div');
@@ -34,14 +35,15 @@ const orbitTarget=new T.Vector3();
 
 function zoomBoard(factor) {
   if(!open||motion)return;
-  const target=shared?new T.Vector3(0,.2,0):active ? active.root.position.clone().add(new T.Vector3(0,.48,0)) : new T.Vector3();
+  const target=active ? active.root.position.clone().add(new T.Vector3(0,.62,0)) : shared ? new T.Vector3(0,.75,-2.2) : new T.Vector3();
+  boardLook=null;
   if(!boardOrbit||!orbitTarget.equals(target)) {
     orbitTarget.copy(target);
     boardOrbit=new T.Spherical().setFromVector3(camera.position.clone().sub(orbitTarget));
   }
   boardOrbit.phi=T.MathUtils.clamp(boardOrbit.phi,.035,1.49);
   boardOrbit.radius=T.MathUtils.clamp(boardOrbit.radius*factor,active?1.65:3.3,24);
-  if(shared)clampBoardOrbit(boardOrbit);
+  if(shared)clampBoardOrbit(boardOrbit,Boolean(active));
 }
 const focusGoal=new T.Vector3();
 const ray = new T.Raycaster();
@@ -49,6 +51,26 @@ const pointer = new T.Vector2();
 const artReview = new URLSearchParams(location.search).has('art');
 el('roster').textContent='Teal · Student A    Amber · Student B';
 if(artReview)sceneHost.style.maxHeight='52vw';
+const shopQuery=new URLSearchParams(location.search);
+let serviceBoardView=false;
+const shopPreview=artReview&&shopQuery.has('shop');
+const previewTeam=shopQuery.get('shop')==='B'?1:0;
+let previewLevel=Math.max(0,Math.min(4,Number(shopQuery.get('tier'))||0));
+function sampleTiles(side,level){
+ return Object.fromEntries(Array.from({length:level},(_,i)=>[i+',0',{holder:side?'B':'A',effect:'route',col:i,row:0}]));
+}
+function frameRestaurant(cam,side,level,progress){
+ const sign=side?1:-1,x=sign*(level===4?3.95:3.5);
+ if(level===2){cam.position.set(x+sign*.62,1.71,-2.63);cam.lookAt(x-.14,.71,-7.08);return;}
+ if(level===1){
+   cam.position.set(x+sign*.80,1.75,-3.60);
+   cam.lookAt(x,.87,-7.08);
+   return;
+ }
+ const distance=level===4?6.65:level>=3?5.25:3.55;
+ cam.position.set(x-sign*(.85+.30*progress),level>=3?1.88:1.27,-6.52+distance+.20*(1-progress));
+ cam.lookAt(x,level===4?1.46:level>=3?.88:.57,-6.65);
+}
 const rigAssets=new Map();
 let artTile=null;
 let artView='board';
@@ -342,7 +364,7 @@ function figure({id,code,team,col,row}) {
   }
   body.traverse(mesh=>{if(mesh.isMesh)mesh.castShadow=true;});
   const rig=installRig(body,code,equipment);
-  body.scale.setScalar(rig?1:1.13);
+  body.scale.setScalar(rig&&code==='SD'?.94:rig?1:1.13);
   root.position.set(col-3.5,.025,row-3.5);
   body.rotation.y=team==='A'?Math.PI:0;
   scene.add(root);
@@ -352,8 +374,9 @@ function figure({id,code,team,col,row}) {
 }
 function sign(value,width,height,arcade=false,style={}) {
   const canvas=document.createElement('canvas');
-  canvas.width=512;canvas.height=96;
-  const context=canvas.getContext('2d');
+  const density=style.density??1;
+  canvas.width=512*density;canvas.height=96*density;
+  const context=canvas.getContext('2d');context.scale(density,density);
   context.fillStyle=style.background??(arcade?'#18332e':'#183a45');
   context.fillRect(0,0,512,96);
   if(arcade) {
@@ -361,11 +384,12 @@ function sign(value,width,height,arcade=false,style={}) {
     context.lineWidth=3;
     context.strokeRect(8,8,496,80);
   }
-  context.fillStyle=arcade?'#ffd78e':'#fff4dc';
+  context.fillStyle=style.foreground??(arcade?'#ffd78e':'#fff4dc');
   context.font=style.font??'bold 47px system-ui';
   context.textAlign='center';context.textBaseline='middle';
   context.fillText(value,256,48,480);
   const map=new T.CanvasTexture(canvas);
+  if(style.density)map.anisotropy=renderer.capabilities.getMaxAnisotropy();
   if(style.background)map.colorSpace=T.SRGBColorSpace;
   return new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map}));
 }
@@ -403,7 +427,7 @@ function tileMaterial(color) {
 }
 function buildWaterfront() {
   const stone=0xd8bb92, brass=0xbd8b49, glass=0x56858b, dark=0x263f46;
-  box(scene,stone,[16.5,.2,12],[-2.75,-.47,-.9]);
+  box(scene,stone,[16.5,.2,15],[-2.75,-.47,-2.4]);
   const shoreZ=x=>-3.65+(x-5.5)*.66;
   const quayFootprint=new T.Shape();
   quayFootprint.moveTo(5.5,-shoreZ(5.5));
@@ -422,7 +446,7 @@ function buildWaterfront() {
   quaySurface.receiveShadow=true;
   scene.add(quaySurface);
   box(scene,stone,[27,.20,18.8],[.5,-.47,13.85]);
-  for(const [x,z,w,d] of [[-5.8,.1,2.6,9],[5.18,.2,.64,8.4],[0,-4.36,9.6,.65],[.5,13.85,27,18.8],[-8.3,.15,2.4,9.1]]) {
+  for(const [x,z,w,d] of [[-5.8,.1,2.6,9],[5.18,.2,.64,8.4],[0,-6.75,10.8,5.35],[.5,13.85,27,18.8],[-8.3,.15,2.4,9.1]]) {
     const paving=box(scene,0xd1a283,[w,.024,d],[x,-.352,z]);
     const map=plazaMap.clone();
     map.wrapS=map.wrapT=T.RepeatWrapping;
@@ -714,30 +738,24 @@ function buildWaterfront() {
   const shopRow=new T.Group();
   // Raise the storefronts around their pavement datum and widen the main frontage.
   shopRow.scale.set(1.29,1.29,1);
-  shopRow.position.set(-.42,.122,.24);
+  shopRow.position.set(0,.122,-2.0);
   scene.add(shopRow);
   const names=[
-    {x:-4.7,w:2.55,h:2.12,name:'JUNIPER KITCHEN',wall:0xb88758,trim:0x566342},
-    {x:-1.95,w:2.60,h:2.16,name:'LANTERN NOODLES',wall:0xb98961,trim:0x69432b},
-    {x:.93,w:2.90,h:2.53,name:'Cockburn Gateway',wall:0x586461,trim:0x96a34e},
-    {x:3.65,w:2.43,h:1.82,name:'SAN CHURRO',wall:0x935c48,trim:0x623934},
+    {x:-2.72,w:2.55,h:2.12,name:'JUNIPER KITCHEN',wall:0xb88758,trim:0x566342},
+    {x:2.72,w:2.60,h:2.16,name:'LANTERN NOODLE BAR',wall:0xb98961,trim:0x69432b},
+    {x:0,w:2.90,h:2.53,name:'Cockburn Gateway',wall:0x586461,trim:0x96a34e},
   ];
-  const leftCornerEdges=[];
   for(const [index,{x,w,h,name,wall,trim}] of names.entries()){
     const storefront=new T.Group();
     shopRow.add(storefront);
     const [angle,offsetX,offsetZ]=[
-      [.91,-.25,2.70], [.43,-.58,.75], [0,0,0], [-.18,.12,-.28]
+      [.08,0,0], [-.08,0,0], [0,0,0], [-.18,.12,-.28]
     ][index];
     const pivot=new T.Vector3(x,0,-4.8);
     storefront.rotation.y=angle;
     storefront.position.copy(pivot).sub(pivot.clone().applyEuler(storefront.rotation));
     storefront.position.x+=offsetX;
     storefront.position.z+=offsetZ;
-    if(index<2) {
-      const innerEdge=new T.Vector3(x+(index===0?1:-1)*w*.49,0,-4.82);
-      leftCornerEdges.push(innerEdge.applyEuler(storefront.rotation).add(storefront.position));
-    }
     const facade=box(storefront,wall,[w,h,.38],[x,h/2-.42,-6.03]);
     facade.material=facade.material.clone();facade.material.map=facadeMap;
     facade.castShadow=true;
@@ -847,109 +865,15 @@ function buildWaterfront() {
         fin.rotation.z=offset*.29;
         fin.castShadow=true;
       }
-    } else {
-      const sill=name==='SAN CHURRO'?.44:.50;
-      box(storefront,trim,[w-.14,.044,.13],[x,sill,-4.72]);
-      for(const offset of [-.28,.28]) {
-        box(storefront,trim,[.035,.70,.071],[x+offset*w,.02,-4.727]);
-      }
-    }
-    if(name==='SAN CHURRO') {
-      box(storefront,0x4f2629,[w-.10,.30,.24],[x,h-.20,-4.92]);
-      box(storefront,0xc28749,[w-.14,.025,.25],[x,h-.049,-4.90]);
-      const signTexture=shopAtlas.clone();
-      signTexture.repeat.set(.225,.122);
-      signTexture.offset.set(.763,.58);
-      signTexture.needsUpdate=true;
-      const fascia=new T.Mesh(new T.PlaneGeometry(w-.17,.27),new T.MeshStandardMaterial({
-        map:signTexture,emissiveMap:signTexture,emissive:0xffd8aa,emissiveIntensity:.32,roughness:.69
-      }));
-      fascia.position.set(x,h-.20,-4.794);
-      storefront.add(fascia);
-      box(storefront,0x633638,[w-.14,.29,.10],[x,.74,-4.949]);
-      for(const offset of [-.30,0,.30]){
-        const mount=x+w*offset;
-        box(storefront,0x55322c,[.026,.12,.14],[mount,.79,-4.87]);
-        const sconce=ball(storefront,0xffc477,[.061,.026,.055],[mount,.739,-4.787]);
-        sconce.material=illuminated;
-      }
-      for(const offset of [-.36,.36])
-        box(storefront,0x8d4f2f,[.034,.39,.10],[x+w*offset,h-.22,-4.82]);
-    }
-    if(name==='LANTERN NOODLES'||name==='Cockburn Gateway') {
-      const height=name==='LANTERN NOODLES'?.64:.59;
-      box(storefront,trim,[w-.18,.051,.31],[x,height,-4.82]);
-      for(const offset of [-.31,-.14,.14,.31])
-        box(storefront,trim,[.028,.84,.16],[x+offset*w,height-.44,-4.86]);
     }
     if(index===1) {
       box(storefront,0x613b29,[w-.02,.51,.10],[x,1.02,-4.75]);
-      const title=sign('LANTERN NOODLES',w-.12,.33,false,{background:'#8a5c1f',font:'bold 62px Georgia'});
+      const title=sign('LANTERN NOODLE BAR',w-.12,.33,false,{background:'#8a5c1f',font:'bold 62px Georgia'});
       title.position.set(x,1.06,-4.69);storefront.add(title);
-      const sub=sign('FRESH BOWLS · BRIGHT IDEAS',w-.16,.13,false,{background:'#613b29',font:'bold 44px system-ui'});
+      const sub=sign('FRESH BOWLS · BRIGHT IDEAS',w-.16,.18,false,{background:'#45291f',foreground:'#fff3cd',density:3,font:'bold 68px system-ui'});
       sub.position.set(x,.81,-4.688);storefront.add(sub);
     }
-    if(index<2)restaurantViews.push(createRestaurantProgress(storefront,{team:index===0?'A':'B',x,width:w,header,sign,box,ball,cylinder,world:scene}));
-  }
-  // Tie the angled shopfronts together with a sandstone pier and continuous trim.
-  const [juniperEdge,techEdge]=leftCornerEdges;
-  const cornerSpan=techEdge.clone().sub(juniperEdge);
-  const cornerWidth=cornerSpan.length()+.16;
-  const corner=new T.Group();
-  corner.position.copy(juniperEdge).lerp(techEdge,.5);
-  corner.rotation.y=-Math.atan2(cornerSpan.z,cornerSpan.x);
-  shopRow.add(corner);
-  const cornerWall=box(corner,0xc19972,[cornerWidth,1.91,.20],[0,.535,-.043]);
-  cornerWall.material=cornerWall.material.clone();
-  cornerWall.material.map=facadeMap;
-  cornerWall.castShadow=true;
-  for(let course=0;course<6;course++) {
-    const y=-.31+course*.31;
-    box(corner,course%2?0xd7ad82:0xc69a72,
-      [cornerWidth+.014,.293,.036],[0,y,.074]);
-  }
-  box(corner,0x86664d,[cornerWidth+.04,.12,.27],[0,1.50,-.026]);
-  box(corner,0x91725c,[cornerWidth+.06,.36,.27],[0,1.68,-.018]);
-  box(corner,0xc2a183,[cornerWidth+.14,.055,.32],[0,1.885,-.018]);
-  box(corner,0xc2a17d,[cornerWidth,.075,.24],[0,-.365,-.033]);
-  box(corner,0x453a32,[.13,.26,.105],[0,.93,.083]);
-  for(const edge of [-1,1]){
-    box(corner,0xad815b,[.085,1.87,.16],[edge*(cornerWidth*.46),.53,.112]);
-    box(corner,0xdab38b,[.12,.09,.19],[edge*(cornerWidth*.46),1.46,.12]);
-  }
-  const cornerLamp=ball(corner,0xffc585,[.047,.065,.031],[0,.93,.146]);
-  cornerLamp.material=cornerLamp.material.clone();
-  cornerLamp.material.emissive.setHex(0xffa84e);
-  cornerLamp.material.emissiveIntensity=.8;
-  for(const x of [3.12,4.16]){
-    shape(shopRow,cylinder,brass,[.025,.89,.025],[x,.03,-4.14]);
-    shape(shopRow,new T.ConeGeometry(.47,.22,10),0xf29330,[1,1,1],[x,.53,-4.14]);
-    shape(shopRow,cylinder,0xa97546,[.27,.05,.27],[x,-.07,-4.14]);
-  }
-  for(const [x,z,w,d] of [[3.94,-4.00,2.08,.66]]) {
-    box(scene,0x8d6447,[w,.065,d],[x,-.34,z]);
-    const slats=Math.ceil(w/.18);
-    for(let i=0;i<slats;i++)
-      box(scene,i%2?0xb48153:0xa7744c,[w/slats-.013,.018,d-.035],
-        [x+w*((i+.5)/slats-.5),-.30,z]);
-  }
-  // Café furniture and planted quay frame the view without intruding on the grid.
-  for(const [x,z] of [[3.19,-4.14],[4.46,-4.14]]) {
-    shape(scene,cylinder,0xbd8750,[.22,.052,.22],[x,.08,z]);
-    if(x<0){
-      shape(scene,cylinder,0xf1dfbf,[.040,.068,.040],[x-.057,.14,z+.018]);
-      shape(scene,cylinder,0xe6a569,[.059,.012,.059],[x-.057,.109,z+.018]);
-      shape(scene,cylinder,0xb67e55,[.038,.074,.038],[x+.074,.15,z-.048]);
-      ball(scene,0x708146,[.054,.040,.047],[x+.074,.196,z-.048]);
-    }
-    shape(scene,cylinder,dark,[.028,.45,.028],[x,-.17,z]);
-    for(const side of [-1,1]) {
-      const chair=x+side*.29;
-      box(scene,0xa56b38,[.15,.05,.18],[chair,-.13,z]);
-      box(scene,0xa56b38,[.035,.22,.18],[chair+side*.065,-.03,z]);
-      for(const foot of [-1,1])
-        box(scene,dark,[.018,.23,.02],[chair+side*.045,-.25,z+foot*.064]);
-    }
+    if(index<2)restaurantViews.push(createRestaurantProgress(storefront,{team:index===0?'A':'B',x,width:w,header,sign,box,ball,cylinder,getStaticStaff,makeKitchenHand:()=>{const body=new T.Group();const rig=installRig(body,"SD",new T.Group());rig?.mixer.update(.4);return body;},world:scene}));
   }
   // Mixed strap leaves and red flower spikes echo the planting at the Perth quay.
   for(const [x,z] of [[-6.1,2.25],[6.45,shoreZ(6.45)+.46],[9.45,shoreZ(9.45)+.49]]) {
@@ -1103,7 +1027,7 @@ function buildWaterfront() {
   }
   // Juniper's broad canopy drapes over the shops, leaving the signs below it.
   const juniper=new T.Group();
-  juniper.position.set(-6.62,-.36,-3.22);
+  juniper.position.set(-8.8,-.36,-3.8);
   shape(juniper,cylinder,0xbc9876,[.44,.09,.44],[0,.025,0]);
   shape(juniper,cylinder,0x62503b,[.36,.025,.36],[0,.081,0]);
   scene.add(juniper);
@@ -1408,12 +1332,12 @@ function create() {
     else {
       boardLook=null;
       if(!boardOrbit){
-        orbitTarget.set(0,shared ? .2 : 0,0);
+        orbitTarget.set(0,shared ? .75 : 0,shared ? -2.2 : 0);
         boardOrbit=new T.Spherical().setFromVector3(camera.position.clone().sub(orbitTarget));
       }
       boardOrbit.theta-=dx*.008;
       boardOrbit.phi=T.MathUtils.clamp(boardOrbit.phi-dy*.008,.035,1.49);
-      if(shared)clampBoardOrbit(boardOrbit);
+      if(shared)clampBoardOrbit(boardOrbit,Boolean(active));
     }
     drag.x=event.clientX;drag.y=event.clientY;
   });
@@ -1498,7 +1422,7 @@ function reset() {
   el('art-stage').hidden=true;
   if(shared) {
     camera.position.set(boardView.x,boardView.y,boardView.z);
-    cameraFocus.set(0,.2,0);
+    cameraFocus.set(0,.75,-2.2);
   } else {
     camera.position.set(0,2.6,9.1);
     cameraFocus.set(0,1.1,3.55);
@@ -1554,6 +1478,16 @@ function destinations() {
 }
 function territoryTexture(holder,effect) {
   const key=holder+effect;
+  const motif=motifKeys.indexOf(effect);
+  if(motif>=0){
+    if(!territoryTextures.has(key)){
+      const svg=artwork(motif,holder==='B').replace('<svg ','<svg width="256" height="256" ');
+      const texture=new T.TextureLoader().load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
+      texture.colorSpace=T.SRGBColorSpace;
+      territoryTextures.set(key,texture);
+    }
+    return territoryTextures.get(key);
+  }
   if(territoryTextures.has(key))return territoryTextures.get(key);
   const canvas=document.createElement('canvas');
   canvas.width=128;canvas.height=128;
@@ -1567,24 +1501,43 @@ function territoryTexture(holder,effect) {
   territoryTextures.set(key,texture);
   return texture;
 }
+const foilTime={value:0};
+function foilMaterial(){
+  const material=new T.MeshBasicMaterial({transparent:true,depthWrite:false});
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.foilTime=foilTime;
+    shader.vertexShader='varying vec2 foilUv;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nfoilUv=uv;');
+    shader.fragmentShader='uniform float foilTime; varying vec2 foilUv;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      float offset=foilUv.x*.75+foilUv.y*.45-mod(foilTime*.36,2.7)+.35;
+      float stripe=exp(-offset*offset*94.);
+      vec3 prism=.55+.45*cos(offset*18.+vec3(0.,2.1,4.2));
+      diffuseColor.rgb+=stripe*prism*.32;`);
+  };
+  return material;
+}
 function syncTerritoryBadges() {
   const tiles=sharedState?.tiles??(artTile?{[artTile.col+','+artTile.row]:artTile}:{});
   for(const [key,badge] of territoryBadges) {
     if(tiles[key]?.effect)continue;
     scene.remove(badge);
-    badge.material.dispose();
+    badge.geometry.dispose();badge.material.dispose();
     territoryBadges.delete(key);
   }
   for(const [key,tile] of Object.entries(tiles)) {
     if(!tile.effect)continue;
     let badge=territoryBadges.get(key);
     if(!badge) {
-      badge=new T.Sprite(new T.SpriteMaterial());
-      badge.scale.set(.46,.46,1);
-      badge.position.set(tile.col-3.21,.34,tile.row-3.19);
+      badge=new T.Mesh(new T.PlaneGeometry(1,1),foilMaterial());
+      badge.rotation.x=-Math.PI/2;
+      badge.userData.claimedAt=performance.now();
+
+      badge.position.set(tile.col-3.5,.025,tile.row-3.5);
       scene.add(badge);
       territoryBadges.set(key,badge);
     }
+    const claim=tile.holder+':'+tile.effect;
+    if(badge.userData.claim!==claim)badge.userData.claimedAt=performance.now();
+    badge.userData.claim=claim;
     badge.material.map=territoryTexture(tile.holder,tile.effect);
     badge.material.needsUpdate=true;
   }
@@ -1738,7 +1691,11 @@ function draw(now) {
       updateControls();
     }
   }
-  if(shared&&motion){
+  if(shopPreview){
+    frameRestaurant(camera,previewTeam,previewLevel,1);
+    cameraGoal.copy(camera.position);
+    camera.getWorldDirection(focusGoal).add(camera.position);
+  } else if(shared&&motion){
     cameraGoal.copy(camera.position);focusGoal.copy(cameraFocus);
   } else if(artReview&&open&&artView==='bridge'&&!boardOrbit&&!motion){
     cameraGoal.set(26.0,29.0,-8.0);
@@ -1753,7 +1710,7 @@ function draw(now) {
   } else if(open&&perthScene) {
     const view=shared?boardView:artBoardView;
     cameraGoal.set(view.x,view.y,view.z);
-    focusGoal.set(0,.20,0);
+    focusGoal.set(0,shared?.75:.20,shared?-2.2:0);
   } else if(!reduce&&motion) {
     const {x,z}=motion.piece.root.position;
     cameraGoal.set(x+1.6,1.68,z+2.6);
@@ -1787,10 +1744,24 @@ function draw(now) {
       chip.rotation.set(elapsed*3+i,elapsed*2,elapsed*4);
     }
   }
+  foilTime.value=reduce?2:now*.001;
+  for(const badge of territoryBadges.values()){
+    if(badge.userData.claimedAt===undefined)continue;
+    const progress=reduce?1:Math.min(1,(now-badge.userData.claimedAt)/850);
+    const ease=1-(1-progress)**3;
+    badge.scale.setScalar(.32+.68*ease);
+    badge.rotation.z=(1-ease)*.45;
+    badge.position.y=.025+.13*Math.sin(progress*Math.PI);
+    if(progress===1)delete badge.userData.claimedAt;
+  }
   for(const restaurant of restaurantViews)restaurant.update(dt,{time:now*.001,reducedMotion:reduce});
   if(waterMaterial&&!reduce)waterMaterial.uniforms.time.value=now*.001;
   if(!reduce) for(const {car,direction,offset} of traffic)
     car.position.x=direction*((now*.0009+offset)%24-12);
+  if(shopPreview){
+    if(serviceBoardView){camera.position.set(boardView.x,boardView.y,boardView.z);camera.lookAt(0,.75,-2.2);}
+    else frameRestaurant(camera,previewTeam,previewLevel,1);
+  }
   renderer.render(scene,camera);
   frame=requestAnimationFrame(draw);
 }
@@ -1818,6 +1789,34 @@ async function launch() {
       await loadArt();
     }
     if(!renderer)create();reset();
+    if(shopPreview){
+      open=true;el("unlock").hidden=true;el("motion-help").hidden=true;status.textContent="";
+      for(const piece of pieces)piece.root.visible=false;
+      for(const restaurant of restaurantViews)restaurant.sync(sampleTiles(previewTeam,previewLevel));
+      {
+        const toolbar=el('menu');
+        const labels=['Cart','Pop-up stall','Noodle van','Noodle bar','Market favourite'];
+        const title=restaurants[previewTeam?'B':'A'].name;
+        const chooser=document.createElement('select');
+        chooser.setAttribute('aria-label','Restaurant phase');
+        labels.forEach((label,i)=>chooser.add(new Option('Phase '+i+' · '+label,i)));
+        chooser.value=String(previewLevel);toolbar.append(chooser);
+        const replay=document.createElement('button');replay.textContent='Replay upgrade';toolbar.append(replay);
+        replay.onclick=()=>restaurantViews[previewTeam].replayService();
+        const refresh=()=>{
+          el('heading').textContent=title+' · '+labels[previewLevel];
+          replay.disabled=previewLevel===0;
+        };
+        chooser.onchange=()=>{
+          previewLevel=Number(chooser.value);
+          for(const restaurant of restaurantViews)restaurant.sync(sampleTiles(previewTeam,previewLevel));
+          refresh();
+        };
+        refresh();
+        const toggle=document.createElement('button');toggle.textContent='Board view';toolbar.append(toggle);
+        toggle.onclick=()=>{serviceBoardView=!serviceBoardView;toggle.textContent=serviceBoardView?'Service close-up':'Board view';for(const piece of pieces)piece.root.visible=serviceBoardView;};
+      }
+    }
   }
   catch {status.textContent='This preview requires WebGL. Try opening it in a desktop browser.';}
 }
@@ -1878,6 +1877,19 @@ if(shared) {
   tools.append(summary,controls);
   footer.append(status,tools);
   sceneHost.after(cameraRail,footer);
+  // The result panel borrows this board's renderer, materials and loaded Tripo cast.
+  window.paintRestaurantShot=(canvas,side,level,tiles,progress)=>{
+    if(!renderer||restaurantViews.length<2)return false;
+    const view=restaurantViews[side];
+    if(view.snapshot().level!==level)view.sync(tiles);
+    const shot=camera.clone();
+    shot.zoom=1;shot.aspect=canvas.width/canvas.height;shot.fov=39;shot.updateProjectionMatrix();
+    frameRestaurant(shot,side,level,progress);
+    renderer.render(scene,shot);
+    canvas.getContext('2d').drawImage(renderer.domElement,0,0,canvas.width,canvas.height);
+    renderer.render(scene,camera);
+    return true;
+  };
   window.addEventListener('message',event=>{
     if(event.origin===location.origin&&event.source===parent&&event.data?.type==='city-state')syncBoard(event.data.state);
   });

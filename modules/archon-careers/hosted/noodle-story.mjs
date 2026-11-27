@@ -1,5 +1,5 @@
 // Presentation of existing authoritative match fields; no additional saved state.
-export const restaurants = Object.freeze({A:{name:'Juniper Kitchen',short:'Juniper',colour:'#2acdb4'},B:{name:'Lantern Noodles',short:'Lantern',colour:'#efaa42'}});
+export const restaurants = Object.freeze({A:{name:'Juniper’s Kitchen',short:'Juniper',colour:'#2acdb4'},B:{name:'Lantern Noodle Bar',short:'Lantern',colour:'#e17c63'}});
 export const staff = Object.freeze({
  EL:{name:'Owner',move:'One square in any direction',kit:'Service notebook'},
  CP:{name:'Chef',move:'One square diagonally',kit:'Chef whites and kitchen tools'},
@@ -8,24 +8,44 @@ export const staff = Object.freeze({
  RE:{name:'Cashier',move:'One square in any direction',kit:'Payment terminal and waist apron'},
  EC:{name:'Cleaner',move:'One square forward; challenge diagonally forward',kit:'Cleaning bucket and products'},
 });
-export const initiativeCards = Object.freeze([
- {title:'Ready for the lunch rush',behaviour:'Being proactive',prompt:'Both noodle bars are about to open for lunch. You notice your bar is almost out of takeaway bowls. No one has asked you to act. What would you do, and how could it help your team?',note:'Identify a need before the shortage, take a safe useful step within the role, check supplies or permission where needed, and explain how this could reduce delays.'},
- {title:'The right noodles, the right customer',behaviour:'Improving work practices',prompt:'Your noodle bar keeps mixing up takeaway orders at collection. Suggest one small improvement to trial. How would you check whether it helped?',note:'Look for a workable change such as order numbers, a clear collection point or checking names; compare mix-ups or waiting times before and after. More detail is useful only if relevant.'},
- {title:'A better way to queue',behaviour:'Voicing opinions',prompt:'Customers at your noodle bar are joining the collection queue to place orders. What would you say to the owner, and what constructive change would you suggest?',note:'Look for a respectful opinion or concern, a specific suggestion, appropriate permission and a plausible benefit for customers and staff.'},
- {title:'Help the rush, protect the till',behaviour:'Helping coworkers',prompt:'You are handling payments while a coworker falls behind packing noodle orders. How could you offer help without leaving cash or customer information unattended?',note:'Coordinate appropriate help, protect the till and your own duties, and explain how teamwork could keep service moving. Do not reward unsafe abandonment of responsibilities.'},
- {title:'Ready for more responsibility',behaviour:'Seeking responsibility',prompt:'You want to learn how your noodle bar checks stock for the next day. What responsibility would you ask to take on, what support would you need, and how might it help your future work?',note:'Name an appropriate responsibility and training or supervision. Link it to developing skills, trust or possible opportunities; promotion or recognition is never guaranteed.'},
- {title:'Asked to act, or first to notice?',behaviour:'Applying initiative',prompt:'Alex refills takeaway bowls when asked. Sam notices they are running low, checks with the owner and refills them before lunch. Which more clearly shows initiative? Explain a possible benefit for the noodle bar and the worker.',note:'Explain noticing and acting without waiting for an instruction, within safe boundaries. Distinguish useful routine work from initiative. Benefits may include efficiency, recognition, empowerment or opportunities, not guaranteed rewards.'},
-]);
+const incidents=[
+ ['The missing order','🛎️　🍜　🎟️','The pickup bell rings. Two customers reach for bowl 18. One has waited twenty minutes. Behind them, the queue spills into the next stall.','You’re the waiter. What would you do, and why?'],
+ ['Six bowls left','🥣　🍜　👥','The chef lifts the stockpot lid. Six serves of broth remain and eight tickets are already paid for. The cashier is about to take another order.','You’re the chef. What would you do, and why?'],
+ ['The silent till','💳　📵　🎟️','The reader goes dark just as a customer taps. Their phone shows a pending payment. The next customer holds out a card.','You’re the cashier. What would you do, and why?'],
+ ['Spill at the pass','🥤　💦　🍜','A drink hits the tiles. A waiter carrying hot bowls is heading straight for the puddle while the customer searches for napkins.','You’re the cleaner. What would you do, and why?']
+];
+// SCSA Careers and Employability General Year 12, Unit 3: ways to show initiative at work.
+const initiativeHints=[
+ ['Being proactive','Improving current work practices'],
+ ['Voicing opinions','Being proactive'],
+ ['Seeking more responsibility','Being proactive'],
+ ['Helping fellow workers','Being proactive']
+];
+const skillHints=[
+ ['Communication · Active listening','Problem solving · Generate options'],
+ ['Problem solving · Decision-making model','Communication · Audience and purpose'],
+ ['Problem solving · Open and closed questions','Critical thinking · Compare information'],
+ ['Time management · Reassess priorities','Teamwork · Roles and responsibilities']
+];
+const examples=['I’d say, “Give me a moment to check both tickets so you get the right meal.” I’d hold the bowl and match the tickets to the kitchen docket. If one meal is missing, I’d ask the chef for its timing and update the waiting customer myself. For the next pickup I’d check the number and dish together.', 'I’d tell the cashier we have six serves left and ask them to pause new broth orders. I’d check the paid tickets in order, confirm alternatives with the owner and give affected customers a choice and an honest wait time.', 'I’d ask the customer to hold off tapping again. I’d tell the supervisor what the reader and phone showed and ask them to check the transaction. I’d offer to explain the delay to the queue and update the customer when we know the result.', 'I’d call to the waiter to stop before the wet patch, then stand where I could redirect customers. I’d ask a coworker to bring the sign and mop so the spill stays guarded. I’d reopen the path once it was dry.'];
+const storyFrames=[
+ [['🛎️','Pickup bell'],['🎟️ 18','First customer'],['🎟️ 18','Same number']],
+ [['🍲 ×6','Serves left'],['🎟️ ×8','Paid orders'],['🙋','Next customer']],
+ [['💳','Card tapped'],['📵','Reader goes dark'],['📱','Payment pending']],
+ [['🥤','Cup tips'],['💧','Wet tiles'],['🍜','Hot bowls approaching']]
+];
 export function cardForMatch(match){
  if(!match.card||!Number.isSafeInteger(match.duelCount)||match.duelCount<1)return null;
- const card=initiativeCards[(match.duelCount-1)%initiativeCards.length];
- const revealed=['review','territory','resolved','ended'].includes(match.phase);
- return {title:card.title,prompt:card.prompt,behaviour:card.behaviour,...(revealed?{note:card.note}:{})};
+ const index=(match.duelCount-1)%incidents.length;
+ const [title,,situation,question]=incidents[index];
+ const card={title,prompt:situation+' '+question,initiative:initiativeHints[index],hints:skillHints[index],frames:storyFrames[index]};
+ if(['resolved','territory','ended'].includes(match.phase))card.note=examples[index];
+ return card;
 }
 export function restaurantProgress(tiles={}){
  const count={A:0,B:0};
  for(const tile of Object.values(tiles))if(tile&&Object.hasOwn(count,tile.holder)&&['route','closure','permit'].includes(tile.effect))count[tile.holder]++;
  return Object.fromEntries(['A','B'].map(team=>{const own=count[team],other=count[team==='A'?'B':'A'];
-  return [team,{territories:own,level:Math.min(4,own),momentum:own-other,customers:Math.max(1,Math.min(9,3+own-other)),brightness:Math.max(.35,Math.min(1.65,.8+own*.15-other*.09)),label:['Opening shift','Finding a rhythm','Word is spreading','Lunch-rush favourite','Market standout'][Math.min(4,own)]}];
+  return [team,{territories:own,level:Math.min(4,own),momentum:own-other,customers:Math.max(1,Math.min(9,3+own-other)),brightness:Math.max(.35,Math.min(1.65,.8+own*.15-other*.09)),label:['Noodle cart','Pop-up noodle stall','Noodle van','Noodle bar','Night market favourite'][Math.min(4,own)]}];
  }));
 }

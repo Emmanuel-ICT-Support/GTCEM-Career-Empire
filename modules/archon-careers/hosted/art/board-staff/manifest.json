@@ -1,62 +1,72 @@
 {
   "juniper-cashier": {
     "widthBefore": 0.9580482244491577,
-    "widthAfter": 0.6505122184753418,
-    "bytes": 2485940,
-    "sha256": "1b0f4a199c72474b2ec7bba0a53da0eaedcf0402e7b1c73151c898858d387f2d"
+    "widthAfter": 0.44573310017585754,
+    "bytes": 4806932,
+    "sha256": "06071f68ecaff7b60dd4814c473c2858a2702c06fba02927367c0839c0cb5368",
+    "pose": "standing_relax"
   },
   "juniper-chef": {
     "widthBefore": 0.9785177707672119,
-    "widthAfter": 0.6656320095062256,
-    "bytes": 1960108,
-    "sha256": "8751b0f4c90dc8f75ce1167494003dec0ba029cc1b9d6d72c576e61d176a147a"
+    "widthAfter": 0.38012397289276123,
+    "bytes": 4514404,
+    "sha256": "e2e7a7424b471445e36626d454d3264ea66b70af08640aec10a50f162120e973",
+    "pose": "wait"
   },
   "juniper-cleaner": {
     "widthBefore": 0.8953088521957397,
-    "widthAfter": 0.6619445085525513,
-    "bytes": 1987536,
-    "sha256": "6b325788be59d0a111babeb3299aa53edd79715edae5f2be73659436eeacc259"
+    "widthAfter": 0.49998774379491806,
+    "bytes": 4708632,
+    "sha256": "248a068da4dc98ce633808f85f5e0aa5d4710bd2ffbe8583c2411be06f6be55c",
+    "pose": "standing_relax"
   },
   "juniper-owner": {
     "widthBefore": 0.8928878307342529,
-    "widthAfter": 0.6073068380355835,
-    "bytes": 2470516,
-    "sha256": "c10de1f6f01de398901e8afdc616a60d755462f3d825686166f76ac249988f4e"
+    "widthAfter": 0.4360120892524719,
+    "bytes": 4481868,
+    "sha256": "961c755e39ca3e36e45a08a3e74a55db5c847539050feee67523aff837ee5aa8",
+    "pose": "wait"
   },
   "juniper-waiter": {
     "widthBefore": 0.8980786800384521,
-    "widthAfter": 0.6083340048789978,
-    "bytes": 1999944,
-    "sha256": "6c5983234095b720b9de7d504cb9a2e7fdb5f6d20038d47b77b2b4d9320f12cb"
+    "widthAfter": 0.33827584981918335,
+    "bytes": 8769608,
+    "sha256": "55cfd3d3c906ca9dec2a2380cae2a6484338521fc6cfbd6eb4aed338c174bd6b",
+    "pose": "standing_relax"
   },
   "lantern-cashier": {
     "widthBefore": 0.9682775139808655,
-    "widthAfter": 0.6469641923904419,
-    "bytes": 2489116,
-    "sha256": "35816bbff63fa5f73495971cef820f804750b39faab3cecc93b24ef1a78743ad"
+    "widthAfter": 0.439478799700737,
+    "bytes": 4255144,
+    "sha256": "8257e984586168d33c35994223305a0ebdfe1755021f4f94451b7ea787eba546",
+    "pose": "standing_relax"
   },
   "lantern-chef": {
     "widthBefore": 0.9827619194984436,
-    "widthAfter": 0.6649447679519653,
-    "bytes": 2529880,
-    "sha256": "d31c54b3ae1381c54c34fc24f62a5eced1d30c36b08d76f1a8e45b310e8a5311"
+    "widthAfter": 0.35790276527404785,
+    "bytes": 5002984,
+    "sha256": "ba7e0a03a607da913daeac74fefde67089d190a049983ce34fecd000b4ddacd3",
+    "pose": "standing_relax"
   },
   "lantern-cleaner": {
     "widthBefore": 0.9794589281082153,
-    "widthAfter": 0.7045577764511108,
-    "bytes": 2427496,
-    "sha256": "6ef00885c8bb3bab2dd83303351827f7f205bbc39945c06d690743b4a0aeefca"
+    "widthAfter": 0.5398668795824051,
+    "bytes": 4479928,
+    "sha256": "7ac7dafdf7bf4d86750183880160f222c694b97481146a1779b621764feb9ba8",
+    "pose": "standing_relax"
   },
   "lantern-owner": {
     "widthBefore": 0.9832726716995239,
-    "widthAfter": 0.6634360551834106,
-    "bytes": 2510292,
-    "sha256": "9e149d82eb17a144ea5a9fb244d1f3766a911209a73e934b23741c9e48d4355e"
+    "widthAfter": 0.5008459091186523,
+    "bytes": 4193324,
+    "sha256": "242df17a0549516c2c082162aba2b2b2f368dcd6ba71f98f1a0a24266abb149a",
+    "pose": "wait"
   },
   "lantern-waiter": {
     "widthBefore": 0.9127858877182007,
-    "widthAfter": 0.5984642505645752,
-    "bytes": 2428608,
-    "sha256": "9279796c6cf4179c2cc94eeb9f822f0b57e385af6ffbd0e68b19277a43e3b0a7"
+    "widthAfter": 0.3387930393218994,
+    "bytes": 4658376,
+    "sha256": "ff6b52a61011d3b896d31ba266ce6b27870e9700551746482a1b1709ef841b48",
+    "pose": "standing_relax"
   }
 }
