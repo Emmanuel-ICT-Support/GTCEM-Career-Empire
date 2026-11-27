@@ -2,7 +2,7 @@ import {artwork,motifKeys} from './market-mosaic.mjs';
 import {loadStaffFaces,attachStaffFace} from './staff-faces.mjs?v=night-markets-20261127';
 import {getStaticStaff,installStaticStaff,staffLandingHeight} from './static-staff.mjs?v=night-markets-20261127';
 import {createRestaurantProgress} from './restaurant-scene.mjs?v=night-markets-20261127';
-import {restaurants} from './noodle-story.mjs?v=night-markets-20261127';
+import {restaurants,restaurantProgress} from './noodle-story.mjs?v=night-markets-20261127';
 import {boardView,artBoardView,clampBoardOrbit,boardZoom,boardAim,moveBoardLook,boardWheelInput} from './parallel/gameplay/board-camera.mjs?v=board-look-20261120';
 import {addShowcaseBase,attachShowcaseDetails,updateStaffClothing} from './staff-pieces.mjs?v=night-markets-20261127';
 import { buildPlazaDoors, plazaDoorLayout, posePlazaDoors } from './parallel/gameplay/plaza-doors.mjs';
@@ -1351,7 +1351,7 @@ function create() {
   canvas.addEventListener('lostpointercapture',endPointer);
   canvas.addEventListener('click', event => {
     if(dragged){dragged=false;return;}
-    if (!open || motion) return;
+    if (!open || motion || upgradeShot) return;
     const bounds=renderer.domElement.getBoundingClientRect();
     pointer.set((event.clientX-bounds.left)/bounds.width*2-1,1-(event.clientY-bounds.top)/bounds.height*2);
     ray.setFromCamera(pointer,camera);
@@ -1428,6 +1428,7 @@ function reset() {
     cameraFocus.set(0,1.1,3.55);
   }
   const seeds=sharedState?.pieces??startingPieces();
+  if(shared && sharedState)syncSidelines(seeds);
   for(const piece of pieces) {
     const seed=seeds.find(item=>item.id===piece.id);
     piece.root.visible=!!seed;
@@ -1762,7 +1763,7 @@ function draw(now) {
     if(serviceBoardView){camera.position.set(boardView.x,boardView.y,boardView.z);camera.lookAt(0,.75,-2.2);}
     else frameRestaurant(camera,previewTeam,previewLevel,1);
   }
-  renderer.render(scene,camera);
+  if(!renderUpgradeShot(now))renderer.render(scene,camera);
   frame=requestAnimationFrame(draw);
 }
 function menu(arcade=false) {
@@ -1820,11 +1821,81 @@ async function launch() {
   }
   catch {status.textContent='This preview requires WebGL. Try opening it in a desktop browser.';}
 }
+// The room supplies the active roster. Rebuild the sideline from that roster
+// so reconnecting, a support-hub return, and a new round all show the same pieces.
+const sidelineFigures = new Map();
+function syncSidelines(roster) {
+  const remaining = new Map();
+  for (const {team, code} of roster) {
+    const key = team + code;
+    remaining.set(key, (remaining.get(key) || 0) + 1);
+  }
+  for (const seed of startingPieces()) {
+    const key = seed.team + seed.code;
+    const count = remaining.get(key) || 0;
+    let token = sidelineFigures.get(seed.id);
+    if (count) {
+      remaining.set(key, count - 1);
+      if (token) token.root.visible = false;
+      continue;
+    }
+    if (!token) {
+      token = figure(seed);
+      sidelineFigures.set(seed.id, token);
+    }
+    token.root.visible = true;
+    token.root.position.set(seed.team === 'A' ? -4.65 : 4.65, .025, seed.col - 3.5 + (seed.row % 2) * .30);
+    token.body.rotation.y = seed.team === 'A' ? Math.PI / 2 : -Math.PI / 2;
+  }
+}
+let lastBoardScores;
+let upgradeShot;
+const shotCaption=document.createElement('button');
+shotCaption.hidden=true;
+shotCaption.style.cssText='position:absolute;z-index:2;bottom:5%;left:50%;transform:translateX(-50%);max-width:90%;font-weight:bold';
+sceneHost.append(shotCaption);
+function endUpgradeShot(){
+  upgradeShot=null;
+  shotCaption.hidden=true;
+}
+shotCaption.onclick=endUpgradeShot;
+function trackBoardUpgrade(state,previous){
+  if(state.round!==previous?.round || state.phase!=='board')endUpgradeShot();
+  if(state.round!==previous?.round)lastBoardScores=null;
+  if(state.phase!=='board')return;
+  const scores=restaurantProgress(state.tiles);
+  for(const [side,team] of ['A','B'].entries()){
+    const score=scores[team];
+    if(lastBoardScores && score.level>lastBoardScores[team].level){
+      upgradeShot={side,team,level:score.level,label:score.label,start:performance.now()+850};
+    }
+  }
+  lastBoardScores=scores;
+}
+function renderUpgradeShot(now){
+  const shot=upgradeShot;
+  if(!shot || now<shot.start)return false;
+  if(!shot.camera){
+    shot.camera=camera.clone();
+    restaurantViews[shot.side].replayService();
+    shotCaption.textContent=restaurants[shot.team].short+' · '+shot.label+' · Back to board';
+    shotCaption.hidden=false;
+  }
+  if(now-shot.start>(reduce?2200:[0,9000,8500,9000,12500][shot.level])){
+    endUpgradeShot();
+    return false;
+  }
+  frameRestaurant(shot.camera,shot.side,shot.level,1);
+  renderer.render(scene,shot.camera);
+  return true;
+}
 function syncBoard(state) {
   const previous=sharedState;
   sharedState=state;
+  trackBoardUpgrade(state,previous);
   for(const restaurant of restaurantViews)restaurant.sync(state.tiles);
   if(!renderer)return;
+  syncSidelines(state.pieces);
   if(state.phase!=='ended'&&finale) {
     scene.remove(finale);
     finale=null;

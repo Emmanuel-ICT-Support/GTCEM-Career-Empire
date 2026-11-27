@@ -7,6 +7,16 @@
 label.card{display:block;white-space:normal;cursor:pointer}label.card:has(input:checked){border-color:#8fe0d4;background:#234852}.territory-choices{border:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}.territory-choices legend{padding:0 0 10px;color:#b2ccd3}.territory-card{display:flex;flex-direction:column;align-items:center;gap:9px;padding:12px;background:linear-gradient(#294b56,#142b35);border:2px solid #41616d;border-radius:14px;cursor:pointer;text-align:center;font-size:14px}.territory-card svg{width:100%;max-width:110px;filter:drop-shadow(0 5px 9px #0b141d)}.territory-card:has(input:checked),.territory-card:focus-within{border-color:var(--team);background:#294951}[hidden]{display:none!important}.result{border:2px solid var(--team);padding:15px;border-radius:12px;color:var(--team)}#stage[data-phase="writing"] h2,#stage[data-phase="review"] .card,#stage[data-phase="territory"] .territory-card,.result{animation:arrive .32s ease-out both}.result{position:relative;text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#355260,#10232c 70%);padding:30px 18px;box-shadow:0 0 34px color-mix(in srgb,var(--team) 30%,transparent)}.result h2{font-size:clamp(27px,4vw,44px);margin:8px 0}.result-medal{display:grid;place-items:center;margin:0 auto 14px;width:72px;height:72px;border:3px solid var(--team);border-radius:50%;font-size:43px;background:#142832;box-shadow:0 0 24px var(--team);animation:medal .65s cubic-bezier(.2,.8,.3,1.2) both}@keyframes arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes medal{from{opacity:0;transform:scale(.5) rotate(-18deg)}to{opacity:1;transform:scale(1) rotate(0)}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}</style>
 <link rel="stylesheet" href="./parallel/gameplay/player.css?v=board-close-20261120"><link rel="stylesheet" href="./noodle-rivalry.css?v=night-markets-20261127">
 <link rel="stylesheet" href="./duel-market.css">
+<style>
+body.playing:not(.duel-open) #stage-area #stage,
+body.playing:not(.duel-open) #stage-area .board-link {display:none}
+body.playing:not(.duel-open) #stage-area:not(:has(#error:not(:empty))) {display:none}
+body.playing.duel-open #stage-area {display:flex;flex-direction:column;overflow:hidden}
+body.playing.duel-open #stage {overflow:auto;min-height:0;overscroll-behavior:contain}
+#verdict-footer {flex:none;padding:8px 0 0;border-top:1px solid #527277}
+body.playing:not(.duel-open) #verdict-footer {display:none}
+#stage-area #error:empty {display:none}
+</style>
 <main><nav aria-label="Career Empire"><a href="../../../playable-3d/?experience=sunday-markets" id="market-return">Market entrance</a> · <strong>Test release</strong><p>For Tania’s testing. Full browser acceptance is still in progress. An adjudicator creates a Game ID for two players; no teacher setup is needed.</p></nav><header id="match-bar"><div class="tag">CAREER EMPIRE · CAREERS ARCHON</div><h1>Noodle Rivalry</h1><div class="match-actions"><p id="seat">Take a seat for a workplace challenge.</p><a id="round-action" href="#stage" hidden>Round activity</a><button id="leave" hidden>Exit to lobby</button><p id="game-code" hidden>Game ID <strong id="game-code-value"></strong></p></div></header>
 <div id="lobby-intro">
   <section class="rivalry-intro" aria-labelledby="rivalry-title">
@@ -49,11 +59,12 @@ label.card{display:block;white-space:normal;cursor:pointer}label.card:has(input:
 <li>The adjudicator records the verdict and explains why. After a decisive duel, the winner chooses an available territory effect when prompted. Select a marked square to read its rule.</li>
 <li>A side wins when its opponent has no legal moves. If neither side can move, the match is drawn.</li>
 <li>Both teams start with the same staff and moves. Territory effects add to or restrict those moves.</li>
-</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" src="./preview.html?match&v=night-markets-20261127" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><p id="error" role="status"></p></section></div></main>
+</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" src="./preview.html?match&v=dual-replay" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
 <script type="module">
 import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=night-markets-20261127';
+import {playRestaurantShot} from './market-reveal.mjs?v=dual-replay';
 import {incidentFilm} from './incident-film.mjs';
-import {playRestaurantShot} from './market-reveal.mjs?v=night-markets-20261127';
+
 import {artwork,motifs,motifKeys} from './market-mosaic.mjs';
 import {legalMoves} from './board-rules.mjs?v=night-markets-20261127';
 import {squareName,territoryEffects,territoryChoices} from './board-rules.mjs?v=night-markets-20261127';
@@ -324,10 +335,12 @@ function render() {
   }
   context=nextContext;
   stage.dataset.phase=phase;
-  if(changed)document.body.classList.toggle('duel-open',['writing','review','territory','resolved'].includes(phase));
+  if(changed)document.body.classList.toggle('duel-open',['writing','review','territory','resolved','ended'].includes(phase));
   const onBoard=phase==='board';
   stage.hidden=onBoard;
-  boardLink.hidden=onBoard;
+  const judgeResumes=phase==='resolved' && match.role==='Judge';
+  document.querySelector('#verdict-footer').hidden=!judgeResumes;
+  boardLink.hidden=onBoard || judgeResumes;
   roundAction.hidden=onBoard;
   roundAction.textContent=phase==='ended'?'Match result':'Round activity';
   if(changed)queueMicrotask(()=>{
@@ -351,7 +364,7 @@ function render() {
     summary.textContent='Territory at closing: Juniper '+score.A.territories+' · Lantern '+score.B.territories+'. Restaurant upgrades are game progress, not an assessment grade.';result.append(summary);
     if(match.verdict){const verdict=document.createElement('p');verdict.className='final-verdict';verdict.textContent='Final adjudicator decision: '+match.verdict.reason;result.append(verdict);}
     if(duelCard?.note){const marking=document.createElement('p');marking.textContent='Initiative marking note: '+duelCard.note;result.append(marking);}
-    status.textContent='Match complete. View the result below.';
+    status.textContent='Match complete. Open Match result to review the outcome.';
     result.insertAdjacentHTML('beforeend','<div class="result-actions"><button id="result-exit" type="button">Exit to lobby</button></div>');
     if(judge)result.querySelector('.result-actions').insertAdjacentHTML('afterbegin','<button id="reset">Play again</button>');
     result.querySelector('#result-exit').onclick=()=>document.querySelector('#leave').click();
@@ -429,15 +442,13 @@ function render() {
     note.textContent=(match.verdict.winner==='tie'?'Tie':restaurants[match.verdict.winner].name+' wins')+' · '+match.verdict.reason;
     note.className='verdict-stamp';stage.append(note);
     if(phase==='resolved' && newlyClaimed && tile?.effect && tile.holder===match.verdict.winner){
-      const scene=document.createElement('canvas');scene.className='market-reveal';scene.width=1000;scene.height=480;
-      scene.setAttribute('aria-label','Both restaurants at Cockburn Gateway');stage.prepend(scene);
-      const scores=restaurantProgress(match.tiles);
-      playRestaurantShot(scene,board,scores[tile.holder],tile.holder,match.tiles,()=>{
-        deferredTile=null;renderBoard();
-        const claim=document.createElement('div');claim.className='claim-tile';const k=motifKeys.indexOf(tile.effect);
-        if(k>=0)claim.innerHTML=artwork(k,tile.holder==='B');
-        claim.append(document.createTextNode(squareName(tile.col,tile.row)+' · '+territoryEffects[tile.effect].name));scene.after(claim);
-      });
+      const scene=document.createElement('canvas');
+      scene.className='market-reveal';
+      scene.width=1000;scene.height=480;
+      scene.setAttribute('aria-label',restaurants[tile.holder].name+' upgrade');
+      stage.prepend(scene);
+      const score=restaurantProgress(match.tiles)[tile.holder];
+      playRestaurantShot(scene,board,score,tile.holder,match.tiles,()=>{});
     }
     if (phase==='territory') {
       if(match.role===match.verdict.winner) {
@@ -477,11 +488,13 @@ function render() {
         };
       } else stage.insertAdjacentHTML('beforeend','<p>Waiting for the winning player to choose a territory effect.</p>');
     }
-    if (judge && phase==='resolved') stage.insertAdjacentHTML('beforeend','<button id="continue">Continue match</button> <button id="reset">Reset match</button>');
+    if (judge && phase==='resolved') stage.insertAdjacentHTML('beforeend','<button id="reset">Reset match</button>');
   }
   syncBusy();
 }
+document.querySelector('#resume-verdict').onclick=()=>update({type:'continue'});
 function syncBusy() {
+  document.querySelector('#resume-verdict').disabled=actionBusy;
   stage.setAttribute('aria-busy',String(actionBusy));
   for(const button of [...stage.querySelectorAll('button'),...saved.querySelectorAll('button')]) {
     if(seat)button.disabled=actionBusy;
