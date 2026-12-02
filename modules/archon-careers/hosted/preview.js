@@ -1971,7 +1971,12 @@ gateSoundButton.onclick=()=>{
     }).catch(()=>{});
     return;
   }
-  gateIntro.muted=!gateIntro.muted;
+  setGateSound(gateIntro.muted);
+  if(shared)parent.postMessage({type:'gate-sound',enabled:!gateIntro.muted},location.origin);
+};
+function setGateSound(enabled){
+  gateIntro.muted=!enabled;
+  introNeedsClick=false;
   gateSoundButton.setAttribute('aria-pressed',String(!gateIntro.muted));
   gateSoundButton.textContent=gateIntro.muted?'Gate sound off':'Gate sound on';
 };
@@ -2017,7 +2022,9 @@ if(shared) {
     return true;
   };
   window.addEventListener('message',event=>{
-    if(event.origin===location.origin&&event.source===parent&&event.data?.type==='city-state')syncBoard(event.data.state);
+    if(event.origin!==location.origin||event.source!==parent)return;
+    if(event.data?.type==='city-state')syncBoard(event.data.state);
+    if(event.data?.type==='gate-sound'&&typeof event.data.enabled==='boolean')setGateSound(event.data.enabled);
   });
   launch();
   el('back').closest('header').hidden=true;

@@ -66,7 +66,7 @@ body.seated #start-film{display:none}
 <li>The adjudicator records the verdict and explains why. After a decisive duel, the winner chooses an available territory effect when prompted. Select a marked square to read its rule.</li>
 <li>A side wins when its opponent has no legal moves. If neither side can move, the match is drawn.</li>
 <li>Both teams start with the same staff and moves. Territory effects add to or restrict those moves.</li>
-</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" src="./preview.html?match&v=drag-skyline" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
+</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" src="./preview.html?match&v=lobby-sound" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
 <script type="module">
 import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=night-markets-20261127';
 import {playRestaurantShot} from './market-reveal.mjs?v=dual-replay';
@@ -234,6 +234,16 @@ let displayed = '';
 let context='';
 let roomKey='';
 let actionBusy=false;
+let gateSoundOn=true;
+function updateLobbySound(){
+  const toggle=saved.querySelector('.lobby-sound');
+  if(!toggle)return;
+  toggle.textContent=gateSoundOn?'Gate sound on':'Gate sound off';
+  toggle.setAttribute('aria-pressed',String(gateSoundOn));
+}
+function sendGateSound(){
+  board.contentWindow.postMessage({type:'gate-sound',enabled:gateSoundOn},location.origin);
+}
 function renderBoard() {
   if (!match) return;
   const {round,role,turn,phase,pieces,clash,result}=match;
@@ -315,7 +325,13 @@ function render() {
     const key=[match.round,joined].join(':');
     if(roomKey!==key) {
       roomKey=key;
-      saved.innerHTML='<p class="room-time"></p><img src="./art/rivalry-gate.jpg" width="2172" height="724" alt="Juniper’s Kitchen and Lantern Noodles on the closed market gates" style="display:block;width:100%;height:auto;border-radius:12px">';
+      saved.innerHTML='<p class="room-time"></p><button type="button" class="lobby-sound"></button><img src="./art/rivalry-gate.jpg" width="2172" height="724" alt="Juniper’s Kitchen and Lantern Noodles on the closed market gates" style="display:block;width:100%;height:auto;border-radius:12px">';
+      updateLobbySound();
+      saved.querySelector('.lobby-sound').onclick=()=>{
+        gateSoundOn=!gateSoundOn;
+        updateLobbySound();
+        sendGateSound();
+      };
       if(match.role==='Judge'&&joined===2) {
         const start=document.createElement('button');
         start.textContent='Open the market gates';start.onclick=()=>update({type:'start'});saved.append(start);
@@ -624,7 +640,11 @@ function update(action) {
 renderSaved();
 window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==board.contentWindow)return;
-  if(event.data?.type==='city-ready')renderBoard();
+  if(event.data?.type==='city-ready'){sendGateSound();renderBoard();}
+  if(event.data?.type==='gate-sound'&&typeof event.data.enabled==='boolean'){
+    gateSoundOn=event.data.enabled;
+    updateLobbySound();
+  }
   if(event.data?.type==='city-move'&&match) {
     const {piece,col,row,round}=event.data;
     update({type:'move',piece,col,row,round});
