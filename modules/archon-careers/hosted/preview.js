@@ -22,7 +22,7 @@ let finaleStart=0;
 const cameraGoal=new T.Vector3();
 const cameraFocus=new T.Vector3();
 let boardOrbit=null;
-let boardLook=null,lookMode=false;
+let boardLook=null,orbitMode=false;
 function lookBoard(dx,dy){
   if(!shared||!open||motion)return;
   if(!boardLook){const direction=cameraFocus.clone().sub(camera.position);boardLook={yaw:Math.atan2(direction.x,-direction.z),pitch:Math.atan2(direction.y,Math.hypot(direction.x,direction.z))};if(!boardOrbit){orbitTarget.set(0,.75,-2.2);boardOrbit=new T.Spherical().setFromVector3(camera.position.clone().sub(orbitTarget));}}
@@ -1328,7 +1328,7 @@ function create() {
     if(!dragged&&Math.hypot(dx,dy)<5)return;
     dragged=true;
     canvas.style.cursor='grabbing';
-    if(shared&&(event.shiftKey||lookMode))lookBoard(dx,-dy);
+    if(shared&&!event.shiftKey&&!orbitMode)lookBoard(-dx,dy);
     else {
       boardLook=null;
       if(!boardOrbit){
@@ -1431,7 +1431,7 @@ function create() {
   }).observe(sceneHost);
 }
 function reset() {
-  boardOrbit=null;boardLook=null;lookMode=false;
+  boardOrbit=null;boardLook=null;orbitMode=false;
   cancelAnimationFrame(frame);
   open=false;opening=null;motion=null;active=null;artTile=null;artView='board';
   el('art-stage').hidden=true;
@@ -1572,19 +1572,25 @@ function updateControls() {
   syncTerritoryBadges();
   const cameraControls=shared?cameraRail:controls;
   for(const [label,glyph,action] of [
+    ...(shared?[
+      ['Tilt up towards skyline','↑',()=>lookBoard(0,-48)],
+      ['Tilt down towards board','↓',()=>lookBoard(0,48)],
+      ['Look left','←',()=>lookBoard(48,0)],
+      ['Look right','→',()=>lookBoard(-48,0)]
+    ]:[]),
     ['Zoom in','+',()=>zoomBoard(.78)],
     ['Zoom out','−',()=>zoomBoard(1/.78)],
-    ['Reset board view','↺',()=>{boardOrbit=null;boardLook=null;lookMode=false;active=null;artView='board';updateControls();}]
+    ['Reset board view','↺',()=>{boardOrbit=null;boardLook=null;orbitMode=false;active=null;artView='board';updateControls();}]
   ]) {
     const control=button(cameraControls,shared?glyph:label,action);
     control.setAttribute('aria-label',label);control.title=label;control.disabled=!!motion;
   }
   const moves=destinations();
   if(shared) {
-    const look=button(controls,'Look around',()=>{if(motion)return;lookMode=!lookMode;updateControls();});
-    look.setAttribute('aria-pressed',String(lookMode));look.setAttribute('aria-label','Look around');look.title='Toggle look mode; arrow keys look, Escape returns to orbit';look.disabled=!!motion;
-    look.onkeydown=event=>{const keys={ArrowLeft:[32,0],ArrowRight:[-32,0],ArrowUp:[0,-32],ArrowDown:[0,32]};if(keys[event.key]){event.preventDefault();lookBoard(...keys[event.key]);}else if(event.key==='Escape'){event.preventDefault();lookMode=false;updateControls();}};
-    const hint=document.createElement('p');hint.textContent='Scroll to look. Drag to orbit; Shift+drag or Look around changes aim. Pinch, Ctrl/Cmd+scroll or +/− zoom. Reset recentres.';hint.style.margin='4px 0';controls.append(hint);
+    const look=button(controls,'Orbit board',()=>{if(motion)return;orbitMode=!orbitMode;updateControls();});
+    look.setAttribute('aria-pressed',String(orbitMode));look.setAttribute('aria-label','Orbit board');look.title='Toggle orbit mode. Arrow keys look around. Escape returns to free look.';look.disabled=!!motion;
+    look.onkeydown=event=>{const keys={ArrowLeft:[32,0],ArrowRight:[-32,0],ArrowUp:[0,-32],ArrowDown:[0,32]};if(keys[event.key]){event.preventDefault();lookBoard(...keys[event.key]);}else if(event.key==='Escape'){event.preventDefault();orbitMode=false;updateControls();}};
+    const hint=document.createElement('p');hint.textContent='Click and drag up to see the skyline, down to see the board. Shift+drag to orbit. Pinch, Ctrl/Cmd+scroll or +/− zoom. Reset recentres.';hint.style.margin='4px 0';controls.append(hint);
     const options=selectablePieces();
     if(options.length) {
       const picker=document.createElement('select');
@@ -1808,6 +1814,7 @@ async function launch() {
       await loadArt();
     }
     if(!renderer)create();reset();
+    if(shared&&sharedState&&sharedState.phase!=='lobby')openMarketGates();
     if(shopPreview){
       open=true;el("unlock").hidden=true;el("motion-help").hidden=true;status.textContent="";
       for(const piece of pieces)piece.root.visible=false;
@@ -1913,6 +1920,9 @@ function syncBoard(state) {
   trackBoardUpgrade(state,previous);
   for(const restaurant of restaurantViews)restaurant.sync(state.tiles);
   if(!renderer)return;
+  if(state.phase==='lobby'){
+    if(open||opening!==null){cancelAnimationFrame(frame);reset();}
+  }else if(!open&&opening===null)openMarketGates();
   syncSidelines(state.pieces);
   if(state.phase!=='ended'&&finale) {
     scene.remove(finale);
@@ -1926,7 +1936,7 @@ function syncBoard(state) {
     finaleStart=performance.now();
   }
   if(previous?.round!==state.round) {
-    boardOrbit=null;boardLook=null;lookMode=false;
+    boardOrbit=null;boardLook=null;orbitMode=false;
     status.textContent='Select on the board or use Board tools.';
     for(const piece of pieces)scene.remove(piece.root);
     pieces=state.pieces.map(figure);active=null;motion=null;
@@ -1952,19 +1962,33 @@ const gateSoundButton=el('gate-sound');
 const gateIntro=new Audio('./art/market-gate-intro.mp3');
 gateIntro.preload='none';
 gateIntro.volume=.65;
+let introNeedsClick=false;
 gateSoundButton.onclick=()=>{
+  if(introNeedsClick){
+    gateIntro.play().then(()=>{
+      introNeedsClick=false;
+      gateSoundButton.textContent='Gate sound on';
+    }).catch(()=>{});
+    return;
+  }
   gateIntro.muted=!gateIntro.muted;
   gateSoundButton.setAttribute('aria-pressed',String(!gateIntro.muted));
   gateSoundButton.textContent=gateIntro.muted?'Gate sound off':'Gate sound on';
 };
-el('unlock').onclick=()=>{
+function openMarketGates(){
   if(open||opening!==null||!renderer)return;
   if(perthScene&&!gateIntro.muted){
     gateIntro.currentTime=0;
-    gateIntro.play().catch(()=>{});
+    gateIntro.play().catch(error=>{
+      if(error.name==='NotAllowedError'){
+        introNeedsClick=true;
+        gateSoundButton.textContent='Play gate sound';
+      }
+    });
   }
   el('unlock').hidden=true;opening=performance.now();
-};
+}
+el('unlock').onclick=openMarketGates;
 if(shared) {
   document.body.classList.add('embedded-board');
   el('embedded-styles').media='all';

@@ -61,12 +61,12 @@ body.seated #start-film{display:none}
 <div id="restaurant-score" class="restaurant-score" aria-label="Noodle bar progress"></div>
 <details id="match-help"><summary>How to play</summary><ol>
 <li>The adjudicator reserves a Game ID. Two players join with that code.</li>
-<li>On your turn, select one of your pieces and choose a highlighted square. Drag to orbit. Scroll to look around; Shift+drag or Look around changes your aim. Pinch, Ctrl/Cmd+scroll or +/− zoom; Reset recentres.</li>
+<li>On your turn, select one of your pieces and choose a highlighted square. Hold the mouse button and drag up to see the skyline, down to see the board, or sideways to look around. Shift+drag to orbit. Pinch, Ctrl/Cmd+scroll or +/− zoom; Reset recentres.</li>
 <li>Challenge an opposing piece to start an Initiative duel. Both players answer privately, then discuss the revealed answers using the Initiative guide.</li>
 <li>The adjudicator records the verdict and explains why. After a decisive duel, the winner chooses an available territory effect when prompted. Select a marked square to read its rule.</li>
 <li>A side wins when its opponent has no legal moves. If neither side can move, the match is drawn.</li>
 <li>Both teams start with the same staff and moves. Territory effects add to or restrict those moves.</li>
-</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" src="./preview.html?match&v=rivalry-mural" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
+</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" src="./preview.html?match&v=drag-skyline" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
 <script type="module">
 import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=night-markets-20261127';
 import {playRestaurantShot} from './market-reveal.mjs?v=dual-replay';
@@ -315,10 +315,10 @@ function render() {
     const key=[match.round,joined].join(':');
     if(roomKey!==key) {
       roomKey=key;
-      saved.innerHTML='<p class="room-time"></p>';
+      saved.innerHTML='<p class="room-time"></p><img src="./art/rivalry-gate.jpg" width="2172" height="724" alt="Juniper’s Kitchen and Lantern Noodles on the closed market gates" style="display:block;width:100%;height:auto;border-radius:12px">';
       if(match.role==='Judge'&&joined===2) {
         const start=document.createElement('button');
-        start.textContent='Start match';start.onclick=()=>update({type:'start'});saved.append(start);
+        start.textContent='Open the market gates';start.onclick=()=>update({type:'start'});saved.append(start);
       }
     }
     renderLobbyCountdown();
