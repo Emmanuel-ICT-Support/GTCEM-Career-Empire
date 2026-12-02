@@ -7,7 +7,7 @@
 #art-stage{margin-top:12px;padding:16px 20px;background:#193640;border:1px solid #527277;border-radius:13px}#art-stage h2{margin:0 0 8px}#art-stage button{margin:6px 8px 0 0}#art-stage p{margin:7px 0}.art-answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.art-answers p{padding:12px;background:#10232b;border-radius:8px}</style>
 <link id="embedded-styles" rel="stylesheet" href="./parallel/gameplay/player.css?v=board-close-20261120" media="not all">
 <main><header><div><small>CAREER EMPIRE · NOODLE RIVALRY</small><h1 id="heading">The Market</h1></div><button id="back" hidden>Back to Market</button></header>
-<div id="menu"></div><div id="scene" hidden><button id="unlock" disabled>Loading the Night Markets…</button></div>
+<div id="menu"></div><div id="scene" hidden><button id="gate-sound" hidden aria-pressed="true" style="position:absolute;top:8px;right:8px;z-index:3">Gate sound on</button><button id="unlock" disabled>Loading the Night Markets…</button></div>
 <div id="controls" hidden></div><small id="motion-help">Drag to orbit. In a match, scroll to look; Shift+drag or Look around changes aim. Pinch, Ctrl/Cmd+scroll or +/− zoom. Reset recentres. Click or tap to select.</small><p id="status" role="status"></p>
 <section id="art-stage" hidden aria-live="polite"></section><p id="roster" hidden>Teal · Student A &nbsp; Amber · Student B &nbsp; | &nbsp; EL Electrician · CP Carpenter · NS Nurse · SD Software Developer · RE Renewable Energy Technician · EC Early Childhood Educator</p></main>
 <style>
@@ -15,4 +15,4 @@
 #scene:has(#unlock:disabled){background:#152f35 url('./art/perth-dusk-panorama.jpg') center/cover}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-<script type="module" src="./preview.js?v=market-gates"></script>
+<script type="module" src="./preview.js?v=rivalry-mural"></script>

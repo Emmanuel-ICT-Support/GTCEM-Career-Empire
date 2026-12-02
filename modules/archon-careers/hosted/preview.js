@@ -1408,6 +1408,21 @@ function create() {
   if(!perthScene)for(const x of [-4.35,4.35])
     box(scene,0x878d87,[.18,.17,8.7],[x,-.20,0]);
   gates=buildPlazaDoors({Group:T.Group,scene,box,sign,wide:perthScene});
+  if(perthScene) {
+    new T.TextureLoader().load(new URL('./art/rivalry-gate.jpg',import.meta.url).href,texture=>{
+      texture.colorSpace=T.SRGBColorSpace;
+      const material=new T.MeshBasicMaterial({map:texture,toneMapped:false});
+      gates.forEach((leaf,index)=>{
+        const {width,height}=gateLayout;
+        const geometry=new T.PlaneGeometry(width,height);
+        const uv=geometry.attributes.uv;
+        for(let i=0;i<uv.count;i++)uv.setX(i,(index+uv.getX(i))/2);
+        const panel=new T.Mesh(geometry,material);
+        panel.position.set((index===0?1:-1)*width/2,height/2,.23);
+        leaf.add(panel);
+      });
+    });
+  }
   pieces=(sharedState?.pieces??startingPieces()).map(figure);
   new ResizeObserver(()=>{
     const {clientWidth:w,clientHeight:h}=sceneHost;
@@ -1438,6 +1453,8 @@ function reset() {
     piece.body.rotation.y=piece.team==='A'?Math.PI:0;
     pose(piece,0);
   }
+  gateIntro.pause();
+  gateSoundButton.hidden=!perthScene||shopPreview;
   posePlazaDoors(gates,0);
   controls.replaceChildren();controls.hidden=true;
   el('unlock').hidden=false;el('unlock').disabled=false;el('unlock').textContent='Open the market gates';el('roster').hidden=true;
@@ -1720,12 +1737,13 @@ function draw(now) {
     const {centre,depth,width,height,thickness}=gateLayout;
     // Crop into the closed leaves so the city is revealed only as they open.
     const halfFrustum=Math.tan(T.MathUtils.degToRad(camera.fov/2))/camera.zoom;
-    const distance=.94*Math.min(height/2,width/camera.aspect)/halfFrustum;
-    const lerp=T.MathUtils.lerp;
-    cameraGoal.set(lerp(centre,shared?boardView.x:perthScene?4.4:2.65,eased),
-      lerp(height/2,shared?boardView.y:perthScene?15.3:11.4,eased),
-      lerp(depth+thickness/2+distance,shared?boardView.z:perthScene?4.8:9.65,eased));
-    focusGoal.set(lerp(centre,0,eased),lerp(height/2,shared?.75:.20,eased),lerp(depth,shared?-2.2:0,eased));
+    const distance=(perthScene?1.04*Math.max(height/2,width/camera.aspect):.94*Math.min(height/2,width/camera.aspect))/halfFrustum;
+    const travel=perthScene?T.MathUtils.smoothstep(reveal,.23,1):eased;
+    const lerp=(start,end)=>T.MathUtils.lerp(start,end,travel);
+    cameraGoal.set(lerp(centre,shared?boardView.x:perthScene?4.4:2.65),
+      lerp(height/2,shared?boardView.y:perthScene?15.3:11.4),
+      lerp(depth+(perthScene?.23:thickness/2)+distance,shared?boardView.z:perthScene?4.8:9.65));
+    focusGoal.set(lerp(centre,0),lerp(height/2,shared?.75:.20),lerp(depth,shared?-2.2:0));
   }
   const blend=reduce||!open||motion||boardOrbit?1:.18;
   camera.position.lerp(cameraGoal,blend);
@@ -1930,8 +1948,21 @@ function syncBoard(state) {
   updateControls();
 }
 el('back').onclick=()=>menu();
+const gateSoundButton=el('gate-sound');
+const gateIntro=new Audio('./art/market-gate-intro.mp3');
+gateIntro.preload='none';
+gateIntro.volume=.65;
+gateSoundButton.onclick=()=>{
+  gateIntro.muted=!gateIntro.muted;
+  gateSoundButton.setAttribute('aria-pressed',String(!gateIntro.muted));
+  gateSoundButton.textContent=gateIntro.muted?'Gate sound off':'Gate sound on';
+};
 el('unlock').onclick=()=>{
   if(open||opening!==null||!renderer)return;
+  if(perthScene&&!gateIntro.muted){
+    gateIntro.currentTime=0;
+    gateIntro.play().catch(()=>{});
+  }
   el('unlock').hidden=true;opening=performance.now();
 };
 if(shared) {
