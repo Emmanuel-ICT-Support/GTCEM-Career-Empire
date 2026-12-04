@@ -128,3 +128,13 @@ body.playing #match-help:not([open]){height:fit-content;min-height:0}
  body.playing #stage-area #stage .square-preview:not(:empty){width:72px}
  body.playing #stage-area #stage figure{max-width:min(100%,49dvh)}
 }
+/* The square-specific heading already states the task. Keep all three rules visible. */
+body.playing #stage-area #stage[data-phase=territory]:has(form)>h2,
+body.playing #stage-area #stage[data-phase=territory]:has(form)>h3+p,
+body.playing #stage-area #stage[data-phase=territory] legend{display:none}
+@media(min-width:780px) and (max-height:730px){
+ body.playing #stage-area #stage[data-phase=territory] .square-preview:not(:empty){width:72px}
+ body.playing #stage-area #stage[data-phase=territory] .territory-card svg{max-width:48px}
+ body.playing #stage-area #stage[data-phase=territory] .territory-card{padding:5px;gap:3px;font-size:13px}
+ body.playing #stage-area #stage[data-phase=territory] .verdict-stamp{padding:6px}
+}
