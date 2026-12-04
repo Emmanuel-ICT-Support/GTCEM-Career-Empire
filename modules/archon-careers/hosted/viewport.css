@@ -104,3 +104,27 @@ body.playing #match-help:not([open]){height:fit-content;min-height:0}
  body.choosing #lobby #join label{width:100%}
  body.choosing #lobby #game-id{flex:1;min-width:0;width:10ch}
 }
+.duel-steps{display:none}
+@media(max-width:779px),(max-height:580px){
+ body.playing #stage-area #stage:has(.duel-steps){display:block;padding:8px;font-size:14px}
+ #stage .duel-steps{display:flex;gap:6px;position:sticky;top:0;background:#16343d;z-index:3;padding:4px}
+ #stage .duel-steps button{flex:1;background:#254752;color:white;padding:6px}
+ #stage .duel-steps button[aria-pressed=true]{background:#a6e6d9;color:#132e36}
+ #stage:has(.duel-steps):not(.action-step)>form,
+ #stage.action-step:has(.duel-steps)>:not(.duel-steps,form,h3),
+ #stage:has(.duel-steps)>.tag,#stage:has(.duel-steps)>h2,
+ #stage:has(.duel-steps)>h2+p,#stage:has(.duel-steps):not(.action-step)>h3,
+ #stage[data-phase=writing]:not(:has(form))>.tag,
+ #stage[data-phase=writing]:not(:has(form))>h2+p{display:none!important}
+ body.playing #stage-area #stage .scenario video{max-height:22dvh}
+ body.playing #stage-area #stage .scenario{padding:6px}
+ body.playing #stage-area #stage .scenario p{font-size:14px;line-height:1.25}
+ body.playing #stage-area #stage .territory-choices{grid-template-columns:1fr;gap:4px}
+ body.playing #stage-area #stage .territory-card{display:grid;grid-template-columns:52px 1fr;text-align:left;font-size:13px;padding:4px}
+ #stage .territory-card svg{grid-row:1/3}
+ #stage .territory-card b{display:none}
+ #stage .territory-card span{grid-column:2}
+ #stage .square-preview{float:right}
+ body.playing #stage-area #stage .square-preview:not(:empty){width:72px}
+ body.playing #stage-area #stage figure{max-width:min(100%,49dvh)}
+}

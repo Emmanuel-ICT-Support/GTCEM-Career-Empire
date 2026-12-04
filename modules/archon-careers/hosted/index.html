@@ -19,7 +19,7 @@ body.playing:not(.duel-open) #verdict-footer {display:none}
 body.seated #start-film{display:none}
 
 </style>
-<link rel="stylesheet" href="./viewport.css?v=waterfront-5"><script defer src="./viewport.js"></script>
+<link rel="stylesheet" href="./viewport.css?v=duel6"><script defer src="./viewport.js"></script>
 <main><nav aria-label="Career Empire"><a href="../../../playable-3d/?experience=sunday-markets" id="market-return">Market entrance</a></nav><header id="match-bar"><div class="tag">CAREER EMPIRE · CAREERS ARCHON</div><h1>Noodle Rivalry</h1><div class="match-actions"><p id="seat">Take a seat for a workplace challenge.</p><a id="round-action" href="#stage" hidden>Round activity</a><button id="leave" hidden>Exit to lobby</button><p id="game-code" hidden>Game ID <strong id="game-code-value"></strong></p></div></header>
 <section id="lobby">
   <div id="start-film" aria-labelledby="intro-film-title">
@@ -456,7 +456,7 @@ function render() {
   }
   if (phase === 'review') {
     stage.insertAdjacentHTML('beforeend','<p>Which response fits the situation best? Look for initiative in the action the crew starts, and an employability skill in how they carry it out. Which detail supports your verdict?</p>');
-    if (judge) stage.insertAdjacentHTML('beforeend','<form data-action="verdict"><label for="winner">Verdict </label><select id="winner" required><option value="">Choose</option><option>A</option><option>B</option><option value="tie">Tie · defender holds</option></select><label for="reason">Which detail tipped your decision, and why?</label><textarea id="reason" required minlength="10" maxlength="500"></textarea><button>Apply verdict</button></form>');
+    if (judge) stage.insertAdjacentHTML('beforeend','<form data-action="verdict"><label for="winner">Verdict </label><select id="winner" required><option value="">Choose</option><option value="A">A</option><option value="B">B</option><option value="tie">Tie · defender holds</option></select><label for="reason">Which detail tipped your decision, and why?</label><textarea id="reason" required minlength="10" maxlength="500"></textarea><button>Apply verdict</button></form>');
   }
   if (['territory','resolved'].includes(phase)) {
     const note=document.createElement('p');
@@ -531,6 +531,29 @@ function render() {
     const choices=stage.querySelector('#winner').options;
     choices[1].textContent=restaurants.A.name;
     choices[2].textContent=restaurants.B.name;
+  }
+  // Keep the actual form mounted so switching steps preserves the draft.
+  const actionForm=stage.querySelector('form');
+  if(actionForm&&['writing','review','territory'].includes(phase)){
+    const steps=document.createElement('div');
+    steps.className='duel-steps';
+    const labels={writing:['Incident','Write answer'],review:['Responses','Give verdict'],territory:['Verdict','Choose tile']}[phase];
+    const buttons=labels.map((text,index)=>{
+      const button=document.createElement('button');
+      button.type='button';button.textContent=text;
+      button.onclick=()=>{
+        stage.classList.toggle('action-step',index===1);
+        buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
+        if(index===1)stage.querySelector('video')?.pause();
+        stage.scrollTop=0;
+      };
+      steps.append(button);
+      return button;
+    });
+    stage.prepend(steps);
+    stage.classList.remove('action-step');
+    buttons[0].setAttribute('aria-pressed','true');
+    buttons[1].setAttribute('aria-pressed','false');
   }
   stage.scrollTop=0;
   syncBusy();
