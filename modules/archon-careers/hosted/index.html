@@ -17,19 +17,22 @@ body.playing.duel-open #stage {overflow:auto;min-height:0;overscroll-behavior:co
 body.playing:not(.duel-open) #verdict-footer {display:none}
 #stage-area #error:empty {display:none}
 body.seated #start-film{display:none}
+.mode-links{display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,24px)}
+.mode-links :is(a,button){font-size:clamp(12px,1.5vw,17px);line-height:1.15}
+.mode-links a{color:#18403e;background:#ffdc93;border-radius:8px;padding:10px;font-weight:bold;margin-top:6px}
 
 </style>
 <link rel="stylesheet" href="./viewport.css?v=duel7"><script defer src="./viewport.js"></script>
 <main><nav aria-label="Career Empire"><a href="../../../playable-3d/?experience=sunday-markets" id="market-return">Market entrance</a></nav><header id="match-bar"><div class="tag">CAREER EMPIRE · CAREERS ARCHON</div><h1>Noodle Rivalry</h1><div class="match-actions"><p id="seat">Take a seat for a workplace challenge.</p><a id="round-action" href="#stage" hidden>Round activity</a><button id="leave" hidden>Exit to lobby</button><p id="game-code" hidden>Game ID <strong id="game-code-value"></strong></p></div></header>
 <section id="lobby">
   <div id="start-film" aria-labelledby="intro-film-title">
-    <h2 id="intro-film-title">Noodle Bar Rivalry · How to play</h2>
-    <video id="gameplay-preview" controls muted playsinline preload="metadata" style="display:block;width:100%;background:#11282d" poster="./art/noodle-rivalry-hd-poster.jpg" src="./art/noodle-rivalry-hd-territory.mp4" aria-label="How to play Noodle Bar Rivalry, with on-screen instructions"></video>
-    <button id="skip-film" type="button">Choose your seat</button>
+    <h2 id="intro-film-title">Noodle Rivalry · Online game</h2>
+    <video id="gameplay-preview" controls muted playsinline preload="metadata" style="display:block;width:100%;background:#11282d" poster="./art/market-online-18.jpg" src="./art/market-online-18.mp4" aria-label="How to play Noodle Bar Rivalry, with on-screen instructions"></video>
+    <div class="mode-links"><button id="skip-film" type="button">Online · Choose your seat</button><a href="./market-race.html">Shared screen · Race to 12</a></div>
   </div>
-<button id="replay-guide" type="button">Watch introduction</button> <button id="rules-button" type="button">Game guide</button><h2 id="lobby-title" tabindex="-1">Choose your seat</h2>
+<a href="./market-race.html">Shared screen · Race to 12</a> <button id="replay-guide" type="button">Watch introduction</button> <button id="rules-button" type="button">Online game guide</button><h2 id="lobby-title" tabindex="-1">Choose your seat</h2>
 <div class="lobby-paths" id="entry">
-<div><h3>Adjudicator</h3><p>Create a game ID to share with two players. Guide the discussion using the Initiative key and record your reasoned verdict.</p><button id="reserve">New Game</button></div>
+<div><h3>Market Critic · Adjudicator</h3><p>Create a game ID to share with two players. Guide the discussion using the Initiative key and record your reasoned verdict.</p><button id="reserve">New Game</button></div>
 <div><h3>Player</h3><p>Join Juniper’s Kitchen (Teal) or Lantern Noodle Bar (Coral). Move your staff and answer the same workplace questions.</p>
 <form id="join"><label for="game-id">8-character game ID</label><input id="game-id" name="id" required maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"> <button>Join game</button></form></div>
 </div><button id="cancel-entry" hidden>Back to seat choices</button>
@@ -67,7 +70,7 @@ body.seated #start-film{display:none}
 <li>The adjudicator records the verdict and explains why. After a decisive duel, the winner chooses an available territory effect when prompted. Select a marked square to read its rule.</li>
 <li>A side wins when its opponent has no legal moves. If neither side can move, the match is drawn.</li>
 <li>Both teams start with the same staff and moves. Territory effects add to or restrict those moves.</li>
-</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" src="./preview.html?match&v=eye1" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
+</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" src="./preview.html?match&v=critic1" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
 <script type="module">
 import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=night-markets-20261127';
 import {playRestaurantShot} from './market-reveal.mjs?v=dual-replay';
@@ -313,7 +316,7 @@ function render() {
   if(match.phase==='lobby') {
     lobby.hidden=false;layout.hidden=true;
     lobbyTitle.textContent='Waiting for players';
-    document.querySelector('#seat').textContent=match.role==='Judge'?'Student adjudicator':restaurants[match.role].name+' · Player '+match.role;
+    document.querySelector('#seat').textContent=match.role==='Judge'?'Market Critic · Student adjudicator':restaurants[match.role].name+' · Player '+match.role;
     const joined=match.joined.filter(role=>role!=='Judge').length;
     const key=[match.round,joined].join(':');
     if(roomKey!==key) {
