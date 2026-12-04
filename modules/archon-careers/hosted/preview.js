@@ -1,3 +1,4 @@
+import {seatView} from './parallel/gameplay/seat-view.mjs';
 import {artwork,motifKeys} from './market-mosaic.mjs';
 import {loadStaffFaces,attachStaffFace} from './staff-faces.mjs?v=night-markets-20261127';
 import {getStaticStaff,installStaticStaff,staffLandingHeight} from './static-staff.mjs?v=night-markets-20261127';
@@ -35,7 +36,7 @@ const orbitTarget=new T.Vector3();
 
 function zoomBoard(factor) {
   if(!open||motion)return;
-  const target=active ? active.root.position.clone().add(new T.Vector3(0,.62,0)) : shared ? new T.Vector3(0,.75,-2.2) : new T.Vector3();
+  const target=active ? active.root.position.clone().add(new T.Vector3(0,.62,0)) : shared ? new T.Vector3(0,.75,currentView().focusZ) : new T.Vector3();
   boardLook=null;
   if(!boardOrbit||!orbitTarget.equals(target)) {
     orbitTarget.copy(target);
@@ -43,7 +44,7 @@ function zoomBoard(factor) {
   }
   boardOrbit.phi=T.MathUtils.clamp(boardOrbit.phi,.035,1.49);
   boardOrbit.radius=T.MathUtils.clamp(boardOrbit.radius*factor,active?1.65:3.3,24);
-  if(shared)clampBoardOrbit(boardOrbit,Boolean(active));
+  if(shared)clampSeatOrbit(boardOrbit,Boolean(active));
 }
 const focusGoal=new T.Vector3();
 const ray = new T.Raycaster();
@@ -79,6 +80,15 @@ const shared = new URLSearchParams(location.search).has('match') && parent!==win
 const perthScene=artReview||shared;
 const gateLayout=plazaDoorLayout(perthScene);
 let sharedState;
+let angle='auto',snapView=false,arrival=0;
+const currentView=()=>seatView(sharedState?.role,angle);
+function clampSeatOrbit(orbit,focused){
+  const base=currentView().side<0?Math.PI:0;
+  orbit.theta=Math.atan2(Math.sin(orbit.theta-base),Math.cos(orbit.theta-base));
+  clampBoardOrbit(orbit,focused);
+  orbit.theta+=base;
+}
+
 const restaurantViews=[];
 const materials = new Map();
 const territoryBadges = new Map();
@@ -457,14 +467,14 @@ function buildWaterfront() {
     paving.receiveShadow=true;
   }
   waterMaterial=new T.ShaderMaterial({
-    uniforms:{time:{value:0},panorama:{value:skylineMap}},
+    uniforms:{time:{value:0},panorama:{value:skylineMap},south:{value:skylineMap},ready:{value:0}},
     vertexShader:`varying vec3 waterWorld;
       void main(){
         vec4 world=modelMatrix*vec4(position,1.0);
         waterWorld=world.xyz;
         gl_Position=projectionMatrix*viewMatrix*world;
       }`,
-    fragmentShader:`varying vec3 waterWorld; uniform float time; uniform sampler2D panorama;
+    fragmentShader:`varying vec3 waterWorld; uniform sampler2D south; uniform float ready; uniform float time; uniform sampler2D panorama;
       void main(){
         vec2 world=waterWorld.xz;
         float depth=clamp((-world.y-2.0)/24.0,0.0,1.0);
@@ -488,6 +498,13 @@ function buildWaterfront() {
         }
         colour+=sparkle*vec3(.026,.047,.064)*(.28+grazing*.72);
         colour+=lights*(.018+sparkle*.34)*vec3(1.0,.50,.20)*smoothstep(.14,.73,depth)*grazing;
+        if(world.y>5. && cameraPosition.z<24. && ready>.5){
+          float t=clamp((world.y-5.)/20.,0.,1.);
+          float u=.5-(cameraPosition.x+(world.x-cameraPosition.x)*(25.-cameraPosition.z)/(world.y-cameraPosition.z+.001))/44.;
+          float mask=smoothstep(0.,.085,min(u,1.-u))*smoothstep(0.,1.,t);
+          vec2 uv=vec2(u+chop*.008*(1.-t),.18*t+wave*.008*(1.-t));
+          colour=mix(colour,texture2D(south,uv).rgb,mask);
+        }
         gl_FragColor=vec4(colour,1.0);
         #include <colorspace_fragment>
       }`
@@ -609,6 +626,31 @@ function buildWaterfront() {
   // Blend with the sky before drawing transparent glazing in the plaza.
   skyline.renderOrder=-1;
   scene.add(skyline);
+  // Preserve the original composition and colour. Feather into the procedural sky.
+  if(shared){
+    new T.TextureLoader().load(new URL('./art/south-perth-dusk.png',import.meta.url).href,map=>{
+      map.colorSpace=T.SRGBColorSpace;
+      map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+      const width=44,height=width*map.image.height/map.image.width;
+      const bank=new T.Mesh(new T.PlaneGeometry(width,height),new T.ShaderMaterial({
+        uniforms:{photo:{value:map}},transparent:true,depthWrite:false,toneMapped:false,
+        vertexShader:skyline.material.vertexShader,
+        fragmentShader:`varying vec2 panoramaUV; uniform sampler2D photo;
+          void main(){
+            vec2 p=panoramaUV;
+            float edge=smoothstep(0.,.085,min(p.x,1.-p.x))*smoothstep(0.,.11,1.-p.y);
+            gl_FragColor=vec4(texture2D(photo,p).rgb,edge);
+            #include <colorspace_fragment>
+          }`
+      }));
+      bank.rotation.y=Math.PI;
+      bank.position.set(0,height*.32-.532,25);
+      bank.renderOrder=-1;
+      scene.add(bank);
+      waterMaterial.uniforms.south.value=map;
+      waterMaterial.uniforms.ready.value=1;
+    });
+  }
   const towerX=18.6;
   const towerZ=cityShoreZ(towerX)-1.7;
   const tower=new T.Group();
@@ -1293,6 +1335,7 @@ function create() {
   renderer.shadowMap.type=T.PCFShadowMap;
   sceneHost.prepend(renderer.domElement);
   const canvas=renderer.domElement;
+  for(const event of ['pointerdown','wheel','keydown'])document.addEventListener(event,()=>{arrival=0;},{capture:true,passive:true});
   let drag=null;
   let dragged=false;
   const touches=new Map();
@@ -1332,12 +1375,12 @@ function create() {
     else {
       boardLook=null;
       if(!boardOrbit){
-        orbitTarget.set(0,shared ? .75 : 0,shared ? -2.2 : 0);
+        orbitTarget.set(0,shared ? .75 : 0,shared ? currentView().focusZ : 0);
         boardOrbit=new T.Spherical().setFromVector3(camera.position.clone().sub(orbitTarget));
       }
       boardOrbit.theta-=dx*.008;
       boardOrbit.phi=T.MathUtils.clamp(boardOrbit.phi-dy*.008,.035,1.49);
-      if(shared)clampBoardOrbit(boardOrbit,Boolean(active));
+      if(shared)clampSeatOrbit(boardOrbit,Boolean(active));
     }
     drag.x=event.clientX;drag.y=event.clientY;
   });
@@ -1569,6 +1612,8 @@ function updateControls() {
   const focusLabel=(controls.contains(focused)||cameraRail.contains(focused))
     ? focused.getAttribute('aria-label')||focused.textContent : null;
   controls.replaceChildren();cameraRail.replaceChildren();
+  const selector=document.querySelector('.board-footer select[aria-label="Camera angle"]');
+  if(selector){selector.value=angle;selector.disabled=!!motion||!open;}
   syncTerritoryBadges();
   const cameraControls=shared?cameraRail:controls;
   for(const [label,glyph,action] of [
@@ -1580,7 +1625,7 @@ function updateControls() {
     ]:[]),
     ['Zoom in','+',()=>zoomBoard(.78)],
     ['Zoom out','−',()=>zoomBoard(1/.78)],
-    ['Reset board view','↺',()=>{boardOrbit=null;boardLook=null;orbitMode=false;active=null;artView='board';updateControls();}]
+    ['Reset board view','↺',()=>{angle='auto';snapView=true;boardOrbit=null;boardLook=null;orbitMode=false;active=null;artView='board';updateControls();}]
   ]) {
     const control=button(cameraControls,shared?glyph:label,action);
     control.setAttribute('aria-label',label);control.title=label;control.disabled=!!motion;
@@ -1694,7 +1739,7 @@ function draw(now) {
     reveal=reduce?1:Math.min(1,(now-opening)/1950);
     if(reveal===1) {
       open=true;opening=null;controls.hidden=false;el('roster').hidden=shared;
-      if(shared)el('board-tools').hidden=false;
+      if(shared){arrival=sharedState?.role==="B"&&!reduce?now:0;snapView=true;el('board-tools').hidden=false;}
       status.textContent=shared?'Shared city board ready.':'Choose a piece to see its legal moves.';
       updateControls();
     }
@@ -1732,9 +1777,17 @@ function draw(now) {
     cameraGoal.setFromSpherical(boardOrbit).add(orbitTarget);
     focusGoal.copy(orbitTarget);
   } else if(open&&perthScene) {
-    const view=shared?boardView:artBoardView;
+    const view=shared?currentView():artBoardView;
     cameraGoal.set(view.x,view.y,view.z);
-    focusGoal.set(0,shared?.75:.20,shared?-2.2:0);
+    focusGoal.set(0,shared?.75:.20,shared?view.focusZ:0);
+    if(shared&&sharedState?.role==='B'&&(angle==='market'||arrival)){
+      const weight=angle==='market'?1:1-T.MathUtils.smoothstep(now-arrival,850,2200);
+      cameraGoal.y+=(4.5-cameraGoal.y)*weight;
+      cameraGoal.z+=(-5.2-cameraGoal.z)*weight;
+      focusGoal.y+=(4.15-focusGoal.y)*weight;
+      focusGoal.z+=(6-focusGoal.z)*weight;
+      if(!weight)arrival=0;
+    }
   } else if(!reduce&&motion) {
     const {x,z}=motion.piece.root.position;
     cameraGoal.set(x+1.6,1.68,z+2.6);
@@ -1751,7 +1804,8 @@ function draw(now) {
       lerp(depth+(perthScene?.23:thickness/2)+distance,shared?boardView.z:perthScene?4.8:9.65));
     focusGoal.set(lerp(centre,0),lerp(height/2,shared?.75:.20),lerp(depth,shared?-2.2:0));
   }
-  const blend=reduce||!open||motion||boardOrbit?1:.18;
+  const blend=snapView||reduce||!open||motion||boardOrbit?1:.18;
+  snapView=false;
   camera.position.lerp(cameraGoal,blend);
   if(shared&&boardLook&&open&&!motion){const aim=boardAim(camera.position,boardLook);focusGoal.set(aim.x,aim.y,aim.z);}
   cameraFocus.lerp(focusGoal,shared&&boardLook&&!motion?1:blend);
@@ -1935,7 +1989,8 @@ function syncBoard(state) {
     scene.add(finale);
     finaleStart=performance.now();
   }
-  if(previous?.round!==state.round) {
+  if(previous?.round!==state.round||previous?.role!==state.role) {
+    angle="auto";snapView=true;
     boardOrbit=null;boardLook=null;orbitMode=false;
     status.textContent='Select on the board or use Board tools.';
     for(const piece of pieces)scene.remove(piece.root);
@@ -2006,7 +2061,17 @@ if(shared) {
   const summary=document.createElement('summary');
   summary.textContent='Board tools';
   tools.append(summary,controls);
-  footer.append(status,tools);
+  const views=document.createElement('select');
+  views.setAttribute('aria-label','Camera angle');
+  views.style.cssText='max-width:32vw;margin:0;padding:4px;background:#16343d;color:white;font-size:13px';
+  for(const [key,label] of [['auto','Auto view'],['player','My side'],['overview','Overhead'],['market','River panorama']])
+    views.add(new Option(label,key));
+  views.onchange=()=>{
+    arrival=0;angle=views.value;
+    boardOrbit=null;boardLook=null;orbitMode=false;snapView=true;
+    updateControls();
+  };
+  footer.append(views,status,tools);
   sceneHost.after(cameraRail,footer);
   // The result panel borrows this board's renderer, materials and loaded Tripo cast.
   window.paintRestaurantShot=(canvas,side,level,tiles,progress)=>{
