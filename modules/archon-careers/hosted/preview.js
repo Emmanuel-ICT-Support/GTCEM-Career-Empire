@@ -1,4 +1,4 @@
-import {seatView} from './parallel/gameplay/seat-view.mjs';
+import {seatView} from './parallel/gameplay/seat-view.mjs?v=eye1';
 import {artwork,motifKeys} from './market-mosaic.mjs';
 import {loadStaffFaces,attachStaffFace} from './staff-faces.mjs?v=night-markets-20261127';
 import {getStaticStaff,installStaticStaff,staffLandingHeight} from './static-staff.mjs?v=night-markets-20261127';
@@ -26,7 +26,7 @@ let boardOrbit=null;
 let boardLook=null,orbitMode=false;
 function lookBoard(dx,dy){
   if(!shared||!open||motion)return;
-  if(!boardLook){const direction=cameraFocus.clone().sub(camera.position);boardLook={yaw:Math.atan2(direction.x,-direction.z),pitch:Math.atan2(direction.y,Math.hypot(direction.x,direction.z))};if(!boardOrbit){orbitTarget.set(0,.75,-2.2);boardOrbit=new T.Spherical().setFromVector3(camera.position.clone().sub(orbitTarget));}}
+  if(!boardLook){const direction=cameraFocus.clone().sub(camera.position);boardLook={yaw:Math.atan2(direction.x,-direction.z),pitch:Math.atan2(direction.y,Math.hypot(direction.x,direction.z))};if(!boardOrbit){orbitTarget.set(0,.75,currentView().focusZ);boardOrbit=new T.Spherical().setFromVector3(camera.position.clone().sub(orbitTarget));}}
   boardLook=moveBoardLook(boardLook,dx,dy);
 }
 const cameraRail=document.createElement('div');
@@ -42,7 +42,7 @@ function zoomBoard(factor) {
     orbitTarget.copy(target);
     boardOrbit=new T.Spherical().setFromVector3(camera.position.clone().sub(orbitTarget));
   }
-  boardOrbit.phi=T.MathUtils.clamp(boardOrbit.phi,.035,1.49);
+  boardOrbit.phi=T.MathUtils.clamp(boardOrbit.phi,.035,angle==="eye"?1.55:1.49);
   boardOrbit.radius=T.MathUtils.clamp(boardOrbit.radius*factor,active?1.65:3.3,24);
   if(shared)clampSeatOrbit(boardOrbit,Boolean(active));
 }
@@ -85,7 +85,9 @@ const currentView=()=>seatView(sharedState?.role,angle);
 function clampSeatOrbit(orbit,focused){
   const base=currentView().side<0?Math.PI:0;
   orbit.theta=Math.atan2(Math.sin(orbit.theta-base),Math.cos(orbit.theta-base));
+  const phi=orbit.phi;
   clampBoardOrbit(orbit,focused);
+  if(angle==="eye")orbit.phi=Math.min(1.55,Math.max(.30,phi));
   orbit.theta+=base;
 }
 
@@ -1379,7 +1381,7 @@ function create() {
         boardOrbit=new T.Spherical().setFromVector3(camera.position.clone().sub(orbitTarget));
       }
       boardOrbit.theta-=dx*.008;
-      boardOrbit.phi=T.MathUtils.clamp(boardOrbit.phi-dy*.008,.035,1.49);
+      boardOrbit.phi=T.MathUtils.clamp(boardOrbit.phi-dy*.008,.035,angle==="eye"?1.55:1.49);
       if(shared)clampSeatOrbit(boardOrbit,Boolean(active));
     }
     drag.x=event.clientX;drag.y=event.clientY;
@@ -1618,6 +1620,7 @@ function updateControls() {
   const cameraControls=shared?cameraRail:controls;
   for(const [label,glyph,action] of [
     ...(shared?[
+      ['Eye level','👁',()=>{arrival=0;angle='eye';boardOrbit=null;boardLook=null;orbitMode=false;snapView=true;updateControls();}],
       ['Tilt up towards skyline','↑',()=>lookBoard(0,-48)],
       ['Tilt down towards board','↓',()=>lookBoard(0,48)],
       ['Look left','←',()=>lookBoard(48,0)],
@@ -2064,7 +2067,7 @@ if(shared) {
   const views=document.createElement('select');
   views.setAttribute('aria-label','Camera angle');
   views.style.cssText='max-width:32vw;margin:0;padding:4px;background:#16343d;color:white;font-size:13px';
-  for(const [key,label] of [['auto','Auto view'],['player','My side'],['overview','Overhead'],['market','River panorama']])
+  for(const [key,label] of [['auto','Auto view'],['eye','Eye level'],['player','My side'],['overview','Overhead'],['market','River panorama']])
     views.add(new Option(label,key));
   views.onchange=()=>{
     arrival=0;angle=views.value;
