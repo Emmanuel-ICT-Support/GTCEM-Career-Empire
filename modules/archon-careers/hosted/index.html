@@ -371,7 +371,7 @@ function render() {
     target.scrollTop=0;
   });
   const judge=match.role==='Judge';
-  document.querySelector('#seat').textContent = judge ? 'Student adjudicator' : restaurants[match.role].name+' · Player '+match.role;
+  document.querySelector('#seat').textContent = judge ? 'Market Critic · Student adjudicator' : restaurants[match.role].name+' · Player '+match.role;
   renderBoard();
   if(phase==='ended') {
     const {winner}=match.result;
@@ -411,6 +411,10 @@ function render() {
   stage.querySelector('.tag').textContent=label;
   stage.querySelector('h2').textContent=title;
   stage.querySelector('p').textContent=hint;
+  if(phase==='review'){
+    stage.querySelector('.tag').textContent='The Tasting Table';
+    stage.querySelector('h2').textContent='Market Critic · Compare both responses';
+  }
   if(duelCard) {
     const scenario=document.createElement('div');
     scenario.className='scenario';scenario.dataset.incident=(match.duelCount-1)%4;
@@ -455,8 +459,8 @@ function render() {
     stage.append(model);
   }
   if (phase === 'review') {
-    stage.insertAdjacentHTML('beforeend','<p>Which response fits the situation best? Look for initiative in the action the crew starts, and an employability skill in how they carry it out. Which detail supports your verdict?</p>');
-    if (judge) stage.insertAdjacentHTML('beforeend','<form data-action="verdict"><label for="winner">Verdict </label><select id="winner" required><option value="">Choose</option><option value="A">A</option><option value="B">B</option><option value="tie">Tie · defender holds</option></select><label for="reason">Which detail tipped your decision, and why?</label><textarea id="reason" required minlength="10" maxlength="500"></textarea><button>Apply verdict</button></form>');
+    stage.insertAdjacentHTML('beforeend','<p><img src="./art/market-critic.jpg" alt="Market Critic reviewing the two stalls" style="float:left;width:min(24%,150px);margin-right:12px;border-radius:10px">Which response fits the situation best? Look for initiative in the action the crew starts, and an employability skill in how they carry it out. Which detail supports your verdict?</p>');
+    if (judge) stage.insertAdjacentHTML('beforeend','<form data-action="verdict"><label for="winner">Critic’s choice </label><select id="winner" required><option value="">Choose</option><option value="A">A</option><option value="B">B</option><option value="tie">Tie · defender holds</option></select><label for="reason">Which detail tipped your decision, and why?</label><textarea id="reason" required minlength="10" maxlength="500"></textarea><button>Make the call</button></form>');
   }
   if (['territory','resolved'].includes(phase)) {
     const note=document.createElement('p');
@@ -537,7 +541,7 @@ function render() {
   if(actionForm&&['writing','review','territory'].includes(phase)){
     const steps=document.createElement('div');
     steps.className='duel-steps';
-    const labels={writing:['Incident','Write answer'],review:['Responses','Give verdict'],territory:['Verdict','Choose tile']}[phase];
+    const labels={writing:['Incident','Write answer'],review:['Responses','Make the call'],territory:['Verdict','Choose tile']}[phase];
     const buttons=labels.map((text,index)=>{
       const button=document.createElement('button');
       button.type='button';button.textContent=text;

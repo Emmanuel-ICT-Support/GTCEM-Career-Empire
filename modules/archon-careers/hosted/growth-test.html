@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Noodle Rivalry · Table test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c2229;color:#fff1cf;font:clamp(13px,1.75vh,19px) system-ui;display:flex;align-items:center;justify-content:center;gap:3vw;min-height:100dvh}#grid{display:grid;grid-template-columns:repeat(8,1fr);width:min(58vw,92dvh);aspect-ratio:1}button{background:#f5d490;color:#112e34;cursor:pointer;border:0;border-radius:8px;padding:.65em;font:inherit;font-weight:700;margin:3px}#grid button{position:relative;margin:1px;padding:0;background:#38565a;color:white;font-size:clamp(10px,1.45vw,21px)}#grid button.dark{background:#28454a}svg{width:100%;height:100%;position:absolute;inset:0}b{position:relative;display:inline-block;padding:.22em;background:#12393e;border-radius:5px}#grid .lit{outline:3px solid #ffcf56;outline-offset:-4px}#grid .lit:after{content:'•';position:absolute;bottom:0;left:42%;color:gold}aside{width:34vw;max-width:510px}img{width:100%;max-height:22vh;object-fit:cover;object-position:50% 35%;border-radius:12px}h2,p{margin:.5em 0}small{color:#aedcd4}#panel button{display:block;width:100%;margin:6px 0}#panel button svg{position:static;width:2em;height:2em;vertical-align:middle}#panel button:disabled{opacity:.5}i{position:absolute;top:3%;right:3%;background:#132c33;font-size:11px} @media(max-aspect-ratio:4/5){body{flex-direction:column;gap:4px}#grid{width:min(96vw,52dvh)}aside{width:94vw}img{display:none}#panel button{padding:4px}h2,p{margin:3px}}
+</style>
+<main id="grid"></main><aside><small>NOODLE RIVALRY · SHARED SCREEN · FIRST TO 12</small><div id="scores"></div><section id="panel"></section><button onclick="location.reload()">Restart</button></aside>
+<script type="module">
+import {startingPieces,squareName} from './board-rules.mjs';
+import {restaurants,cardForMatch,staff} from './noodle-story.mjs';
+import {artwork,motifKeys,motifs} from './market-mosaic.mjs';
+import {moves,score,tier,key,claim,expire} from './growth.mjs';
+const grid=document.querySelector('#grid'),panel=document.querySelector('#panel'),scores=document.querySelector('#scores');
+let pieces=startingPieces(),tiles={},turn='A',round=0;
+const other=t=>t==='A'?'B':'A',name=t=>restaurants[t].short,colour=t=>restaurants[t].colour;
+function draw(ids=[],map=tiles,click=null){
+ grid.replaceChildren();
+ scores.innerHTML=['A','B'].map(t=>{const n=score(map,t);return '<p style="color:'+colour(t)+'">'+name(t)+' · '+n+'/12 · '+['Cart','Stall','Van','Restaurant','Flagship'][tier(n)]+'</p>'}).join('');
+ for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+ const id=key({row,col}),p=pieces.find(q=>key(q)===id),tile=map[id],btn=document.createElement('button');
+ btn.className=((row+col)%2?'dark ':'')+(ids.includes(id)?'lit':'');
+ btn.title=squareName(col,row)+(p?' '+name(p.team)+' '+staff[p.code].name:'');
+ btn.innerHTML=(tile?artwork(motifKeys.indexOf(tile.effect),tile.holder==='B'):'')+(p?'<b style="color:'+colour(p.team)+'">'+staff[p.code].name.replace('Kitchen Hand','Hand')+'</b>':'')+(tile?.shield?'<i>🔒'+tile.shield+'</i>':'');
+ btn.onclick=()=>click?.(id,p);grid.append(btn);
+ }}
+function action(html,fn){const b=document.createElement('button');b.innerHTML=html;b.onclick=fn;panel.append(b);return b}
+function play(selected){
+ const options=selected?moves(selected,pieces,tiles):[];
+ if(!pieces.some(p=>p.team===turn&&moves(p,pieces,tiles).length))return win(other(turn),'No legal moves left for '+name(turn));
+ panel.innerHTML='<h2>'+name(turn)+' to move</h2><p>'+(selected?staff[selected.code].move+'. Choose a gold square.':'Choose one of your staff. Land on a rival to trigger a service challenge.')+'</p><small>Teal · Juniper &nbsp; / &nbsp; Coral · Lantern</small>';
+ draw(options.map(key),tiles,(id,p)=>{
+ if(p?.team===turn)return play(p);
+ const move=options.find(m=>key(m)===id);if(!move)return;
+ if(!p){Object.assign(selected,{col:move.col,row:move.row});tiles=expire(tiles,turn);turn=other(turn);return play()}
+ const card=cardForMatch({card:true,duelCount:++round});
+ draw([id]);panel.innerHTML='<img src="art/market-critic.jpg"><h2>'+card.title+'</h2><p>'+card.prompt+'</p><small>Both players answer aloud. Market Critic, explain your call and choose the winner.</small>';
+ for(const t of [turn,other(turn),'tie'])action(t==='tie'?'Tie · defender holds':name(t),()=>{
+ tiles=expire(tiles,turn);
+ if(t==='tie'){turn=other(turn);return play()}
+ pieces=pieces.filter(q=>q!==(t===turn?p:selected));
+ if(t===turn)Object.assign(selected,{col:p.col,row:p.row});
+ choose(t,p);
+ });
+ });
+}
+function win(t,reason){draw();panel.innerHTML='<img src="art/market-critic.jpg"><h2>'+name(t)+' wins!</h2><p>'+reason+'</p>'}
+function choose(t,at){
+ draw([key(at)]);panel.innerHTML='<h2>'+name(t)+' · Choose territory</h2><p>Preview the gold squares before confirming. Only empty neighbours can be added.</p>';
+ let result;
+ motifKeys.forEach((effect,i)=>action(artwork(i,t==='B')+' '+motifs[i]+' · '+['Expand','Disrupt','Protect'][i],()=>{
+ result=claim(tiles,pieces,at,t,effect);draw(result.changed,result.next);
+ detail.textContent=['Add up to two neutral neighbours.','Take one rival neighbour, or a neutral one if none is available.','Add one neutral neighbour. Shield for two opposing turns.'][i]+' Your total will be '+score(result.next,t)+'.';confirm.disabled=false;
+ }));
+ const detail=document.createElement('p');panel.append(detail);
+ const confirm=action('Confirm territory',()=>{tiles=result.next;if(score(tiles,t)>=12)return win(t,'Flagship restaurant opened');turn=other(turn);play()});confirm.disabled=true;
+}
+play();
+</script>

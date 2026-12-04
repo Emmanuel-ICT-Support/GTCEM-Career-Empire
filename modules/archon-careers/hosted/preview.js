@@ -60,7 +60,10 @@ let previewLevel=Math.max(0,Math.min(4,Number(shopQuery.get('tier'))||0));
 function sampleTiles(side,level){
  return Object.fromEntries(Array.from({length:level},(_,i)=>[i+',0',{holder:side?'B':'A',effect:'route',col:i,row:0}]));
 }
-function frameRestaurant(cam,side,level,progress){
+function frameRestaurant(cam,side,level,progress,replay=false){
+ // Ease closer during a replay without altering the market or piece scale.
+ if(replay) cam.zoom=1+(level>=3?.055:.095)*Math.sin(Math.min(1,progress)*Math.PI/2);
+ cam.updateProjectionMatrix();
  const sign=side?1:-1,x=sign*(level===4?3.95:3.5);
  if(level===2){cam.position.set(x+sign*.62,1.71,-2.63);cam.lookAt(x-.14,.71,-7.08);return;}
  if(level===1){
@@ -1967,7 +1970,7 @@ function renderUpgradeShot(now){
     endUpgradeShot();
     return false;
   }
-  frameRestaurant(shot.camera,shot.side,shot.level,1);
+  frameRestaurant(shot.camera,shot.side,shot.level,1,true);
   renderer.render(scene,shot.camera);
   return true;
 }
@@ -2083,7 +2086,7 @@ if(shared) {
     if(view.snapshot().level!==level)view.sync(tiles);
     const shot=camera.clone();
     shot.zoom=1;shot.aspect=canvas.width/canvas.height;shot.fov=39;shot.updateProjectionMatrix();
-    frameRestaurant(shot,side,level,progress);
+    frameRestaurant(shot,side,level,progress,true);
     renderer.render(scene,shot);
     canvas.getContext('2d').drawImage(renderer.domElement,0,0,canvas.width,canvas.height);
     renderer.render(scene,camera);
