@@ -3,8 +3,17 @@ body:not(.embedded-board)>main{height:100dvh;display:flex;flex-direction:column;
 main>nav p,body.seated nav,body.playing #match-bar :is(h1,.tag),body.seated :is(#rules-button,#replay-guide),body.choosing #start-film,body:not(.choosing,.seated) #lobby>:not(#start-film,#lobby-error),#lobby-intro:not(.reading){display:none!important}
 main>nav{padding:0;font-size:14px}
 #lobby,#lobby-intro.reading{min-height:0;overflow:auto;margin:0;padding:12px}
-#start-film{text-align:center;margin:0}
-#start-film video{height:calc(100dvh - 190px);max-height:none!important;object-fit:contain}
+/* Reserve the action row first and give the film the remaining space. */
+body:not(.seated,.choosing) #lobby{display:flex;flex-direction:column;flex:1 1 0;overflow:hidden;padding:6px}
+body:not(.seated,.choosing) #lobby+.page-controls,main>nav:has(#market-return[hidden]),#lobby-error:empty{display:none}
+#start-film{display:grid;grid-template-rows:auto minmax(0,1fr) auto;flex:1 1 0;min-height:0;margin:0;text-align:center}
+#start-film #intro-film-title{margin:0 0 5px;font-size:clamp(16px,3dvh,24px);line-height:1.15}
+#start-film video{height:100%;min-height:0;min-width:0;object-fit:contain}
+#start-film #skip-film{justify-self:center;margin:6px 0 0}
+@media(max-height:420px){
+  #start-film #intro-film-title{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #start-film{grid-template-rows:minmax(0,1fr) auto}
+}
 #skip-film,#lobby-title{margin:8px 0}
 #saved:has(img){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
 #saved img{order:5;max-height:calc(100dvh - 290px);object-fit:contain}
