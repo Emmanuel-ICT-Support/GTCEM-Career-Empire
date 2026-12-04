@@ -91,3 +91,16 @@ body.playing #stage-area #stage[data-phase=writing] video{max-height:27dvh;objec
  #stage form[data-action=territory] p{grid-column:1;grid-row:2}
 }
 body.playing #match-help:not([open]){height:fit-content;min-height:0}
+@media(max-width:700px){
+ body.playing #board-instructions{top:58px;max-width:calc(100% - 24px);width:max-content;font-size:12px;padding:4px 8px}
+ body.playing #board-area #match-help:not([open]){padding:8px;line-height:1.1;min-height:0;height:auto}
+ body.playing #round-action{top:58px;left:10px}
+ body.choosing:not(.seated) #lobby{padding:7px;font-size:14px}
+ body.choosing #lobby .lobby-paths{gap:6px;margin:4px 0}
+ body.choosing #lobby .lobby-paths>div{padding:7px}
+ body.choosing #lobby :is(button,select,input){padding:6px;margin:3px 0;max-width:100%}
+ body.choosing #lobby #lobby-title{font-size:20px;margin:4px 0}
+ body.choosing #lobby #join{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+ body.choosing #lobby #join label{width:100%}
+ body.choosing #lobby #game-id{flex:1;min-width:0;width:10ch}
+}

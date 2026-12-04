@@ -19,7 +19,7 @@ body.playing:not(.duel-open) #verdict-footer {display:none}
 body.seated #start-film{display:none}
 
 </style>
-<link rel="stylesheet" href="./viewport.css?v=waterfront-4"><script defer src="./viewport.js"></script>
+<link rel="stylesheet" href="./viewport.css?v=waterfront-5"><script defer src="./viewport.js"></script>
 <main><nav aria-label="Career Empire"><a href="../../../playable-3d/?experience=sunday-markets" id="market-return">Market entrance</a></nav><header id="match-bar"><div class="tag">CAREER EMPIRE · CAREERS ARCHON</div><h1>Noodle Rivalry</h1><div class="match-actions"><p id="seat">Take a seat for a workplace challenge.</p><a id="round-action" href="#stage" hidden>Round activity</a><button id="leave" hidden>Exit to lobby</button><p id="game-code" hidden>Game ID <strong id="game-code-value"></strong></p></div></header>
 <section id="lobby">
   <div id="start-film" aria-labelledby="intro-film-title">
@@ -67,7 +67,7 @@ body.seated #start-film{display:none}
 <li>The adjudicator records the verdict and explains why. After a decisive duel, the winner chooses an available territory effect when prompted. Select a marked square to read its rule.</li>
 <li>A side wins when its opponent has no legal moves. If neither side can move, the match is drawn.</li>
 <li>Both teams start with the same staff and moves. Territory effects add to or restrict those moves.</li>
-</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" src="./preview.html?match&v=waterfront-4" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
+</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" src="./preview.html?match&v=waterfront-5" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
 <script type="module">
 import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=night-markets-20261127';
 import {playRestaurantShot} from './market-reveal.mjs?v=dual-replay';
@@ -150,13 +150,15 @@ function useSeat(value) {
 }
 function renderSaved() {
   saved.replaceChildren();
-  for(const value of Object.values(readSeats())) {
-    const button=document.createElement('button');
-    button.textContent='Resume '+value.id+(value.role?' · '+value.role:'');
-    button.disabled=entering&&!cancelled;
-    button.onclick=()=>useSeat(value);
-    saved.append(button,' ');
-  }
+  const seats=Object.values(readSeats()).reverse();
+  if(!seats.length)return;
+  const list=document.createElement('select');
+  list.setAttribute('aria-label','Resume a saved game');
+  list.add(new Option('Resume a saved game…',''));
+  seats.forEach((seat,i)=>list.add(new Option(seat.id+' · '+({A:'Juniper',B:'Lantern',Judge:'Adjudicator'}[seat.role]||'Player'),String(i))));
+  list.disabled=entering&&!cancelled;
+  list.onchange=()=>{if(list.value!=='')useSeat(seats[Number(list.value)]);};
+  saved.append(list);
 }
 function entryBusy(busy) {
   entry.querySelectorAll('button,input').forEach(control=>{control.disabled=busy;});
