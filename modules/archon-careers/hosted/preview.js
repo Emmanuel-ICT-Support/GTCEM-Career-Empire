@@ -455,8 +455,8 @@ function buildWaterfront() {
   quaySurface.position.y=-.34;
   quaySurface.receiveShadow=true;
   scene.add(quaySurface);
-  box(scene,stone,[27,.20,18.8],[.5,-.47,13.85]);
-  for(const [x,z,w,d] of [[-5.8,.1,2.6,9],[5.18,.2,.64,8.4],[0,-6.75,10.8,5.35],[.5,13.85,27,18.8],[-8.3,.15,2.4,9.1]]) {
+  box(scene,stone,[22,.20,1.15],[0,-.47,5.025]);
+  for(const [x,z,w,d] of [[-5.8,.1,2.6,9],[5.18,.2,.64,8.4],[0,-6.75,10.8,5.35],[0,5.025,22,1.15],[-8.3,.15,2.4,9.1]]) {
     const paving=box(scene,0xd1a283,[w,.024,d],[x,-.352,z]);
     const map=plazaMap.clone();
     map.wrapS=map.wrapT=T.RepeatWrapping;
@@ -498,7 +498,7 @@ function buildWaterfront() {
         }
         colour+=sparkle*vec3(.026,.047,.064)*(.28+grazing*.72);
         colour+=lights*(.018+sparkle*.34)*vec3(1.0,.50,.20)*smoothstep(.14,.73,depth)*grazing;
-        if(world.y>5. && cameraPosition.z<24. && ready>.5){
+        if(world.y>5. && world.y>cameraPosition.z && cameraPosition.z<24. && ready>.5){
           float t=clamp((world.y-5.)/20.,0.,1.);
           float u=.5-(cameraPosition.x+(world.x-cameraPosition.x)*(25.-cameraPosition.z)/(world.y-cameraPosition.z+.001))/44.;
           float mask=smoothstep(0.,.085,min(u,1.-u))*smoothstep(0.,1.,t);
@@ -644,7 +644,7 @@ function buildWaterfront() {
           }`
       }));
       bank.rotation.y=Math.PI;
-      bank.position.set(0,height*.32-.532,25);
+      bank.position.set(0,height*.32-.195,25);
       bank.renderOrder=-1;
       scene.add(bank);
       waterMaterial.uniforms.south.value=map;
