@@ -1,8 +1,8 @@
 const choices = [
-  ['mara', 'Mara’s Noodle Bar', 'Walk to Mara’s stall and try an idea on shift.'],
-  ['archon', 'Career Archon', 'Speak up with a plan during a team match.'],
+  ['mara', 'Mara’s Noodle Bar', 'Spot the queue mix-up and try a solution with Mara.'],
+  ['archon', 'Career Archon', 'Compete for territory by pitching a plan to solve a workplace problem.'],
   ['notes', 'Notes', 'Explore examples and check your understanding.'],
-  ['portfolio', 'Portfolio Builder', 'Use STAR to explain something you did and what changed.']
+  ['portfolio', 'Initiative Portfolio', 'Record times you’ve shown initiative anywhere in your life. Build confidence, see what you’ve learnt and collect real examples for interviews.']
 ];
 
 const marketImage = new URL('./market-trial.jpg', import.meta.url);
@@ -24,7 +24,7 @@ export function mountMarketEntrance(container, { routes, onClose, portfolioHref,
     <section class="ce-market-guide" aria-labelledby="ce-initiative-title">
       <header class="ce-market-masthead">
         
-        <h3 id="ce-initiative-title">${isMara ? 'See a need, make a difference' : 'Initiative'}</h3>
+        <h3 id="ce-initiative-title">${isMara ? 'Mara’s lunch rush' : 'Initiative'}</h3>
         <p>${isMara ? 'Mara has a lunch-rush problem. Notice what is happening, share a useful idea and agree on a first step.' : 'Initiative means noticing a need, thinking of a better way and acting proactively. Believe your idea can help: use self-motivation and good judgement, communicate appropriately, and check with the right person when a change affects others or goes beyond your role.'}</p>
         ${isMara ? '' : '<p><strong>Small, thoughtful changes can build confidence, trust, opportunities and a sense of fulfilment.</strong></p>'}
       </header>
@@ -78,6 +78,7 @@ export function mountMarketEntrance(container, { routes, onClose, portfolioHref,
   spread.querySelector('.ce-market-mara').src = maraPortrait.href;
   const list = spread.querySelector('.ce-market-routes');
   for (const [id, label, description] of choices) {
+    if (isMara && id !== 'mara') continue;
     const isLink = id === 'portfolio' && portfolioHref;
     const choice = document.createElement(isLink ? 'a' : 'button');
     choice.className = 'ce-market-choice';
@@ -94,13 +95,69 @@ export function mountMarketEntrance(container, { routes, onClose, portfolioHref,
       choice.addEventListener('click', id === 'mara' && isMara ? onStart : routes[id]);
     }
     const title = document.createElement('strong');
-    title.textContent = id === 'archon' && routes.archonAvailable !== true ? 'Archon Game — coming soon' : id === 'mara' && isMara ? 'Head over to have a chat with Mara' : label;
+    title.textContent = id === 'archon' && routes.archonAvailable !== true ? 'Archon Game — coming soon' : id === 'mara' && isMara ? 'Meet Mara at the stall' : label;
     const detail = document.createElement('span');
     detail.textContent = id === 'archon' && routes.archonAvailable !== true ? 'Online matches are not available yet. Check availability or return to the Market.' : id === 'mara' && isMara ? 'Explore the Markets and meet Mara at Juniper Kitchen.' : description;
     choice.append(title, detail);
     list.append(choice);
   }
   spread.querySelector('.ce-market-leave').addEventListener('click', isMara ? onBack : onClose);
+  const guide = spread.querySelector('.ce-market-guide');
+  const pick = spread.querySelector('.ce-market-picklist');
+  const style = document.createElement('style');
+  style.textContent = `
+  .ce-market-entrance[data-market-stage="initiative"]{display:block}
+  .ce-market-entrance .ce-hub{padding:clamp(10px,2vh,22px)}
+  .ce-hub .ce-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .ce-market-entrance .ce-hub h2{margin:0;font-size:clamp(24px,4vh,42px)}
+  .ce-hub .ce-market-routes{grid-template-columns:repeat(2,minmax(0,1fr));margin:.65rem 0 0;gap:clamp(8px,1.6vh,18px)}
+  .ce-market-entrance .ce-hub .ce-market-choice{display:flex;flex-direction:column;padding:0 0 .55rem;overflow:hidden;border:1px solid #a7ae9a;border-radius:12px;line-height:1.25}
+  .ce-hub .ce-market-choice::after{content:none}
+  .ce-hub .ce-market-choice>strong,.ce-hub .ce-market-choice>span{padding:0 .85rem}
+  .ce-hub .ce-market-choice>strong{margin-top:.45rem;color:#17493e;font-size:1.08rem}
+  .ce-hub .ce-art{width:100%;height:clamp(85px,min(22vh,14vw),235px);display:flex;align-items:center;justify-content:center;background:#f7e9c5;overflow:hidden}
+  .ce-art img{height:100%;width:100%;object-fit:cover}
+  .ce-art.archon{background:#102f32}.ce-art.archon img{object-fit:contain}
+  .ce-art.portfolio{background:radial-gradient(#fffdf0,#dae9d9)}
+  .ce-art.portfolio img{width:18%;object-fit:contain;filter:drop-shadow(0 5px 4px #17383025)}
+  .ce-art.notes{background:#b6d4ca}.ce-art.notes img{width:32%;object-fit:contain}
+  .ce-art.notes i{transform:rotate(-4deg);padding:4px 6%;font:italic bold clamp(13px,1.45vw,22px)/1.5 Georgia;color:#21483e;background:repeating-linear-gradient(#fffdf2 0 calc(1.5em - 1px),#accad4 calc(1.5em - 1px) 1.5em);border-left:6px double #ba7858;box-shadow:3px 5px 8px #17383033}
+  .ce-market-guide details summary{cursor:pointer;padding:.7rem 1rem;color:#205648;font-weight:bold}
+  @media(max-width:620px){.ce-hub .ce-market-routes{grid-template-columns:1fr}.ce-hub .ce-art{height:26vw}.ce-hub .ce-top{flex-wrap:wrap}}
+  `;
+  spread.append(style);
+  if (!isMara) {
+    guide.remove();
+    pick.classList.add('ce-hub');
+    const top = document.createElement('div');
+    top.className='ce-top';
+    top.append(pick.querySelector('h2'),pick.querySelector('.ce-market-leave'));
+    pick.prepend(top);
+    pick.querySelector('h3').textContent='Initiative means spotting a need and taking a useful first step. Where will you start?';
+    const art = {
+      mara:[marketImage.href],
+      archon:[new URL('../../modules/archon-careers/hosted/art/rivalry-gate.jpg',import.meta.url).href],
+      notes:[maraPortrait.href],
+      portfolio:['being-proactive','improving-work-practices','vocalising-opinions','helping-fellow-workers','seeking-more-responsibilities'].map(name=>new URL('../../Assets/employability-logos/initiative/'+name+'.png',import.meta.url).href)
+    };
+    for(const card of list.children){
+      const id=card.dataset.marketRoute;
+      const visual=document.createElement('div');
+      visual.className='ce-art '+id;
+      visual.setAttribute('aria-hidden','true');
+      for(const src of art[id]){
+        const img=document.createElement('img');
+        img.alt='';img.src=src;visual.append(img);
+      }
+      if(id==='notes')visual.insertAdjacentHTML('beforeend','<i>My study notes<br>✓ Spot a need<br>✓ Suggest an idea</i>');
+      card.prepend(visual);
+    }
+  } else {
+    const tips=document.createElement('details');
+    tips.innerHTML='<summary>Need an idea? See examples of initiative</summary>';
+    tips.append(...guide.querySelectorAll('.ce-market-first-step,.ce-market-content,.ce-market-evidence'));
+    guide.append(tips);
+  }
   container.replaceChildren(spread);
   return spread.querySelector('#market-dialog-title');
 }
