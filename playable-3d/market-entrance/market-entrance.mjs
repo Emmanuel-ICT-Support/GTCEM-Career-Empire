@@ -25,7 +25,7 @@ export function mountMarketEntrance(container, { routes, onClose, portfolioHref,
       <header class="ce-market-masthead">
         
         <h3 id="ce-initiative-title">${isMara ? 'Mara’s lunch rush' : 'Initiative'}</h3>
-        <p>${isMara ? 'Mara has a lunch-rush problem. Notice what is happening, share a useful idea and agree on a first step.' : 'Initiative means noticing a need, thinking of a better way and acting proactively. Believe your idea can help: use self-motivation and good judgement, communicate appropriately, and check with the right person when a change affects others or goes beyond your role.'}</p>
+        <p>${isMara ? 'Watch the queue, then suggest one change to Mara.' : 'Initiative means noticing a need, thinking of a better way and acting proactively. Believe your idea can help: use self-motivation and good judgement, communicate appropriately, and check with the right person when a change affects others or goes beyond your role.'}</p>
         ${isMara ? '' : '<p><strong>Small, thoughtful changes can build confidence, trust, opportunities and a sense of fulfilment.</strong></p>'}
       </header>
       <figure class="ce-market-hero">
@@ -95,7 +95,7 @@ export function mountMarketEntrance(container, { routes, onClose, portfolioHref,
       choice.addEventListener('click', id === 'mara' && isMara ? onStart : routes[id]);
     }
     const title = document.createElement('strong');
-    title.textContent = id === 'archon' && routes.archonAvailable !== true ? 'Archon Game — coming soon' : id === 'mara' && isMara ? 'Meet Mara at the stall' : label;
+    title.textContent = id === 'archon' && routes.archonAvailable !== true ? 'Archon Game — coming soon' : id === 'mara' && isMara ? 'Meet Mara' : label;
     const detail = document.createElement('span');
     detail.textContent = id === 'archon' && routes.archonAvailable !== true ? 'Online matches are not available yet. Check availability or return to the Market.' : id === 'mara' && isMara ? 'Explore the Markets and meet Mara at Juniper Kitchen.' : description;
     choice.append(title, detail);
@@ -111,8 +111,17 @@ export function mountMarketEntrance(container, { routes, onClose, portfolioHref,
   .ce-hub .ce-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
   .ce-market-entrance .ce-hub h2{margin:0;font-size:clamp(24px,4vh,42px)}
   .ce-hub .ce-market-routes{grid-template-columns:repeat(2,minmax(0,1fr));margin:.65rem 0 0;gap:clamp(8px,1.6vh,18px)}
-  .ce-market-entrance .ce-hub .ce-market-choice{display:flex;flex-direction:column;padding:0 0 .55rem;overflow:hidden;border:1px solid #a7ae9a;border-radius:12px;line-height:1.25}
+  .ce-market-entrance .ce-hub .ce-market-choice{display:flex;flex-direction:column;padding:0 0 .55rem;overflow:hidden;border:1.5px solid #bc8b32;border-radius:12px;line-height:1.25}
   .ce-hub .ce-market-choice::after{content:none}
+  .ce-hub .ce-market-choice>strong{width:100%;font-weight:800}
+  .ce-hub .ce-market-choice>strong::after{content:"→";float:right;font-size:1.2em;line-height:1}
+  .ce-hub .ce-market-choice:is(:hover,:focus-visible){box-shadow:0 3px 10px #68430a33;border-color:#986219}
+  @media(prefers-reduced-motion:no-preference){.ce-hub .ce-market-choice{transition:transform .16s}.ce-hub .ce-market-choice:hover{transform:translateY(-2px)}}
+  .ce-hub .ce-top{margin-bottom:.4rem}
+  .ce-hub .ce-top h2{font-size:clamp(28px,5.5vh,54px)}
+  .ce-hub .ce-art.notes{background:#b6d4ca}
+  .ce-hub .ce-art.notes{container-type:size}
+  .ce-hub .ce-art.notes>div{max-height:37.94cqw}
   .ce-hub .ce-market-choice>strong,.ce-hub .ce-market-choice>span{padding:0 .85rem}
   .ce-hub .ce-market-choice>strong{margin-top:.45rem;color:#17493e;font-size:1.08rem}
   .ce-hub .ce-art{width:100%;height:clamp(85px,min(22vh,14vw),235px);display:flex;align-items:center;justify-content:center;background:#f7e9c5;overflow:hidden}
@@ -120,8 +129,6 @@ export function mountMarketEntrance(container, { routes, onClose, portfolioHref,
   .ce-art.archon{background:#102f32}.ce-art.archon img{object-fit:contain}
   .ce-art.portfolio{background:radial-gradient(#fffdf0,#dae9d9)}
   .ce-art.portfolio img{width:18%;object-fit:contain;filter:drop-shadow(0 5px 4px #17383025)}
-  .ce-art.notes{background:#b6d4ca}.ce-art.notes img{width:32%;object-fit:contain}
-  .ce-art.notes i{transform:rotate(-4deg);padding:4px 6%;font:italic bold clamp(13px,1.45vw,22px)/1.5 Georgia;color:#21483e;background:repeating-linear-gradient(#fffdf2 0 calc(1.5em - 1px),#accad4 calc(1.5em - 1px) 1.5em);border-left:6px double #ba7858;box-shadow:3px 5px 8px #17383033}
   .ce-market-guide details summary{cursor:pointer;padding:.7rem 1rem;color:#205648;font-weight:bold}
   @media(max-width:620px){.ce-hub .ce-market-routes{grid-template-columns:1fr}.ce-hub .ce-art{height:26vw}.ce-hub .ce-top{flex-wrap:wrap}}
   `;
@@ -137,7 +144,7 @@ export function mountMarketEntrance(container, { routes, onClose, portfolioHref,
     const art = {
       mara:[marketImage.href],
       archon:[new URL('../../modules/archon-careers/hosted/art/rivalry-gate.jpg',import.meta.url).href],
-      notes:[maraPortrait.href],
+      notes:[],
       portfolio:['being-proactive','improving-work-practices','vocalising-opinions','helping-fellow-workers','seeking-more-responsibilities'].map(name=>new URL('../../Assets/employability-logos/initiative/'+name+'.png',import.meta.url).href)
     };
     for(const card of list.children){
@@ -149,7 +156,13 @@ export function mountMarketEntrance(container, { routes, onClose, portfolioHref,
         const img=document.createElement('img');
         img.alt='';img.src=src;visual.append(img);
       }
-      if(id==='notes')visual.insertAdjacentHTML('beforeend','<i>My study notes<br>✓ Spot a need<br>✓ Suggest an idea</i>');
+      if(id==='notes'){
+        // Frame only the illustration on the approved sheet. All labels remain live text.
+        const frame=document.createElement('div');
+        frame.style.cssText='height:100%;aspect-ratio:680/258;flex:none;background-repeat:no-repeat;background-size:233.235294% auto;background-position:10.375276% 75.20436%';
+        frame.style.backgroundImage='url("'+new URL('./market-art-sheet.png',import.meta.url).href+'")';
+        visual.append(frame);
+      }
       card.prepend(visual);
     }
   } else {
