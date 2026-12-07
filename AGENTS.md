@@ -1,3 +1,9 @@
+## Career Empire student experience — standing design intention
+
+Lead with an inviting choice or playable challenge. Show what the student can do next in one short sentence. Use recognisable game art and make the entire labelled choice interactive. Keep the primary action and return control visible. Offer examples, vocabulary, hints and scaffolds on demand. Preserve required learning, feedback, saves and assessment access. Never hide essential instructions.
+
+Check at 1280 × 720 and 1366 × 768 with the actual game chrome. Aim for no scrolling to start. Allow natural scrolling on phones and at zoom. Never clip text or shrink it to force a fit. Test keyboard focus, touch, reduced motion, return paths and progress. Use Sunday Markets as a reference, adapting the layout to the activity.
+
 ## Full final-source result - 18 October 2026
 
 Commit c44a956: all 252 cases executed exactly once, 250 passed / 2 failed, zero skipped/interrupted/flaky/unrun, 60.15 minutes. Only suit-flicker cadence at 1280/390 fails: 2 moving frames each, unchanged >5/1300ms. Source checks and 335 units pass. All 242 published cases mapped, 65 former failures now pass, no previously passing case regressed. Preserve earlier failed/interrupted attempts; do not call CI green. SwiftShader-only hardware boundary is evidenced in qa/cadence-boundary-20261018.json; no physical/accelerated device tested. No push/merge/deployment/auth grants/real records/Blueprint changes. Further changes below this result are evidence only; tested runtime stays c44a956.
