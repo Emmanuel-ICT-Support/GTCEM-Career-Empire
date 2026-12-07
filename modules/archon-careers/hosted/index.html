@@ -64,6 +64,50 @@ body.seated #match-bar :is(#seat,#game-code),#game-code{display:none!important}
  #entry #join{margin-top:8px}
 }
 @media(max-height:570px) and (min-width:701px){#entry .host-copy,#lobby #entry .join-path{padding:12px}.host-path img{max-height:195px}#lobby #entry .host-path{grid-template-columns:36% 1fr}}
+/* market-fit-09 */
+#lobby #lobby-title{outline:none;margin:0;font-size:18px}
+body.choosing:not(.seated) main>nav{margin:0;min-height:0;line-height:1.2}
+body.choosing:not(.seated) #lobby:not([hidden]){
+ display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto minmax(0,1fr);align-items:center;gap:6px;padding:clamp(6px,1.5vh,14px);flex:1 1 0;min-height:0}
+body.choosing:not(.seated) #lobby #lobby-title{grid-area:1/1;font-size:clamp(16px,2vw,24px);margin:0}
+#lobby #replay-guide{grid-area:1/2}
+#lobby #rules-button{grid-area:1/3}
+body.choosing #lobby>:is(#saved,#cancel-entry,#expired-draft,#lobby-error){grid-column:1/-1;margin:0}
+#saved:empty{display:none}
+body.choosing #saved select{margin:0;padding:5px}
+body.choosing #lobby #entry:not([hidden]){grid-area:2/1/3/-1;align-self:stretch;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto;gap:8px;margin:0}
+#lobby #entry .host-path{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:0;padding:0}
+#lobby #entry .host-path img{height:100%;max-height:none;object-position:center 38%}
+#lobby #entry .join-path{grid-template-columns:minmax(0,1fr);align-content:center;gap:12px}
+#lobby #entry>div{overflow:visible;min-height:0}
+#lobby #entry img{border-radius:15px 15px 0 0}
+#lobby #entry .host-copy,#lobby #entry .join-path{padding:clamp(8px,2vh,20px)}
+#lobby #entry p{font:400 clamp(14px,1.25vw,18px)/1.3 system-ui;margin:5px 0}
+#lobby #entry .recovery{font-size:13px;margin:0}
+#lobby #entry h3{font-size:clamp(19px,2vw,28px);margin:3px 0}
+#lobby #entry #reserve{margin:3px 0 0;padding:8px 20px;font-size:16px}
+body.seated:not(.playing) #match-bar{background:none;border:0;box-shadow:none;padding:0;min-height:0;justify-content:flex-end}
+body.seated:not(.playing) #match-bar h1{display:none}
+body.seated:not(.playing) #match-bar #leave{padding:3px 8px;min-height:0;margin:0}
+body.seated:not(.playing) #lobby{padding:6px 10px}
+body.seated #room-info{margin:0;position:relative;font-size:14px}
+body.seated #waiting-identity{position:absolute;top:100%;left:0;z-index:10;margin:0;max-width:100%}
+body.seated #saved:has(img){font-size:14px;gap:5px}
+body.seated #saved:has(img) button{margin:0;padding:6px 10px;min-height:32px}
+body.seated #saved img{max-height:calc(100dvh - 210px)}
+@media(max-width:660px),(max-height:510px){
+ body.choosing #lobby #lobby-title{display:none}
+ body.choosing #lobby :is(#rules-button,#replay-guide){font-size:12px;padding:4px;margin:0;min-height:28px}
+ #lobby #entry .host-path img{display:none}
+ #lobby #entry .host-path{grid-template-rows:auto;align-content:center}
+ #lobby #entry .host-copy,#lobby #entry .join-path{padding:7px;gap:4px}
+ #lobby #entry p,#lobby #entry .recovery{font-size:13px;margin:2px 0}
+ #lobby #entry #join{margin:0;gap:3px}
+ #lobby #entry #join :is(input,button){padding:5px;font-size:14px}
+}
+@media(max-width:660px) and (orientation:portrait){
+ body.choosing #lobby #entry:not([hidden]){grid-template-columns:1fr;grid-template-rows:1fr 1fr auto;gap:5px}
+}
 </style>
 <main><nav aria-label="Career Empire"><a href="../../../playable-3d/?experience=sunday-markets" id="market-return">Market entrance</a></nav><header id="match-bar"><div class="tag">CAREER EMPIRE · CAREERS ARCHON</div><h1>Noodle Rivalry</h1><div class="match-actions"><p id="seat">Take a seat for a workplace challenge.</p><a id="round-action" href="#stage" hidden>Round activity</a><button id="leave" hidden>Exit to lobby</button><p id="game-code" hidden>Game ID <strong id="game-code-value"></strong></p></div></header>
 <section id="lobby">
@@ -77,12 +121,12 @@ body.seated #match-bar :is(#seat,#game-code),#game-code{display:none!important}
 <div class="host-path">
 <img src="./art/market-critic.jpg" alt="The Market Critic between Juniper’s Kitchen and Lantern Noodle Bar" width="960" height="540">
 <div class="host-copy"><span class="step">01 &nbsp; Start here</span><h3>Market Critic</h3>
-<p>Only the Market Critic clicks <strong>New Game</strong>. Open <strong>Show Game ID</strong> and give the same code to Player A and Player B.</p>
+<p>Click <strong>New Game</strong> first. Open <strong>Show Game ID</strong> and share the code with both players.</p>
 <button id="reserve" type="button">New Game</button></div></div>
 <div class="join-path"><div><span class="step">02 &nbsp; Join next</span><h3>Player A &amp; Player B</h3>
 <p>Wait for the Critic’s Game ID. Each player enters it on their own device and clicks <strong>Join game</strong>.</p></div>
 <form id="join"><label for="game-id">Game ID from the Market Critic</label><input id="game-id" name="id" required maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="8 characters"> <button>Join game</button></form></div>
-<p class="recovery">Forgot your role or Game ID? Open <strong>☰ Menu</strong> on the board. If you closed the game, look for <strong>Resume a saved game</strong> here in the same browser.</p>
+<p class="recovery">Check your role and Game ID in <strong>☰ Menu</strong>. Closed the game? Choose <strong>Resume a saved game</strong> in the same browser.</p>
 </div><button id="cancel-entry" hidden>Back to seat choices</button>
 <details id="room-info" hidden><summary>Show Game ID</summary><div id="waiting-identity"></div></details>
 <div id="saved"></div><p id="lobby-error" role="status"></p>
