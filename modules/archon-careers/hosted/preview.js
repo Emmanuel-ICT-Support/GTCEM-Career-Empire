@@ -60,7 +60,13 @@ let previewLevel=Math.max(0,Math.min(4,Number(shopQuery.get('tier'))||0));
 function sampleTiles(side,level){
  return Object.fromEntries(Array.from({length:level},(_,i)=>[i+',0',{holder:side?'B':'A',effect:'route',col:i,row:0}]));
 }
-function frameRestaurant(cam,side,level,progress,replay=false){
+const wings=[];
+function frameRestaurant(cam,side,...args){
+  frameOriginal(cam,side,...args);
+  const wing=wings[side];
+  if(wing){cam.position.applyQuaternion(wing.quaternion).add(wing.position);cam.quaternion.premultiply(wing.quaternion);}
+}
+function frameOriginal(cam,side,level,progress,replay=false){
  // Ease closer during a replay without altering the market or piece scale.
  if(replay) cam.zoom=1+(level>=3?.055:.095)*Math.sin(Math.min(1,progress)*Math.PI/2);
  cam.updateProjectionMatrix();
@@ -84,7 +90,14 @@ const perthScene=artReview||shared;
 const gateLayout=plazaDoorLayout(perthScene);
 let sharedState;
 let angle='auto',snapView=false,arrival=0;
-const currentView=()=>seatView(sharedState?.role,angle);
+const currentView=()=>{
+ const view=seatView(sharedState?.role,angle);
+ if(angle==='auto'||angle==='player'){
+   const judge=angle==='auto'&&sharedState?.role==='Judge';
+   return {...view,y:judge?15:11.9,z:view.side*(judge?5.5:8.4),focusZ:0};
+ }
+ return view;
+};
 function clampSeatOrbit(orbit,focused){
   const base=currentView().side<0?Math.PI:0;
   orbit.theta=Math.atan2(Math.sin(orbit.theta-base),Math.cos(orbit.theta-base));
@@ -153,7 +166,12 @@ async function loadArt() {
     import('./vendor/loaders/GLTFLoader.js'),import('./vendor/utils/SkeletonUtils.js')
   ]);
   const loader=new GLTFLoader();
-  const load=name=>loader.loadAsync('./art/'+name+'.glb');
+  const models=new Map();
+  const load=async name=>{
+    if(!models.has(name))models.set(name,loader.loadAsync('./art/'+name+'.glb'));
+    const asset=await models.get(name);
+    return {...asset,scene:clone(asset.scene)};
+  };
   const textureLoader=new T.TextureLoader();
   const [base,atlas,panorama]=await Promise.all([
     load('studio-walking-base'),textureLoader.loadAsync('./art/waterfront-facades.png'),
@@ -564,13 +582,13 @@ function buildWaterfront() {
     const tree=ball(scene,0x435a42,[.76,height,.60],[x,-.34+height*.61,cityShoreZ(x)-1.25]);
     tree.material=canopyMaterial;
   }
-  const southLanding=new T.Vector3(7.35,0,shoreZ(7.35)+.58);
-  const cityLanding=new T.Vector3(15.2,0,cityShoreZ(15.2)-.75);
+  const southLanding=new T.Vector3(-5,0,-20.6);
+  const cityLanding=new T.Vector3(3,0,cityShoreZ(3)-.45);
   const crossing=cityLanding.clone().sub(southLanding);
   const bridge=new T.Group();
   bridge.position.copy(southLanding).lerp(cityLanding,.5);
   bridge.position.y=-.09;
-  bridge.scale.set(crossing.length()/7.8,1.74,1.65);
+  bridge.scale.set(crossing.length()/7.8,1.18,1.2);
   bridge.rotation.y=Math.atan2(-crossing.z,crossing.x);
   scene.add(bridge);
   for(const landing of [southLanding,cityLanding]){
@@ -656,11 +674,26 @@ function buildWaterfront() {
       waterMaterial.uniforms.ready.value=1;
     });
   }
-  const towerX=18.6;
+  // Elizabeth Quay: the white Spanda loops, rounded glass waterfront and green spire.
+  for(let i=0;i<6;i++){
+    const loop=new T.Mesh(new T.TorusGeometry(1,.018,5,64),new T.MeshBasicMaterial({color:0xffefd2,fog:false}));
+    loop.scale.set(.32+i*.13,.55+i*.26,1);
+    loop.position.set(.4,.17+i*.26,cityShoreZ(.4)+.12);scene.add(loop);
+  }
+  for(const [x,h,r] of [[4.35,4.9,1.12],[6.52,6.05,1.06]]){
+    const z=cityShoreZ(x)-1.8;
+    const glass=new T.MeshStandardMaterial({color:0x386578,metalness:.24,roughness:.32,fog:false});
+    const bands=new T.MeshBasicMaterial({color:0xb5a493,fog:false});
+    for(let n=0;n<16;n++){
+      const m=new T.Mesh(new T.CylinderGeometry(r,r,n?.042:h,24),n?bands:glass);
+      m.position.set(x,-.36+(n?n/15:.5)*h,z);scene.add(m);
+    }
+  }
+  const towerX=9.15;
   const towerZ=cityShoreZ(towerX)-1.7;
   const tower=new T.Group();
   tower.position.set(towerX,-.36,towerZ);
-  tower.scale.set(2.45,2.55,2.45);
+  tower.scale.set(1.25,1.35,1.25);
   scene.add(tower);
   box(scene,0xb59c7f,[4.4,.17,3.35],[towerX,-.38,towerZ]);
   box(tower,0xb19577,[1.18,.17,1.04],[0,.085,0]);
@@ -786,15 +819,20 @@ function buildWaterfront() {
   // Raise the storefronts around their pavement datum and widen the main frontage.
   shopRow.scale.set(1.29,1.29,1);
   shopRow.position.set(0,.122,-2.0);
-  scene.add(shopRow);
+
   const names=[
     {x:-2.72,w:2.55,h:2.12,name:'JUNIPER KITCHEN',wall:0xb88758,trim:0x566342},
     {x:2.72,w:2.60,h:2.16,name:'LANTERN NOODLE BAR',wall:0xb98961,trim:0x69432b},
-    {x:0,w:2.90,h:2.53,name:'Cockburn Gateway',wall:0x586461,trim:0x96a34e},
+
   ];
   for(const [index,{x,w,h,name,wall,trim}] of names.entries()){
     const storefront=new T.Group();
-    shopRow.add(storefront);
+    const wing=wings[index]=new T.Group(), dir=index?1:-1;
+    wing.rotation.y=-dir*Math.PI/2;
+    wing.position.set(dir*6.65,0,0).sub(new T.Vector3(dir*3.5,0,-6.65).applyQuaternion(wing.quaternion));
+    scene.add(wing);
+    const row=shopRow.clone(false);wing.add(row);row.add(storefront);
+    box(scene,0x857565,[3.85,.20,6.8],[dir*6.95,-.11,0]);
     const [angle,offsetX,offsetZ]=[
       [.08,0,0], [-.08,0,0], [0,0,0], [-.18,.12,-.28]
     ][index];
@@ -906,13 +944,6 @@ function buildWaterfront() {
       lamp.material=lampMaterial;
       if(index<2)lamp.userData.restaurantMinTier=2;
     }
-    if(name==='Cockburn Gateway') {
-      for(const offset of [-.44,-.37,.37,.44]) {
-        const fin=box(storefront,0xa8b453,[.15,1.12,.24],[x+offset*w,h-.76,-4.69]);
-        fin.rotation.z=offset*.29;
-        fin.castShadow=true;
-      }
-    }
     if(index===1) {
       box(storefront,0x613b29,[w-.02,.51,.10],[x,1.02,-4.75]);
       const title=sign('LANTERN NOODLE BAR',w-.12,.33,false,{background:'#8a5c1f',font:'bold 62px Georgia'});
@@ -920,10 +951,10 @@ function buildWaterfront() {
       const sub=sign('FRESH BOWLS · BRIGHT IDEAS',w-.16,.18,false,{background:'#45291f',foreground:'#fff3cd',density:3,font:'bold 68px system-ui'});
       sub.position.set(x,.81,-4.688);storefront.add(sub);
     }
-    if(index<2)restaurantViews.push(createRestaurantProgress(storefront,{team:index===0?'A':'B',x,width:w,header,sign,box,ball,cylinder,getStaticStaff,makeKitchenHand:()=>{const body=new T.Group();const rig=installRig(body,"SD",new T.Group());rig?.mixer.update(.4);return body;},world:scene}));
+    if(index<2)restaurantViews.push(createRestaurantProgress(storefront,{team:index===0?'A':'B',x,width:w,header,sign,box,ball,cylinder,getStaticStaff,makeKitchenHand:()=>{const body=new T.Group();const rig=installRig(body,"SD",new T.Group());rig?.mixer.update(.4);return body;},world:wing}));
   }
   // Mixed strap leaves and red flower spikes echo the planting at the Perth quay.
-  for(const [x,z] of [[-6.1,2.25],[6.45,shoreZ(6.45)+.46],[9.45,shoreZ(9.45)+.49]]) {
+  for(const [x,z] of [[6.45,shoreZ(6.45)+.46],[9.45,shoreZ(9.45)+.49]]) {
     box(scene,0xb28760,[1.15,.27,.68],[x,-.235,z]);
     box(scene,0x594b3a,[1.02,.045,.55],[x,-.08,z]);
     for(let clump=0;clump<5;clump++) {
@@ -1333,7 +1364,7 @@ function create() {
   if(perthScene)buildPerthSky();
   camera=new T.PerspectiveCamera(44,1,.1,80);
   renderer=new T.WebGLRenderer({antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio,shared?1.25:2));
   renderer.toneMapping=T.ACESFilmicToneMapping;
   renderer.toneMappingExposure=perthScene?1.18:1.32;
   renderer.shadowMap.enabled=true;
@@ -1423,7 +1454,7 @@ function create() {
   sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
   Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9});
   sun.shadow.normalBias=.025;
-  if(perthScene)sun.shadow.mapSize.set(2048,2048);
+  if(perthScene&&!shared)sun.shadow.mapSize.set(2048,2048);
   scene.add(sun);
   if(!perthScene)box(scene,0xb7a78e,[48,.25,48],[0,-.69,0]);
   box(scene,0xc4b7a3,[10.6,.15,11],[0,-.51,0]);
@@ -1475,7 +1506,7 @@ function create() {
   new ResizeObserver(()=>{
     const {clientWidth:w,clientHeight:h}=sceneHost;
     if(!w||!h)return;
-    renderer.setSize(w,h);camera.aspect=w/h;camera.zoom=shared?boardZoom(camera.aspect):Math.min(1,camera.aspect/1.12);camera.updateProjectionMatrix();
+    renderer.setSize(w,h);camera.aspect=w/h;camera.zoom=shared?Math.min(boardZoom(camera.aspect),camera.aspect*.53):Math.min(1,camera.aspect/1.12);camera.updateProjectionMatrix();
   }).observe(sceneHost);
 }
 function reset() {
@@ -1745,7 +1776,7 @@ function draw(now) {
     reveal=reduce?1:Math.min(1,(now-opening)/1950);
     if(reveal===1) {
       open=true;opening=null;controls.hidden=false;el('roster').hidden=shared;
-      if(shared){arrival=sharedState?.role==="B"&&!reduce?now:0;snapView=true;el('board-tools').hidden=false;}
+      if(shared){arrival=0;snapView=true;el('board-tools').hidden=false;}
       status.textContent=shared?'Shared city board ready.':'Choose a piece to see its legal moves.';
       updateControls();
     }

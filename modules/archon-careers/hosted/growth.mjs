@@ -1,6 +1,6 @@
 import {legalMoves} from './board-rules.mjs';
 export const key=p=>p.col+','+p.row;
-export const tiers=[0,2,5,8,12];
+export const tiers=[0,1,3,6,9,12];
 export const score=(tiles,t)=>Object.values(tiles).filter(x=>x.holder===t).length;
 export const tier=n=>tiers.filter(v=>v<=n).length-1;
 export const moves=(p,pieces,tiles)=>legalMoves(p,pieces,{}).filter(m=>{
@@ -25,4 +25,13 @@ export function claim(tiles,pieces,at,team,choice){
  if(choice==='closure'&&rival)take(rival);
  else neutral.slice(0,choice==='route'?2:1).forEach(take);
  return {next,changed};
+}
+
+export function outcome(tiles,pieces,turn){
+ for(const winner of ['A','B'])if(score(tiles,winner)>=12)return {winner,reason:'development'};
+ const mobile=t=>pieces.some(p=>p.team===t&&moves(p,pieces,tiles).length);
+ const rival=turn==='A'?'B':'A';
+ if(!mobile(turn))return {winner:mobile(rival)?rival:'draw',reason:'blocked'};
+ if(!pieces.some(p=>p.team===rival))return {winner:turn,reason:'blocked'};
+ return null;
 }
