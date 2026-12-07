@@ -108,12 +108,20 @@ body.seated #saved img{max-height:calc(100dvh - 210px)}
 @media(max-width:660px) and (orientation:portrait){
  body.choosing #lobby #entry:not([hidden]){grid-template-columns:1fr;grid-template-rows:1fr 1fr auto;gap:5px}
 }
+#market-film{position:relative;min-height:0;overflow:hidden;background:#0b2028 url('./art/rivalry-gate.jpg') center/contain no-repeat}
+#market-film iframe,#market-film video{position:absolute;inset:0;width:100%;height:100%;border:0}
+#market-film iframe{pointer-events:none}
+#market-film video{visibility:hidden;z-index:1}
+#film-gate,#film-caption{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);z-index:2;border-radius:10px;font:700 clamp(14px,1.5vw,21px)/1.3 system-ui;padding:10px 18px;margin:0;width:max-content;max-width:95%;background:#102c34ee;color:#ffedc4}
+#film-gate{background:#ffda91;color:#102c34;cursor:pointer}
+#market-film [hidden]{display:none!important}
+body:not(.choosing,.seated) #match-bar{display:none}
 </style>
 <main><nav aria-label="Career Empire"><a href="../../../playable-3d/?experience=sunday-markets" id="market-return">Market entrance</a></nav><header id="match-bar"><div class="tag">CAREER EMPIRE · CAREERS ARCHON</div><h1>Noodle Rivalry</h1><div class="match-actions"><p id="seat">Take a seat for a workplace challenge.</p><a id="round-action" href="#stage" hidden>Round activity</a><button id="leave" hidden>Exit to lobby</button><p id="game-code" hidden>Game ID <strong id="game-code-value"></strong></p></div></header>
 <section id="lobby">
   <div id="start-film" aria-labelledby="intro-film-title">
     <h2 id="intro-film-title">Noodle Bar Rivalry</h2>
-    <video id="gameplay-preview" controls muted playsinline preload="metadata" style="display:block;width:100%;background:#11282d" poster="./art/market-online-18.jpg" src="./art/market-online-18.mp4" aria-label="How to play Noodle Bar Rivalry, with on-screen instructions"></video>
+    <div id="market-film"><video id="gameplay-preview" controls muted playsinline preload="metadata" style="display:block;width:100%;background:#11282d" src="./art/market-online-18.mp4" aria-label="How to play Noodle Bar Rivalry, with on-screen instructions"></video><span id="film-caption" hidden></span><button type="button" id="film-gate">Open the market gates</button></div>
     <div class="mode-links"><button id="skip-film" type="button">Go to the lobby</button></div>
   </div>
  <button id="replay-guide" type="button">Watch introduction</button> <button id="rules-button" type="button">Game guide</button><h2 id="lobby-title" tabindex="-1">One game, three roles</h2>
@@ -163,14 +171,14 @@ body.seated #saved img{max-height:calc(100dvh - 210px)}
 <li>The adjudicator records the verdict and explains why. After a decisive duel, the winner chooses an available territory effect when prompted. Select a marked square to read its rule.</li>
 <li>A side wins when its opponent has no legal moves. If neither side can move, the match is drawn.</li>
 <li>Both teams start with the same staff and moves. Territory effects add to or restrict those moves.</li>
-</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" src="./preview.html?match&v=critic-river-08" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
+</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" data-src="./preview.html?match&v=critic-river-08" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
 <script type="module">
 import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=night-markets-20261127';
 import {playRestaurantShot} from './market-reveal.mjs?v=dual-replay';
 import {incidentFilm} from './incident-film.mjs';
 
 import {artwork,motifs,motifKeys} from './market-mosaic.mjs';
-import {legalMoves} from './board-rules.mjs?v=night-markets-20261127';
+import {startingPieces,legalMoves} from './board-rules.mjs?v=night-markets-20261127';
 import {squareName,territoryEffects,territoryChoices} from './board-rules.mjs?v=night-markets-20261127';
 import { createMatchClient, phaseCopy } from './parallel/gameplay/match-client.mjs';
 // Hosted packaging supplies the public configuration and the shared client module.
@@ -193,9 +201,61 @@ const entry=document.querySelector('#entry');
 const lobbyIntro=document.querySelector('#lobby-intro');
 const gameplayPreview=document.querySelector('#gameplay-preview');
 const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
-if(!motionPreference.matches)gameplayPreview.play().catch(()=>{});
+const film=document.querySelector('#market-film'),gate=document.querySelector('#film-gate'),caption=document.querySelector('#film-caption');
+const clip=gameplayPreview;
+let tour,clock,timeout,shot='',started=false;
+function stopFilm(){
+ clearTimeout(timeout);cancelAnimationFrame(clock);clip.pause();tour?.remove();tour=null;started=false;shot='';
+}
+function standby(){
+ stopFilm();gate.onclick=beginFilm;clip.currentTime=0;clip.style.visibility='hidden';caption.hidden=true;
+ gate.hidden=false;gate.disabled=false;gate.textContent='Open the market gates';
+}
+function showShot(key,role,title,level=0){
+ if(shot===key)return;
+ shot=key;caption.textContent=title;caption.hidden=!title;
+ clip.style.visibility='visible';clip.style.opacity=role?'0':'1';clip.style.pointerEvents=role?'none':'auto';
+ if(!role||!tour)return;
+ const tiles={};
+ for(let col=2;col<2+level;col++)tiles[col+',4']={holder:'A',effect:'route',row:4,col};
+ tour.contentWindow.postMessage({type:'city-state',state:{role,round:level+1,phase:'board',pieces:startingPieces(),tiles,turn:'A'}},location.origin);
+}
+function followFilm(){
+ if(!started)return;
+ const t=clip.currentTime;
+ if(t<2)showShot('perth','A','Juniper’s Kitchen · Perth');
+ else if(t<4)showShot('south','B','Lantern Noodle Bar · South Perth');
+ else if(t<20)showShot('lesson',null,'');
+ else showShot('win','A','First to fully develop a noodle bar wins.',4);
+ clock=requestAnimationFrame(followFilm);
+}
+function playLesson(){
+ followFilm();clip.play().catch(()=>{if(started){gate.hidden=false;gate.textContent='Play introduction';gate.onclick=()=>{gate.hidden=true;clip.play();gate.onclick=beginFilm;};}});
+}
+function beginFilm(){
+ gate.disabled=true;gate.textContent='Opening the market…';
+ tour=document.createElement('iframe');tour.title='Night Markets introduction';tour.tabIndex=-1;tour.style.opacity='0';
+ tour.src='./preview.html?match&intro&v=market-film-10';film.prepend(tour);
+ timeout=setTimeout(()=>{standby();gate.textContent='Retry opening the market';},30000);
+}
+window.addEventListener('message',e=>{
+ if(!tour||e.source!==tour.contentWindow||e.origin!==location.origin)return;
+ if(e.data?.type==='film-ready'&&!started){
+  clearTimeout(timeout);started=true;tour.style.opacity='1';gate.hidden=true;
+  showShot('critic','Judge','');
+  timeout=setTimeout(()=>{caption.hidden=false;caption.textContent='Market Critic · Two noodle bars, one night market';
+   timeout=setTimeout(playLesson,3200);},motionPreference.matches?100:2050);
+ }
+});
+gate.onclick=beginFilm;
+clip.onended=()=>{timeout=setTimeout(standby,900);};
+document.querySelector('#replay-guide').addEventListener('click',e=>{
+ e.stopImmediatePropagation();document.body.classList.remove('choosing');standby();gate.focus();
+},true);
+standby();
+
 document.querySelector('#skip-film').onclick=()=>{
-  gameplayPreview.pause();
+  stopFilm();
   document.body.classList.add('choosing');
   lobby.scrollTop=0;
   lobbyTitle.focus({preventScroll:true});
@@ -222,6 +282,9 @@ function saveSeats(records) {
   catch { lobbyError.textContent='This browser could not save your seat for later.'; }
 }
 function useSeat(value) {
+  stopFilm();
+  const liveBoard=document.querySelector('#board');
+  if(!liveBoard.hasAttribute('src'))liveBoard.src=liveBoard.dataset.src;
   gameplayPreview.pause();
   lobbyIntro.hidden=true;
   document.body.classList.add('seated');

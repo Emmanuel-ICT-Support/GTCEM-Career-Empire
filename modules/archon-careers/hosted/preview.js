@@ -2118,7 +2118,12 @@ if(shared) {
     if(event.data?.type==='city-state')syncBoard(event.data.state);
     if(event.data?.type==='gate-sound'&&typeof event.data.enabled==='boolean')setGateSound(event.data.enabled);
   });
-  launch();
+  if(new URLSearchParams(location.search).has('intro')){
+    const css=document.createElement('style');
+    css.textContent='body.embedded-board main #scene{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;z-index:20}body.embedded-board #scene>:not(canvas),.camera-rail,.board-footer{display:none!important}';
+    document.head.append(css);setGateSound(false);
+    launch().then(()=>{if(renderer)parent.postMessage({type:'film-ready'},location.origin);});
+  }else launch();
   el('back').closest('header').hidden=true;
   parent.postMessage({type:'city-ready'},location.origin);
 } else if(artReview) launch();
