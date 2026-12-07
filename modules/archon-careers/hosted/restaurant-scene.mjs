@@ -16,7 +16,7 @@ export function createRestaurantProgress(parent,{team,x,width,header,sign,box,ba
  const colour=team==='A'?0x159c91:0xde795f,teamColour=new T.Color(colour),layout=restaurantStageLayout(team);
  // Name stays on the building even before the separately earned canvas canopy.
  if(team==='A'){
-  const title=sign('JUNIPER KITCHEN',width-.12,.25,false,{background:'#164f49',font:'bold 55px Georgia'});
+  const title=sign('JUNIPER’S KITCHEN',width-.12,.25,false,{background:'#164f49',font:'bold 55px Georgia'});
   title.name='Juniper permanent shop name';title.position.set(x,1.07,-4.78);parent.add(title);
  }
  const saturation={value:0},facadeMaterials=[],baseLights=[],legacyPhases=[];

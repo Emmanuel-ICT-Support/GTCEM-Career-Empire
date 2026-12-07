@@ -4,7 +4,7 @@ import {approvedPalette,dressedBox,planter,batchStatic} from './environment/appr
 import {addCourtyardPlanting} from './ecc-preview/courtyard-detail.js';
 
 export function marketSurroundings(scene,obstacles,campusPalette,campusGrass){
- const p=campusPalette||approvedPalette(new THREE.Group()),architecture=new THREE.Group();architecture.name='Sunday market / campus architecture';
+ const p=campusPalette||approvedPalette(new THREE.Group()),architecture=new THREE.Group();architecture.name='Night Markets / campus architecture';
  const box=(x,y,z,w,h,d,m=p.stone)=>dressedBox(architecture,x,y,z,w,h,d,m);
  const canvas=new THREE.MeshStandardMaterial({color:'#eee5cf',roughness:1,side:THREE.DoubleSide});
  const green=new THREE.MeshStandardMaterial({color:'#315b50',roughness:.94});
@@ -37,8 +37,8 @@ export function marketSurroundings(scene,obstacles,campusPalette,campusGrass){
   for(const dx of [-1.2,1.2])box(x+dx,.93,z-1.62,.48,.08,.32,p.plaster);
   obstacles.push({x,z:z-1.65,w:3.8,d:.5});
  }
- stall(0,-5,'JUNIPER KITCHEN',true);stall(-8,0,'LITTLE FINDS');
- plaque('RICE BOWLS  ·  ORDER HERE',-.65,.51,JUNIPER.z+JUNIPER.depth/2+.02,2.35,.3);
+ stall(0,-5,'JUNIPER’S KITCHEN',true);stall(-8,0,'LITTLE FINDS');
+ plaque('NOODLES  ·  ORDER HERE',-.65,.51,JUNIPER.z+JUNIPER.depth/2+.02,2.35,.3);
  // Small food props: bowls, produce crates, utensils and a card terminal.
  box(1.45,JUNIPER.top+.075,-4.9,.23,.15,.2,p.blue);
  for(const x of [-8.9,-8.2,-7.5]){box(x,1.2,.05,.27,.27,.27,p.roof);const plant=new THREE.Mesh(new THREE.SphereGeometry(.23,8,6),green);plant.scale.y=1.4;plant.position.set(x,1.51,.05);architecture.add(plant);}
@@ -50,7 +50,7 @@ export function marketSurroundings(scene,obstacles,campusPalette,campusGrass){
  plaque('THE LATE SHIFT  /  LIVE MUSIC',8,3.25,-2.965,4.7,.33);
  // Visible, grounded entrance sign and garden beds use the established planting kit.
  for(const x of [-4.3,4.3])box(x,1.8,10.8,.16,3.6,.16,p.blue);
- box(0,3.5,10.8,8.9,.16,.22,p.timber);plaque('LIVE MUSIC & SUNDAY MARKETS',0,3.48,10.94,7.6,.5);
+ box(0,3.5,10.8,8.9,.16,.22,p.timber);plaque('LIVE MUSIC & NIGHT MARKETS',0,3.48,10.94,7.6,.5);
  const beds=[[-10,9,2.2,3],[-10,-10,2.2,3],[10,-10,2.2,3]];
  for(const [x,z,w,d]of beds){planter(architecture,x,z,w,d,p);obstacles.push({x,z,w:w+.1,d:d+.1});}
  const planted=new THREE.Group();planted.name='Campus native market gardens';

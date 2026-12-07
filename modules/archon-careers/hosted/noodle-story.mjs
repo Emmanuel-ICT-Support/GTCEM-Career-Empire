@@ -1,5 +1,5 @@
 // Presentation of existing authoritative match fields; no additional saved state.
-export const restaurants = Object.freeze({A:{name:'Juniper’s Kitchen',short:'Juniper',colour:'#2acdb4'},B:{name:'Lantern Noodle Bar',short:'Lantern',colour:'#e17c63'}});
+export const restaurants = Object.freeze({A:{name:'Juniper’s Kitchen',short:'Juniper',colour:'#2acdb4'},B:{name:'Lantern Noodles',short:'Lantern',colour:'#e17c63'}});
 export const staff = Object.freeze({
  EL:{name:'Owner',move:'One square in any direction',kit:'Service notebook'},
  CP:{name:'Chef',move:'One square diagonally',kit:'Chef whites and kitchen tools'},

@@ -792,8 +792,8 @@ function buildWaterfront() {
   shopRow.position.set(0,.122,-2.0);
 
   const names=[
-    {x:-2.72,w:2.55,h:2.12,name:'JUNIPER KITCHEN',wall:0xb88758,trim:0x566342},
-    {x:2.72,w:2.60,h:2.16,name:'LANTERN NOODLE BAR',wall:0xb98961,trim:0x69432b},
+    {x:-2.72,w:2.55,h:2.12,name:'JUNIPER’S KITCHEN',wall:0xb88758,trim:0x566342},
+    {x:2.72,w:2.60,h:2.16,name:'LANTERN NOODLES',wall:0xb98961,trim:0x69432b},
 
   ];
   for(const [index,{x,w,h,name,wall,trim}] of names.entries()){
@@ -925,7 +925,7 @@ function buildWaterfront() {
     }
     if(index===1) {
       box(storefront,0x613b29,[w-.02,.51,.10],[x,1.02,-4.75]);
-      const title=sign('LANTERN NOODLE BAR',w-.12,.33,false,{background:'#8a5c1f',font:'bold 62px Georgia'});
+      const title=sign('LANTERN NOODLES',w-.12,.33,false,{background:'#8a5c1f',font:'bold 62px Georgia'});
       title.position.set(x,1.06,-4.69);storefront.add(title);
       const sub=sign('FRESH BOWLS · BRIGHT IDEAS',w-.16,.18,false,{background:'#45291f',foreground:'#fff3cd',density:3,font:'bold 68px system-ui'});
       sub.position.set(x,.81,-4.688);storefront.add(sub);
@@ -1249,7 +1249,7 @@ function buildCity() {
   for(const {x,w,h,color,name} of [
     {x:-4.6,w:2.3,h:1.75,color:0xdcc8a6,name:'CLINIC'},
     {x:-1.8,w:2.65,h:2.35,color:0x678e9d,name:'TECH STUDIO'},
-    {x:1.4,w:2.7,h:1.65,color:0xdaab88,name:artReview?'JUNIPER KITCHEN':'EARLY LEARNING'},
+    {x:1.4,w:2.7,h:1.65,color:0xdaab88,name:artReview?'JUNIPER’S KITCHEN':'EARLY LEARNING'},
   ]) {
     const facade=box(scene,color,[w,h,1.8],[x,h/2-.55,-8]);
     if(artReview) {

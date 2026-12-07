@@ -1,6 +1,6 @@
 const choices = [
-  ['mara', 'Mara’s Noodle Bar', 'Listen to the crowd and help Mara through the rush. Earn $18 in practice pay.'],
-  ['archon', 'Career Archon', 'Compete for territory by pitching a plan to solve a workplace problem.'],
+  ['mara', 'Juniper’s Kitchen', 'Watch the crowd and help Mara through the rush. Earn $18 in practice pay.'],
+  ['archon', 'Careers Archon', 'Compete for territory by pitching a plan to solve a workplace problem.'],
   ['notes', 'Notes', 'Explore examples and check your understanding.'],
   ['portfolio', 'Initiative Portfolio', 'Record times you’ve shown initiative anywhere in your life. Build confidence, see what you’ve learnt and collect real examples for interviews.']
 ];
@@ -16,7 +16,7 @@ export function mountMarketEntrance(container, { routes, onClose, portfolioHref,
   spread.dataset.marketStage = isMara ? 'mara' : 'initiative';
   spread.innerHTML = `
     <section class="ce-market-picklist" aria-labelledby="market-dialog-title">
-      <h2 id="market-dialog-title" tabindex="-1">Sunday Markets</h2>
+      <h2 id="market-dialog-title" tabindex="-1">Night Markets</h2>
       <h3>${isMara ? 'Your next move' : 'Choose how to explore initiative'}</h3>
       <div class="ce-market-routes"></div>
       <button class="ce-market-leave" type="button">${isMara ? 'Back to Initiative options' : 'Back to the Market'}</button>
@@ -24,18 +24,18 @@ export function mountMarketEntrance(container, { routes, onClose, portfolioHref,
     <section class="ce-market-guide" aria-labelledby="ce-initiative-title">
       <header class="ce-market-masthead">
         
-        <h3 id="ce-initiative-title">${isMara ? 'Mara’s lunch rush' : 'Initiative'}</h3>
+        <h3 id="ce-initiative-title">${isMara ? 'Mara’s dinner rush' : 'Initiative'}</h3>
         <p>${isMara ? 'Watch the queue, then suggest one change to Mara.' : 'Initiative means noticing a need, thinking of a better way and acting proactively. Believe your idea can help: use self-motivation and good judgement, communicate appropriately, and check with the right person when a change affects others or goes beyond your role.'}</p>
         ${isMara ? '' : '<p><strong>Small, thoughtful changes can build confidence, trust, opportunities and a sense of fulfilment.</strong></p>'}
       </header>
       <figure class="ce-market-hero">
         <div class="ce-market-scene">
-          <img class="ce-market-trial" width="1280" height="720" alt="Customers approach Juniper Kitchen as Mara’s crew trials separate signs for ordering and pickup.">
+          <img class="ce-market-trial" width="1280" height="720" alt="Customers approach Juniper’s Kitchen as Mara’s crew trials separate signs for ordering and pickup.">
         </div>
         <figcaption>
           <img class="ce-market-mara" width="400" height="400" alt="">
           <div>
-            <h4>The lunch rush is here</h4>
+            <h4>The dinner rush is here</h4>
             <p>Prepaid customers are joining the walk-up queue. What could you do before the line gets longer?</p>
           </div>
         </figcaption>
@@ -97,7 +97,7 @@ export function mountMarketEntrance(container, { routes, onClose, portfolioHref,
     const title = document.createElement('strong');
     title.textContent = id === 'archon' && routes.archonAvailable !== true ? 'Archon Game — coming soon' : id === 'mara' && isMara ? 'Meet Mara' : label;
     const detail = document.createElement('span');
-    detail.textContent = id === 'archon' && routes.archonAvailable !== true ? 'Online matches are not available yet. Check availability or return to the Market.' : id === 'mara' && isMara ? 'Explore the Markets and meet Mara at Juniper Kitchen.' : description;
+    detail.textContent = id === 'archon' && routes.archonAvailable !== true ? 'Online matches are not available yet. Check availability or return to the Market.' : id === 'mara' && isMara ? 'Explore the Markets and meet Mara at Juniper’s Kitchen.' : description;
     choice.append(title, detail);
     list.append(choice);
   }

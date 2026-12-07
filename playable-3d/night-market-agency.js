@@ -24,7 +24,7 @@ export function evaluatePlan(p){
  return {pickup,ordering,packed,effective:pickup>=3&&ordering===2&&packed>=5,facts};
 }
 export function caseNoteText(s){
- const lines=['MY FIRST GIG — SUNDAY MARKETS','Simulated game practice. Not verified workplace or portfolio evidence.','', 'GAME RECORD (automatically recorded)',`Customer conversation: ${s.listened?'visited':'not used'}; queue observation: ${s.observed?'used':'not used'}; Sam’s guide: ${s.learned?'used':'not used'}.`];
+ const lines=['MY FIRST GIG — NIGHT MARKETS','Simulated game practice. Not verified workplace or portfolio evidence.','', 'GAME RECORD (automatically recorded)',`Customer conversation: ${s.listened?'visited':'not used'}; queue observation: ${s.observed?'used':'not used'}; Sam’s guide: ${s.learned?'used':'not used'}.`];
  s.trials.forEach((t,i)=>lines.push(`\nTrial ${i+1}: ${describePlan(t.plan)}`,t.outcome.facts.join(' '),`Result reviewed: ${t.inspected?'yes':'not yet'}.`));
  lines.push('', 'OPTIONAL SIMULATED ACTIONS (not verified workplace competence)');for(const e of s.initiativeEvidence||[])lines.push(initiativeFeedback(e));lines.push(`Recognition: ${(s.initiativeRecognition||[]).length} guided attempts; not independent recall.`,`Retrieval: ${(s.initiativeRetrieval||[]).length} self-reported attempts with model reveal; independent answers not collected or assessed.`);
  lines.push('', 'MY EXPLANATION (guided choices or earlier saved writing; not assessed)');

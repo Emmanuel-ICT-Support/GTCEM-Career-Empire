@@ -127,7 +127,7 @@ body:not(.choosing,.seated) #match-bar{display:none}
  <button id="replay-guide" type="button">Watch introduction</button> <button id="rules-button" type="button">Game guide</button><h2 id="lobby-title" tabindex="-1">One game, three roles</h2>
 <div class="lobby-paths" id="entry">
 <div class="host-path">
-<img src="./art/market-critic.jpg" alt="The Market Critic between Juniper’s Kitchen and Lantern Noodle Bar" width="960" height="540">
+<img src="./art/market-critic.jpg" alt="The Market Critic between Juniper’s Kitchen and Lantern Noodles" width="960" height="540">
 <div class="host-copy"><span class="step">01 &nbsp; Start here</span><h3>Market Critic</h3>
 <p>Click <strong>New Game</strong> first. Open <strong>Show Game ID</strong> and share the code with both players.</p>
 <button id="reserve" type="button">New Game</button></div></div>
@@ -146,8 +146,8 @@ body:not(.choosing,.seated) #match-bar{display:none}
   <section class="rivalry-intro" aria-labelledby="rivalry-title">
     <p class="tag">SATURDAY LUNCH · PERTH MARKET DISTRICT</p>
     <h2 id="rivalry-title">Two kitchens. One bustling plaza.</h2>
-    <p>Juniper’s Kitchen and its new neighbour, Lantern Noodle Bar, are getting ready for the lunch rush. Each needs a team that notices a need and makes a useful move.</p>
-    <div class="rivalry-shops"><div data-team="A"><span aria-hidden="true">♨</span><h3>Juniper’s Kitchen</h3><p>Teal team · thoughtful service, fresh ideas</p></div><div data-team="B"><span aria-hidden="true">♨</span><h3>Lantern Noodle Bar</h3><p>Coral team · bright bowls, clever teamwork</p></div></div>
+    <p>Juniper’s Kitchen and its new neighbour, Lantern Noodles, are getting ready for the dinner rush. Each needs a team that notices a need and makes a useful move.</p>
+    <div class="rivalry-shops"><div data-team="A"><span aria-hidden="true">♨</span><h3>Juniper’s Kitchen</h3><p>Teal team · thoughtful service, fresh ideas</p></div><div data-team="B"><span aria-hidden="true">♨</span><h3>Lantern Noodles</h3><p>Coral team · bright bowls, clever teamwork</p></div></div>
     <p><strong>You lead the staff.</strong> Move your owner, cooks, waiter, kitchen hands, cashier and cleaner across the plaza. Challenge a rival, answer the same workplace question privately, then discuss both answers with your student adjudicator.</p>
     <p><strong>Win a square, build your bar.</strong> Confirm the square’s rule to grow from a noodle cart to a pop-up stall, a van and a busy noodle bar. As your bar gains momentum, the rival’s lights and queue ease back. These are game effects, not real-world guarantees.</p>
     <p><strong>Win the match</strong> by leaving the other team with no legal moves. Restaurant upgrades show territory progress; they do not decide the winner or award an academic grade.</p>
@@ -224,7 +224,7 @@ function followFilm(){
  if(!started)return;
  const t=clip.currentTime;
  if(t<2)showShot('perth','A','Juniper’s Kitchen · Perth');
- else if(t<4)showShot('south','B','Lantern Noodle Bar · South Perth');
+ else if(t<4)showShot('south','B','Lantern Noodles · South Perth');
  else if(t<20)showShot('lesson',null,'');
  else showShot('win','A','First to fully develop a noodle bar wins.',4);
  clock=requestAnimationFrame(followFilm);
@@ -310,7 +310,7 @@ function useSeat(value) {
   else update();
 }
 function roleLabel(role){
-  return ({A:'Player A · Juniper’s Kitchen',B:'Player B · Lantern Noodle Bar',Judge:'Market Critic'})[role]||'Saved seat';
+  return ({A:'Player A · Juniper’s Kitchen',B:'Player B · Lantern Noodles',Judge:'Market Critic'})[role]||'Saved seat';
 }
 function showIdentity(node,role,code){
   const label=roleLabel(role)+'   ·   Game ID ';

@@ -382,7 +382,7 @@ function campusNotice(message,failed=false){
   $('campus-progress-message').textContent=message;
   $('campus-retry').hidden=!failed;
 }
-function showMarketExteriorSigns(){if(worlds.town.getObjectByName('Market exterior signs'))return;const group=new THREE.Group();group.name='Market exterior signs';const marketSign=sign('LIVE MUSIC & SUNDAY MARKETS',5);marketSign.position.set(43,2.1,-23.1);marketSign.scale.y=.5;group.add(marketSign);const invitation=sign('Food, music — a few stallholders could use a hand',5);invitation.position.set(43,1.45,-23.1);invitation.scale.y=.5;group.add(invitation);worlds.town.add(group);}
+function showMarketExteriorSigns(){if(worlds.town.getObjectByName('Market exterior signs'))return;const group=new THREE.Group();group.name='Market exterior signs';const marketSign=sign('LIVE MUSIC & NIGHT MARKETS',5);marketSign.position.set(43,2.1,-23.1);marketSign.scale.y=.5;group.add(marketSign);const invitation=sign('Food, music — a few stallholders could use a hand',5);invitation.position.set(43,1.45,-23.1);invitation.scale.y=.5;group.add(invitation);worlds.town.add(group);}
 async function ensureCampus(){
   if(campusReady)return;
   if(campusLoad)return campusLoad;
@@ -482,7 +482,7 @@ function prepareNextTask(now){
  const lease=destinationPreparation.begin(next,performance.now());if(!lease)return;
  preparing=true;
  const job=next==='studio'?Promise.all([import('./studio.js?v=lazy-20260917'),loadCharacterKit(active().body)])
-  :next==='market'?import('./night-market.js?v=waterfront-20261207').then(()=>import('./market-characters.js?v=market-admin-20261012')).then(m=>m.prepareMarketCharacters(()=>!document.hidden&&state.activeId===profileId&&destinationPreparation.isCurrent('market')))
+  :next==='market'?import('./night-market.js?v=juniper-walk-20261207').then(()=>import('./market-characters.js?v=market-admin-20261012')).then(m=>m.prepareMarketCharacters(()=>!document.hidden&&state.activeId===profileId&&destinationPreparation.isCurrent('market')))
   :next==='oval'?ensureCampus()
   :next==='campus'&&((mode==='town'&&now-entryReadyAt>15)||(mode==='market'&&nightMarket?.snapshot().visuals.ready===nightMarket?.snapshot().visuals.total))?ensureCampus():null;
  if(!job){preparing=false;destinationPreparation.finish(lease,performance.now(),false);return;}
@@ -515,9 +515,9 @@ async function setMode(next, entranceRoute){
   $('town-view').classList.toggle('active',!inStudio&&next!=='market');$('town-view').setAttribute('aria-pressed',!inStudio&&next!=='market');
   $('night-market-entry')?.setAttribute('aria-pressed',next==='market');
   $('studio-view').classList.toggle('active',inStudio);$('studio-view').setAttribute('aria-pressed',inStudio);
-  if(orbit)orbit.enabled=inStudio;canvas.setAttribute('aria-label',inStudio?'Interactive 3D character':next==='market'?'Interactive Live Music and Sunday Markets practice':next==='careers'?'Interactive Careers Advice Centre':next==='chapel'?'Interactive ECC Chapel':next==='interior'?'Interactive EST Prep hall':'Interactive 3D town');
+  if(orbit)orbit.enabled=inStudio;canvas.setAttribute('aria-label',inStudio?'Interactive 3D character':next==='market'?'Interactive Live Music and Night Markets practice':next==='careers'?'Interactive Careers Advice Centre':next==='chapel'?'Interactive ECC Chapel':next==='interior'?'Interactive EST Prep hall':'Interactive 3D town');
   if(inStudio){draft=copy(active());undo=[];redo=[];editorTab='identity';previewWalking=false;portrait=false;$('pose-avatar').setAttribute('aria-pressed','false');$('portrait-view').setAttribute('aria-pressed','false');updatePreview();renderEditor();resetStudioCamera();}
-  else{preview?.dispose();preview=null;activeScene().add(actor.model);actor.model.position.copy(next==='market'?nightMarket.spawn:worlds.position(space()));if(next==='market')actor.model.rotation.y=Math.PI;yaw=0;chapelTilt=0;estExteriorTilt=0;careersTilt=0;aerial=false;$('aerial').setAttribute('aria-pressed','false');setLocation(next==='market'?'Sunday Markets':next==='careers'?'Careers Advice Centre':next==='chapel'?'ECC Chapel':next==='interior'?'EST Prep':'Arrival Gardens');updateCamera(1,true);}
+  else{preview?.dispose();preview=null;activeScene().add(actor.model);actor.model.position.copy(next==='market'?nightMarket.spawn:worlds.position(space()));if(next==='market')actor.model.rotation.y=Math.PI;yaw=0;chapelTilt=0;estExteriorTilt=0;careersTilt=0;aerial=false;$('aerial').setAttribute('aria-pressed','false');setLocation(next==='market'?'Night Markets':next==='careers'?'Careers Advice Centre':next==='chapel'?'ECC Chapel':next==='interior'?'EST Prep':'Arrival Gardens');updateCamera(1,true);}
   resize();updateEntryLoading();
   if(['interior','careers'].includes(next))await explore('building');
   if(next==='studio'&&!adminReviewRequested)await explore(next);
@@ -525,7 +525,7 @@ async function setMode(next, entranceRoute){
   if(next==='market'&&!adminReviewRequested)Promise.resolve(explore(next)).catch(error=>console.warn('Market visit recording can be retried independently.',error));
   return true;
 }
-function setLocation(title){$('location-title').textContent=title;$('district-label').textContent=mode==='careers'?'EXPLORE YOUR FUTURE':mode==='chapel'?'A PLACE TO PAUSE':mode==='interior'?'THE LEARNING HALL':'CAREER EMPIRE · YOUR FIRST DAY';$('location-subtitle').textContent=mode==='careers'?'Shop on your left · My Life desk on your right':mode==='chapel'?'Quiet reflection · Drag down to look up':mode==='interior'?'CORE / TERM / VTCS / BOSS':['Market Courtyard','Outside Sunday Markets'].includes(title)?'Live Music & Sunday Markets · Walk forward to enter':title==='Home Base'?'ECC welcome / Chapel / Campus paths':'Arrival Gardens / Avatar Studio';}
+function setLocation(title){$('location-title').textContent=title;$('district-label').textContent=mode==='careers'?'EXPLORE YOUR FUTURE':mode==='chapel'?'A PLACE TO PAUSE':mode==='interior'?'THE LEARNING HALL':'CAREER EMPIRE · YOUR FIRST DAY';$('location-subtitle').textContent=mode==='careers'?'Shop on your left · My Life desk on your right':mode==='chapel'?'Quiet reflection · Drag down to look up':mode==='interior'?'CORE / TERM / VTCS / BOSS':['Market Courtyard','Outside Night Markets'].includes(title)?'Live Music & Night Markets · Walk forward to enter':title==='Home Base'?'ECC welcome / Chapel / Campus paths':'Arrival Gardens / Avatar Studio';}
 function leaveStudio(callback){if(dirty()){pendingLeave=callback;$('leave-dialog').showModal();}else callback();}
 function saveDraft(){if($('save-avatar').disabled){toast('Wait for the selected outfit to load before saving.');return false;}state.profiles=state.profiles.map(p=>p.id===state.activeId?normaliseProfile(draft):p);const ok=persist();if(ok){try{gameStorage.setItem('ce-arrival-complete-'+state.activeId,'1');}catch{}echo?.guidance({avatarSaved:true});}updateActor();$('edit-state').textContent=ok?'Saved':'Not saved';return ok;}
 function openStudio(){requestDestination('studio');if(mode==='studio')return;setMode('studio');}
@@ -616,7 +616,7 @@ function setMarketLoadState(state,message=''){
 
 // Capture only the already-loaded market scene; no campus or video assets.
 function marketBriefingImage(beat){
- const views=[{from:[1,2.4,-.8],at:[0,1.5,-5.4]},{from:[-4,3.2,4],at:[.2,.9,-3.2]},{from:[6.7,2.2,.2],at:[3,.6,-3.7]},{from:[0,4,8],at:[0,1,-2]},{from:[4.7,2.2,-.3],at:[2.8,.9,-4.4]},{from:[1,2.4,-.8],at:[0,1,-5.4]}];
+ const views=[{from:[-.68,1.85,-2.85],at:[-.65,1.35,-5.95]},{from:[-4,3.2,4],at:[.2,.9,-3.2]},{from:[4.5,1.75,-.45],at:[4.2,.68,-2.8]},{from:[0,4,8],at:[0,1,-2]},{from:[4.7,2.2,-.3],at:[2.8,.9,-4.4]},{from:[1,2.4,-.8],at:[0,1,-5.4]}];
  const v=views[beat],shot=camera.clone();shot.aspect=16/9;shot.position.set(...v.from);shot.lookAt(...v.at);shot.updateProjectionMatrix();
  const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio(),shown=actor.model.visible;
  try{actor.model.visible=false;renderer.setPixelRatio(1);renderer.setSize(1280,720,false);renderer.render(nightMarket.scene,shot);return canvas.toDataURL('image/jpeg',.82);}
@@ -628,24 +628,24 @@ async function requestMarket(entranceRoute){
  return openMarket(entranceRoute);
 }
 async function openMarket(entranceRoute){
- if(marketOpening)return;requestDestination('market');const request=++marketTravelRequest,controller=new AbortController();marketTravelController=controller;marketOpening=true;marketRetryRoute=entranceRoute==='mara'?'mara':undefined;resetNavigationInput();actor?.setWalking(false);setMarketLoadState('loading','Opening Sunday Market…');toast('Opening Sunday Market…');
- try{if(!nightMarket){const moduleReady=marketModuleAttempt?import('./night-market.js?v=waterfront-20261207&retry='+marketModuleAttempt):import('./night-market.js?v=waterfront-20261207');const {createNightMarket}=await withAssetDeadline(moduleReady,15000,'The Market is taking too long to open. Try again.',controller.signal);if(request!==marketTravelRequest)return;nightMarket=createNightMarket({onTravel:point=>{resetNavigationInput();actor.model.position.set(point.x,point.y,point.z);actor.model.rotation.y=Math.PI;actor.setWalking(false);setLocation(point.x<-12?'Markets Administration':'Sunday Market');yaw=point.yaw??0;aerial=false;$('aerial').setAttribute('aria-pressed','false');updateCamera(1,true);},captureBriefing:marketBriefingImage,currentLearner:()=>gameSession?.id&&state.activeId?gameSession.id+":"+state.activeId:null,archonLobbyUrl:globalThis.CareerEmpireMarketConfig?.archonLobbyUrl,campusGrass:worlds.campusGrass,campusPalette:worlds.campusPalette,storage:gameStorage,adminReview:adminReviewRequested,onPause:()=>{resetNavigationInput();actor.setWalking(false);},onClose:()=>{resetNavigationInput();canvas.focus();},onExit:returnTown});nightMarket.scene.environment=worlds.town.environment;nightMarket.scene.environmentIntensity=.3;}if(request!==marketTravelRequest)return;await setMode('market',entranceRoute);if(request===marketTravelRequest&&mode==='market'){setMarketLoadState('idle');toast('Sunday Markets ready. Choose how to practise initiative.');}if(adminReviewRequested&&request===marketTravelRequest&&mode==='market')nightMarket.visitDistrict(2);}
+ if(marketOpening)return;requestDestination('market');const request=++marketTravelRequest,controller=new AbortController();marketTravelController=controller;marketOpening=true;marketRetryRoute=entranceRoute==='mara'?'mara':undefined;resetNavigationInput();actor?.setWalking(false);setMarketLoadState('loading','Opening Night Markets…');toast('Opening Night Markets…');
+ try{if(!nightMarket){const moduleReady=marketModuleAttempt?import('./night-market.js?v=juniper-walk-20261207&retry='+marketModuleAttempt):import('./night-market.js?v=juniper-walk-20261207');const {createNightMarket}=await withAssetDeadline(moduleReady,15000,'The Market is taking too long to open. Try again.',controller.signal);if(request!==marketTravelRequest)return;nightMarket=createNightMarket({onTravel:point=>{resetNavigationInput();actor.model.position.set(point.x,point.y,point.z);actor.model.rotation.y=Math.PI;actor.setWalking(false);setLocation(point.x<-12?'Markets Administration':'Night Markets');yaw=point.yaw??0;aerial=false;$('aerial').setAttribute('aria-pressed','false');updateCamera(1,true);},captureBriefing:marketBriefingImage,currentLearner:()=>gameSession?.id&&state.activeId?gameSession.id+":"+state.activeId:null,archonLobbyUrl:globalThis.CareerEmpireMarketConfig?.archonLobbyUrl,campusGrass:worlds.campusGrass,campusPalette:worlds.campusPalette,storage:gameStorage,adminReview:adminReviewRequested,onPause:()=>{resetNavigationInput();actor.setWalking(false);},onClose:()=>{resetNavigationInput();canvas.focus();},onExit:returnTown});nightMarket.scene.environment=worlds.town.environment;nightMarket.scene.environmentIntensity=.3;}if(request!==marketTravelRequest)return;await setMode('market',entranceRoute);if(request===marketTravelRequest&&mode==='market'){setMarketLoadState('idle');toast('Night Markets ready. Choose how to practise initiative.');}if(adminReviewRequested&&request===marketTravelRequest&&mode==='market')nightMarket.visitDistrict(2);}
  catch(error){if(request!==marketTravelRequest)return;marketModuleAttempt++;console.warn('Market unavailable',error);setMarketLoadState('error','The market could not open. Retry entry or keep exploring.');toast('The market could not open. Retry entry or keep exploring.');}finally{if(request===marketTravelRequest){marketOpening=false;marketTravelController=null;}}
 }
 async function leaveMarketByGate(){
  if(marketLeaving||mode!=='market')return;const request=modeRequest;marketLeaving=true;resetNavigationInput();actor.setWalking(false);
- try{await prepareEntry();if(mode!=='market'||request!==modeRequest)return;await setMode('town');worlds.teleport(false,MARKET_APPROACH.x,MARKET_APPROACH.z);actor.model.position.copy(worlds.position(false));actor.model.rotation.y=MARKET_APPROACH.yaw+Math.PI;yaw=MARKET_APPROACH.yaw;aerial=false;$('aerial').setAttribute('aria-pressed','false');marketTravelCooldownUntil=performance.now()+1200;updateCamera(1,true);setLocation('Outside Sunday Markets');requestDestination('campus');canvas.focus();}
+ try{await prepareEntry();if(mode!=='market'||request!==modeRequest)return;await setMode('town');worlds.teleport(false,MARKET_APPROACH.x,MARKET_APPROACH.z);actor.model.position.copy(worlds.position(false));actor.model.rotation.y=MARKET_APPROACH.yaw+Math.PI;yaw=MARKET_APPROACH.yaw;aerial=false;$('aerial').setAttribute('aria-pressed','false');marketTravelCooldownUntil=performance.now()+1200;updateCamera(1,true);setLocation('Outside Night Markets');requestDestination('campus');canvas.focus();}
  catch{toast('Campus scenery is still preparing. Walk back through the gate to retry, or use Return to campus.');}
  finally{marketLeaving=false;}
 }
 function returnTown(){if(mode==='market'){leaveMarketByGate();}else if(mode==='studio')leaveStudio(()=>setMode('town'));else if(mode==='chapel')leaveChapel();else if(mode==='careers')destination('careers');else if(mode==='interior')destination('est');else setMode('town');}
 function destination(which){requestDestination(which);if(which==='chapel'){const go=()=>{setMode('town');enterChapel();};if(mode==='studio')leaveStudio(go);else go();return;}const go=async()=>{await setMode('town');if(which==='home'&&!campusReady){const request=modeRequest;try{await ensureCampus();}catch{return;}if(request!==modeRequest||mode!=='town')return;}if(!campusReady&&which!=='est'){worlds.teleport(false,-7,23.3);actor.model.position.copy(worlds.position(false));updateCamera(1,true);return;}worlds.teleport(false,which==='careers'?CAREERS.x:which==='est'?EST.x:ECC_HOME.x,which==='careers'?CAREERS.z:which==='est'?EST.z:ECC_HOME.z);actor.model.position.copy(worlds.position(false));actor.model.rotation.y=which==='est'?0:Math.PI;yaw=which==='careers'?CAREERS.yaw:which==='est'?EST.yaw:ECC_HOME.yaw;setLocation(which==='careers'?CAREERS.name:which==='est'?'EST Prep':'Home Base');updateCamera(1,true);};if(mode==='studio')leaveStudio(go);else go();}
 async function campusSpot(x,z,heading,angle=0){
-  const marketApproach=heading==='Outside Sunday Markets';requestDestination(marketApproach?'market':heading==='Oval'?'oval':'campus');
+  const marketApproach=heading==='Outside Night Markets';requestDestination(marketApproach?'market':heading==='Oval'?'oval':'campus');
   const go=async()=>{await setMode('town');const request=modeRequest;
     try{await (marketApproach?prepareEntry():ensureCampus());}catch{return;}
     if(request!==modeRequest||mode!=='town')return;
-    worlds.teleport(false,x,z);actor.model.position.copy(worlds.position(false));if(heading==='Outside Sunday Markets')actor.model.rotation.y=angle+Math.PI;yaw=angle;
+    worlds.teleport(false,x,z);actor.model.position.copy(worlds.position(false));if(heading==='Outside Night Markets')actor.model.rotation.y=angle+Math.PI;yaw=angle;
     setLocation(heading);updateCamera(1,true);
   };
   if(mode==='studio')leaveStudio(go);else await go();
@@ -688,7 +688,7 @@ function updateCamera(dt,snap=false){
   const p=actor.model.position;
   if(mode==='market'&&nightMarket?.observing){
     const distance=Math.max(8,6/camera.aspect);
-    desiredCamera.set(.5,4.4+(distance-8)*.75,distance);lookAt.set(-.3,1,-1.5);
+    desiredCamera.set(.5,4.4+(distance-8)*.75,distance);lookAt.set(-.3,1.55,-1.5);
     camera.position.lerp(desiredCamera,snap?1:1-Math.exp(-dt*5));camera.lookAt(lookAt);return;
   }
   // Frame the whole lab from the central entry aisle before resuming chase view.
@@ -710,7 +710,7 @@ function updateCamera(dt,snap=false){
   if(aerial){if(mode==='chapel'){desiredCamera.set(8.9,2.25,-1.4);lookAt.set(-1.5,3.7,1.1);}else if(mode==='market'){desiredCamera.set(13,18,19);lookAt.set(0,0,-2);}else if(mode==='interior'||mode==='careers'){desiredCamera.set(8,12,13);lookAt.set(0,0,0);}else{desiredCamera.set(-63,87,65);lookAt.set(-20,0,-12);}}
   else if(mode==='town'||mode==='market'){
     // Keep head-to-foot framing steady through the Studio approach and camera turns.
-    const office=mode==='market'&&p.x<-12.8;const framing=mode==='town'&&discoveryReview?campusEntryFraming(p,isMobile()):{distance:office?5.2:6.4,height:office?5.4:3.1,lookAhead:.6,bias:0,fov:isMobile()?62:55};
+    const office=mode==='market'&&p.x<-12.8;const framing=mode==='town'&&discoveryReview?campusEntryFraming(p,isMobile()):{distance:office?5.2:6.4,height:office?5.4:mode==='market'?2.48:3.1,lookAhead:.6,bias:0,fov:isMobile()?62:55};
     if(camera.fov!==framing.fov){camera.fov=framing.fov;camera.updateProjectionMatrix();}
     desiredCamera.set(p.x+Math.sin(yaw)*framing.distance,p.y+framing.height,p.z+Math.cos(yaw)*framing.distance);
     lookAt.set(p.x-Math.sin(yaw)*framing.lookAhead+Math.cos(yaw)*framing.bias,p.y+1.25,p.z-Math.cos(yaw)*framing.lookAhead-Math.sin(yaw)*framing.bias);
@@ -767,7 +767,7 @@ function updateInteraction(){
     if(!limited&&Math.hypot(p.x-CAREERS.x,p.z-CAREERS.doorZ)<1.1&&(keys.size||Math.hypot(joystick.x,joystick.z)>.1)&&!enteringCareers){enterCareers();return;}
     if(!limited&&Math.hypot(p.x-EST.x,p.z-EST.doorZ)<2.2)interaction={label:'Enter EST Prep',action:enterHall};
     else if(!limited&&Math.hypot(p.x-CAREERS.x,p.z-CAREERS.doorZ)<2.2)interaction={label:'Enter Careers Advice Centre',action:enterCareers};
-    else if(canOfferMarketEntry(p,{mode,ready:entryReady}))interaction={label:'Enter Live Music & Sunday Markets',action:requestMarket};
+    else if(canOfferMarketEntry(p,{mode,ready:entryReady}))interaction={label:'Enter Live Music & Night Markets',action:requestMarket};
     else if(echo?.resourcesNear(p)&&(!echo.near(p)||echo.resources.position.distanceToSquared(p)<echo.root.position.distanceToSquared(p)))interaction={label:'Inspect Course Documents',action:()=>echo.showResources()};
     else if(teachers.some(n=>n.root.visible&&n.near(p,5))){const npc=teachers.filter(n=>n.root.visible&&n.near(p,5)).sort((a,b)=>a.root.position.distanceToSquared(p)-b.root.position.distanceToSquared(p))[0];interaction={label:'Say hello to '+npc.name,action:()=>greetTeacher(npc)};}
     else if(p.x>-13.6 && p.x<-10.8 && Math.abs(p.z-5)<1.45)interaction={label:'Open Avatar Studio',action:openStudio};
@@ -1060,7 +1060,7 @@ async function showOptionalOrientationTour({restore=false}={}){
     if(adminReviewRequested){if(!current())return false;await requestMarket();return mode==='market';}
     const request=modeRequest;try{await ensureCampus();}catch{return false;}
     if(!current()||request!==modeRequest)return false;
-    await campusSpot(MARKET_APPROACH.x,MARKET_APPROACH.z,'Outside Sunday Markets',MARKET_APPROACH.yaw);
+    await campusSpot(MARKET_APPROACH.x,MARKET_APPROACH.z,'Outside Night Markets',MARKET_APPROACH.yaw);
     return mode==='town'&&Math.hypot(actor.model.position.x-MARKET_APPROACH.x,actor.model.position.z-MARKET_APPROACH.z)<.3;
    },
    pause:()=>{resetNavigationInput();actor.setWalking(false);},resume:()=>{resetNavigationInput();canvas.focus({preventScroll:true});},
@@ -1074,9 +1074,9 @@ function landFromFlyover(point,heading){
  const atMarket=Math.abs(point.x-43)<7.5&&point.z>-31&&point.z<-16;
  const landed=worlds.findLanding(atMarket?MARKET_APPROACH:point);if(!landed)return false;
  resetNavigationInput();worlds.teleport(false,landed.x,landed.z,landed.y);actor.model.position.copy(worlds.position(false));actor.model.rotation.y=(atMarket?0:heading)+Math.PI;actor.setWalking(false);yaw=atMarket?0:heading;aerial=false;$('aerial').setAttribute('aria-pressed','false');
- setLocation(atMarket?'Outside Sunday Markets':'Campus · safely landed');orientationTour?.landed(landed);requestAnimationFrame(()=>updateCamera(1,true));return true;
+ setLocation(atMarket?'Outside Night Markets':'Campus · safely landed');orientationTour?.landed(landed);requestAnimationFrame(()=>updateCamera(1,true));return true;
 }
-async function goToMarketEntrance(){orientationTour?.stop();if(adminReviewRequested)return requestMarket();return campusSpot(MARKET_APPROACH.x,MARKET_APPROACH.z,'Outside Sunday Markets',MARKET_APPROACH.yaw);}
+async function goToMarketEntrance(){orientationTour?.stop();if(adminReviewRequested)return requestMarket();return campusSpot(MARKET_APPROACH.x,MARKET_APPROACH.z,'Outside Night Markets',MARKET_APPROACH.yaw);}
 
 function openWholeCharacterChoice(){
  const options=$('exploration-options');if(options)options.open=false;
@@ -1110,7 +1110,7 @@ async function boot(){
     await setMode('town');yaw=0;updateCamera(1,true);
     if(marketRequested&&adminReviewRequested)await requestMarket();
     // A shareable, playable quality-review viewpoint; normal entry remains Arrival Gardens.
-    const viewpoints={'discovery-mural':{p:[10.6,-38.4,Math.PI/2],name:'Mural detail'},'discovery-oval':{p:[-4,-57,Math.PI],name:'Oval · filming spot'},'teachers':{p:[-4,-49.8,0],name:'Meet your teachers · Oval'},'mr-middleton':{p:[-7,-50,0],name:'Mr Middleton · Oval'},'mr-psandodakis':{p:[-1,-50,0],name:'Mr Psandodakis · Oval'},'garden-pond':{p:[32,-10,Math.PI/2],name:'Garden pond'},'fountain-walk':{p:[-2.6,5.5,0],name:'Fountain walk'},'garden-benches':{p:[-5.8,-8,Math.PI/2],name:'Garden seating'},'chapel-exterior':{p:[-1.5,-4.5,.58],name:'Chapel exterior'},'ecc-courtyard':{p:[0,-2.8,0],name:'ECC Courtyard'},'avatar-studio':{p:[-8,5,Math.PI/2],name:'Avatar Studio'},'careers':{p:[-14,12,2.45],name:'Careers Advice Centre'},'est':{p:[16,9,Math.PI],name:'EST Prep'},'media':{p:[-4,-45,Math.PI],name:'English and Media'},'space':{p:[7,-53,-Math.PI/2],name:'SPACE'},'home-economics':{p:[43,-18,0],name:'Outside Sunday Markets'}};
+    const viewpoints={'discovery-mural':{p:[10.6,-38.4,Math.PI/2],name:'Mural detail'},'discovery-oval':{p:[-4,-57,Math.PI],name:'Oval · filming spot'},'teachers':{p:[-4,-49.8,0],name:'Meet your teachers · Oval'},'mr-middleton':{p:[-7,-50,0],name:'Mr Middleton · Oval'},'mr-psandodakis':{p:[-1,-50,0],name:'Mr Psandodakis · Oval'},'garden-pond':{p:[32,-10,Math.PI/2],name:'Garden pond'},'fountain-walk':{p:[-2.6,5.5,0],name:'Fountain walk'},'garden-benches':{p:[-5.8,-8,Math.PI/2],name:'Garden seating'},'chapel-exterior':{p:[-1.5,-4.5,.58],name:'Chapel exterior'},'ecc-courtyard':{p:[0,-2.8,0],name:'ECC Courtyard'},'avatar-studio':{p:[-8,5,Math.PI/2],name:'Avatar Studio'},'careers':{p:[-14,12,2.45],name:'Careers Advice Centre'},'est':{p:[16,9,Math.PI],name:'EST Prep'},'media':{p:[-4,-45,Math.PI],name:'English and Media'},'space':{p:[7,-53,-Math.PI/2],name:'SPACE'},'home-economics':{p:[43,-18,0],name:'Outside Night Markets'}};
     const view=marketRequested&&!adminReviewRequested?'home-economics':marketRequested?null:new URLSearchParams(location.search).get('view');
     const viewpoint=viewpoints[view];
     const completeView=Boolean(viewpoint||view==='chapel-interior');entryHandover=!completeView&&!studioFirst&&!marketRequested;

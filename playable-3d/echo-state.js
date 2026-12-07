@@ -10,7 +10,7 @@ export const ECHO_STEPS=[
  ['Your experience matters','Bring your own experiences into your Career Portfolio entries. Explain what you tried, learned and could use again.'],
  ['Make room for fun','Be curious. Have a go. Ask for help and try again — you don’t need to get everything right first time.'],
  ['Make yourself at home','Explore the world at your own pace. Walk with WASD or the arrow controls; drag to look around. Places can help you find your way.'],
- ['Try the Market Experience','Meet the stallholders and try a small experience at Live Music & Sunday Markets. It’s a taste of what’s to come.','market','Find the Market Experience'],
+ ['Try the Market Experience','Meet the stallholders and try a small experience at Live Music & Night Markets. It’s a taste of what’s to come.','market','Find the Market Experience'],
  ['Your Year 12 journey begins','Your choices, experiences and reflections will shape the year. Revisit your avatar or Course Documents — and come back to me any time.'],
 ];
 export function createEchoStore(storage,{review=false}={}){

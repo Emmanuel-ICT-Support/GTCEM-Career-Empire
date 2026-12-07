@@ -73,3 +73,11 @@
 #market-hud button.shift-next{background:#ffe0a0;color:#15352e;font-weight:750;width:calc(100% - 20px);margin:0 10px 10px;min-height:44px;border-radius:8px}
 #market-hud .shift-next[hidden]{display:none}
 @media(prefers-reduced-motion:no-preference){.shift-award{animation:shift-in .55s ease-out}@keyframes shift-in{from{transform:translateY(14px) scale(.92);opacity:.3}to{transform:none;opacity:1}}}
+#market-dialog:has(.juniper-welcome-art){width:min(480px,94vw);text-align:center;padding:clamp(12px,2vh,22px)}
+#market-dialog .juniper-welcome-art{width:min(100%,43vh);aspect-ratio:1.49;background-size:200% 100%;background-position:left center;background-repeat:no-repeat;background-color:#143d38;border-radius:12px;max-width:43.5vh;margin:auto}
+#market-dialog:has(.juniper-welcome-art) h2{font:700 clamp(23px,4vh,36px)/1.06 Georgia;margin:12px 0}
+#market-hud .market-destination{width:calc(100% - 20px);aspect-ratio:16/9;object-fit:cover;margin:0 10px 8px;border-radius:8px;border:1px solid #ebc778}
+#market-hud .queue-bubble{position:fixed;transform:translate(-50%,-100%);max-width:min(72vw,265px);width:max-content;padding:12px 16px;border-radius:18px;background:#fff9e8;color:#123d36;box-shadow:0 4px 18px #142c3744;font:650 clamp(15px,1.35vw,19px)/1.28 system-ui;pointer-events:none;z-index:12}
+.queue-bubble:after{content:'';position:absolute;left:calc(50% + var(--tail,0px) - 9px);bottom:-11px;border:10px solid transparent;border-top:13px solid #fff9e8;border-bottom:0}
+#market-hud:has(.queue-bubble:not([hidden])){background:transparent;border:none;box-shadow:none}
+#market-hud:has(.queue-bubble:not([hidden]))>:not(.queue-bubble){display:none}

@@ -25,7 +25,7 @@ export function createOrientationTour({storage,photo,summary,helper,chooseHelper
    'Choose a character in Avatar Studio. Your character is how you appear in this world; it does not choose or limit your occupation. Save and return to continue, or keep your current character.',
    'Take time to explore if you like. Close this tour to walk freely; choose Resume companion tour in Options whenever you want to continue. When you are ready, continue to Initiative.',
    'Initiative is our first learning focus. Notice a problem or opportunity, investigate, and take a useful agreed action. Ask before changing someone’s work. Stay within your role and safety rules; get help with hazards or decisions beyond your responsibility.',
-   'Mara runs the Juniper Kitchen noodle stall. Prepaid collections and walk-up orders share a busy workplace. Start by observing and asking a useful question. You’ll arrive outside the campus Market building, facing the entrance. Walk forward to enter, then approach Mara.'];
+   'Mara runs the Juniper’s Kitchen noodle stall. Prepaid collections and walk-up orders share a busy workplace. Start by observing and asking a useful question. You’ll arrive outside the campus Market building, facing the entrance. Walk forward to enter, then approach Mara.'];
   q('[data-copy]').textContent=copy[step];q('[data-action]').textContent=['Choose my companion','Start Flyover','Resume Flyover','Open Options','Open Stats','Open course outline in My Life','Open Avatar Studio','Continue to Initiative','Meet Mara’s workplace','Go to Market entrance'][step];q('[data-action]').disabled=busy;q('[data-keep]').hidden=step!==6;
  }
  async function action(){
