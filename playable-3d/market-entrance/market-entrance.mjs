@@ -1,5 +1,5 @@
 const choices = [
-  ['mara', 'Mara’s Noodle Bar', 'Spot the queue mix-up and try a solution with Mara.'],
+  ['mara', 'Mara’s Noodle Bar', 'Listen to the crowd and help Mara through the rush. Earn $18 in practice pay.'],
   ['archon', 'Career Archon', 'Compete for territory by pitching a plan to solve a workplace problem.'],
   ['notes', 'Notes', 'Explore examples and check your understanding.'],
   ['portfolio', 'Initiative Portfolio', 'Record times you’ve shown initiative anywhere in your life. Build confidence, see what you’ve learnt and collect real examples for interviews.']

@@ -65,26 +65,32 @@ export function createMarketTeaching({show,dialog,state,complete,onMissingTrial,
  function render(){
   const s=state(),record=recordedTrial(s);if(!record?.inspected)return onMissingTrial();
   if(step===0){
-   show('Let’s look at your shift',`Trial ${record.number}: ${record.plan}`, [['How did I show initiative?',next]],'Your trial tells a story. What helped, and what still needs work?');
-   insert(card('What the customer group did',record.facts.join(' ')));
-   insert(card('What you checked',record.information.join(' · ')));
-   insert(card('Other ways you helped',record.actions.length?record.actions.map(e=>e.text+' '+(e.support==='with-hint'?'Supported after a hint.':'Selected in the simulation.')).join(' '):'You tried the queue setup. The examples next will show other ways to take initiative too.'));
+   const result=s.trials.at(-1).outcome;
+   show('Mara · What made the difference?',result.pickup===4?'“All four phone customers found pickup. How did your idea help?”':'“Some people still had to wait. What would you change next?”', [['Explore the five ways',next]]);
+   const recap=document.createElement('details');
+   recap.innerHTML='<summary>Look back at my shift</summary>';
+   recap.append(card('My setup',record.plan),card('What changed',record.facts.join(' ')),card('What I checked',record.information.join(' · ')));
+   for(const e of record.actions)recap.append(card(e.support==='with-hint'?'With a hint':'My contribution',e.text));
+   insert(recap);
    decorate('record');return;
   }
   if(step>=1&&step<=5){
-   const index=step-1,b=INITIATIVE_BEHAVIOURS[index],connection=behaviourConnection(s,index);
+   const index=[1,2,0,3,4][step-1],b=INITIATIVE_BEHAVIOURS[index],connection=behaviourConnection(s,index);
    const check=checks[index]||{choice:null,reviewed:false},question=MARKET_BEHAVIOUR_CHECKS[index];
-   show(b.term,b.meaning,[[check.reviewed?(step<5?'Next behaviour':'See a worked example'):'Check this example',check.reviewed?next:()=>{if(check.choice){check.reviewed=true;checks[index]=check;render();}},!check.reviewed&&!check.choice]],`Example ${step} of 5 · These ways can overlap. Think about what you did and why.`);
-   insert(card('At the Sunday Market',MARKET_BEHAVIOUR_EXAMPLES[index]));insert(card(connection.status,connection.detail,'market-evidence-status'));insert(card('Keep in mind',b.boundary));
+   show(b.term[0].toUpperCase()+b.term.slice(1),b.meaning,[[check.reviewed?(step<5?'Next behaviour':'See a worked example'):'Check this example',check.reviewed?next:()=>{if(check.choice){check.reviewed=true;checks[index]=check;render();}},!check.reviewed&&!check.choice]],`Example ${step} of 5 · Think about what you did and why.`);
+   const advice=document.createElement('details');
+   advice.innerHTML='<summary>My shift and role boundaries</summary>';
+   advice.append(card(connection.status,connection.detail,'market-evidence-status'),card('Keep in mind',b.boundary));
+   insert(card('At the stall',MARKET_BEHAVIOUR_EXAMPLES[index]));
    if(check.reviewed){const feedback=card('Let’s compare',behaviourCheckFeedback(index,check.choice));feedback.setAttribute('role','status');insert(feedback);}
    else {const field=document.createElement('fieldset');field.className='market-transfer-options';const legend=document.createElement('legend');legend.textContent=question.prompt;field.append(legend);for(const [value,text]of [['reason',question.reason],['other',question.other],['unsure','I’m not sure yet — show an explanation']]){const label=document.createElement('label'),input=document.createElement('input'),copy=document.createElement('span');input.type='radio';input.name='market-behaviour-check';input.value=value;input.checked=check.choice===value;input.onchange=()=>{check.choice=value;checks[index]=check;dialog.querySelector('[data-teaching-primary]').disabled=false;};copy.textContent=text;label.append(input,copy);field.append(label);}insert(field);}
-   decorate('behaviour-'+step,{previous:true});return;
+   insert(advice);decorate('behaviour-'+step,{previous:true});return;
   }
   if(step===6){
    show('Before the next rush','Imagine there are two collection bags left and six orders on the way. What could you do?',[['Try a different workplace',next]],'Asking for support can come before taking action. Use information, agreement and a check of what happened to explain a useful first step.');
    const examples=[['What is happening?','Two bags remain; six orders are expected. The crew may run short.'],['What information or support is needed?','Ask Mara what is already arranged. She controls purchasing and can check the spare supplies.'],['What is a useful, agreed response?','Agree a safe contribution, such as helping sort empty bags within your role.'],['What should be checked afterwards?','Check that the crew has what it needs and that the walkway remains clear.']];
    insert(card('Why initiative can matter','Useful initiative may bring greater autonomy or recognition, improve work efficiency, and support employment or advancement opportunities. These are possible benefits, not automatic rewards. A change can also create costs for colleagues, so check what happened.'));
-   const grid=document.createElement('div');grid.className='market-worked-guide';for(const [title,text]of examples)grid.append(card(title,text));insert(grid);const context=document.createElement('details');context.className='market-teaching-resources';const label=document.createElement('summary'),source=document.createElement('a');label.textContent='Curriculum connection';source.href='https://senior-secondary.scsa.wa.edu.au/__data/assets/pdf_file/0008/1262159/Careers-and-Employability-General-Year-12-Syllabus-for-teaching-from-2027.PDF#page=13';source.target='_blank';source.rel='noopener';source.textContent='2027 Year 12 syllabus · Unit 3 Enterprising behaviours · printed page 9';context.append(label,source);insert(context);decorate('worked',{previous:true});return;
+   const grid=document.createElement('details');grid.innerHTML='<summary>See how Mara would handle it</summary>';for(const [title,text]of examples)grid.append(card(title,text));insert(grid);const context=document.createElement('details');context.className='market-teaching-resources';const label=document.createElement('summary'),source=document.createElement('a');label.textContent='Curriculum connection';source.href='https://senior-secondary.scsa.wa.edu.au/__data/assets/pdf_file/0008/1262159/Careers-and-Employability-General-Year-12-Syllabus-for-teaching-from-2027.PDF#page=13';source.target='_blank';source.rel='noopener';source.textContent='2027 Year 12 syllabus · Unit 3 Enterprising behaviours · printed page 9';context.append(label,source);insert(context);decorate('worked',{previous:true});return;
   }
   if(step===7){
    show('Try another workplace',TRANSFER_CASE.text,[['Check my thinking',()=>{if(answer)next();},!answer]],'Pick a first step. Unsure? You can ask for help. We’ll talk through every choice.');
