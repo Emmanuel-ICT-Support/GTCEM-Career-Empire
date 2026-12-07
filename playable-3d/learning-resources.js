@@ -23,7 +23,25 @@ export function resourceElement(id,doc=document){
  const article=doc.createElement('article');article.className='learning-resource';
  const add=(parent,tag,text,cls)=>{const e=doc.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e;};
  add(article,'p',r.subtitle,'learning-kicker');add(article,'h2',r.title);
- r.pages.forEach((p,i)=>{const page=doc.createElement('section');page.className='learning-page';article.append(page);add(page,'p',`FIELD GUIDE · ${i+1} / 2`,'learning-kicker');add(page,'h3',p.title);add(page,'p',p.lead,'learning-lead');const grid=doc.createElement('div');grid.className='learning-grid';page.append(grid);p.cards.forEach(([h,t])=>{const card=doc.createElement('section');grid.append(card);add(card,'h4',h);add(card,'p',t);});add(page,'p',p.takeaway,'learning-takeaway');});
+ const pages=[];
+ const navigation=doc.createElement('nav');
+ navigation.className='guide-navigation';
+ navigation.setAttribute('aria-label','Field guide pages');
+ article.append(navigation);
+ r.pages.forEach((p,i)=>{const page=doc.createElement('section');page.className='learning-page';pages.push(page);article.append(page);add(page,'p',`FIELD GUIDE · ${i+1} / ${r.pages.length}`,'learning-kicker');add(page,'h3',p.title);add(page,'p',p.lead,'learning-lead');const grid=doc.createElement('div');grid.className='learning-grid';page.append(grid);p.cards.forEach(([h,t])=>{const card=doc.createElement('section');grid.append(card);add(card,'h4',h);add(card,'p',t);});add(page,'p',p.takeaway,'learning-takeaway');});
+ const controls=pages.map((page,index)=>{
+   const button=add(navigation,'button',(index+1)+' · '+r.pages[index].title);
+   button.type='button';
+   button.addEventListener('click',()=>select(index));
+   return button;
+ });
+ function select(index){
+   pages.forEach((page,i)=>{
+     page.classList.toggle('guide-inactive',i!==index);
+     controls[i].setAttribute('aria-pressed',String(i===index));
+   });
+ }
+ select(0);
  add(article,'p',r.source,'learning-source');if(r.links){const list=doc.createElement('ul');article.append(list);r.links.forEach(([label,url])=>{const li=doc.createElement('li'),a=doc.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener';li.append(a);list.append(li);});}
  return article;
 }

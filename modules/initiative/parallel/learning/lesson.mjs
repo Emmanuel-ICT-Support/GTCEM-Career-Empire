@@ -29,7 +29,10 @@ export function mountLesson(root, library, { lessonId = 'ce.lesson.initiative.fo
   function button(text, fn) { const b = el('button', text); b.type = 'button'; b.addEventListener('click', fn); return b; }
   function emit(detail) { if (!disposed) onEvidence({ schemaVersion: library.schemaVersion, libraryRevision: library.revision, lessonId, ...detail }); }
   const article = el('article', null, 'ce-lesson');
-  const header = el('header'); header.append(el('p', 'FIELD GUIDE / INITIATIVE', 'ce-eyebrow'), el('h1', 'Initiative: read, think, respond'), el('p', lesson.subtitle, 'ce-lead'), el('p', lesson.objective));
+  const header = el('header'); header.append(el('p', 'FIELD GUIDE / INITIATIVE', 'ce-eyebrow'), el('h1', 'Where could you take initiative?'), el('p', lesson.subtitle, 'ce-lead'));
+  const goal = el('details');
+  goal.append(el('summary', 'What am I learning?'), el('p', lesson.objective));
+  header.append(goal);
   header.append(button('Return to game', () => onExit())); article.append(header);
   const worksheet = mountNotesWorksheet(article, library, {emit,el,button});
   const more = el('details', null, 'ce-more-practice');more.append(el('summary','More guided practice: vocabulary, safe decisions and benefits'));article.append(more);
