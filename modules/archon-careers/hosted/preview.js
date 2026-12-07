@@ -1,4 +1,4 @@
-import {seatView} from './parallel/gameplay/seat-view.mjs?v=eye1';
+
 import {artwork,motifKeys} from './market-mosaic.mjs';
 import {loadStaffFaces,attachStaffFace} from './staff-faces.mjs?v=night-markets-20261127';
 import {getStaticStaff,installStaticStaff,staffLandingHeight} from './static-staff.mjs?v=night-markets-20261127';
@@ -26,7 +26,7 @@ let boardOrbit=null;
 let boardLook=null,orbitMode=false;
 function lookBoard(dx,dy){
   if(!shared||!open||motion)return;
-  if(!boardLook){const direction=cameraFocus.clone().sub(camera.position);boardLook={yaw:Math.atan2(direction.x,-direction.z),pitch:Math.atan2(direction.y,Math.hypot(direction.x,direction.z))};if(!boardOrbit){orbitTarget.set(0,.75,currentView().focusZ);boardOrbit=new T.Spherical().setFromVector3(camera.position.clone().sub(orbitTarget));}}
+  if(!boardLook){const direction=cameraFocus.clone().sub(camera.position);boardLook={yaw:Math.atan2(direction.x,-direction.z),pitch:Math.atan2(direction.y,Math.hypot(direction.x,direction.z))};if(!boardOrbit){orbitTarget.set(0,currentView().aimY,currentView().focusZ);boardOrbit=new T.Spherical().setFromVector3(camera.position.clone().sub(orbitTarget));}}
   boardLook=moveBoardLook(boardLook,dx,dy);
 }
 const cameraRail=document.createElement('div');
@@ -36,7 +36,7 @@ const orbitTarget=new T.Vector3();
 
 function zoomBoard(factor) {
   if(!open||motion)return;
-  const target=active ? active.root.position.clone().add(new T.Vector3(0,.62,0)) : shared ? new T.Vector3(0,.75,currentView().focusZ) : new T.Vector3();
+  const target=active ? active.root.position.clone().add(new T.Vector3(0,.62,0)) : shared ? new T.Vector3(0,currentView().aimY,currentView().focusZ) : new T.Vector3();
   boardLook=null;
   if(!boardOrbit||!orbitTarget.equals(target)) {
     orbitTarget.copy(target);
@@ -89,17 +89,37 @@ const shared = new URLSearchParams(location.search).has('match') && parent!==win
 const perthScene=artReview||shared;
 const gateLayout=plazaDoorLayout(perthScene);
 let sharedState;
-let angle='auto',snapView=false,arrival=0;
+let angle='auto',snapView=false,criticSide=-1;
+const criticWide=()=>sharedState?.role==='Judge'&&angle==='auto'&&Math.abs(criticSide)===1;
+const criticSwitch=document.createElement('div');
+criticSwitch.hidden=true;
+criticSwitch.setAttribute('role','group');
+criticSwitch.setAttribute('aria-label','Market Critic viewpoint');
+criticSwitch.style.cssText='display:flex;gap:4px;flex-shrink:0';
+for(const [side,title] of [[-1,'Left'],[1,'Right'],[-2,'Perth'],[2,'South Perth']]){
+ const choice=button(criticSwitch,title,()=>{
+   if(!open||motion||upgradeShot||sharedState?.role!=='Judge')return;
+   criticSide=side;angle='auto';boardLook=null;boardOrbit=null;orbitMode=false;snapView=true;updateControls();
+ });
+ choice.dataset.side=String(side);
+ choice.style.cssText='padding:5px 9px;font-size:13px';
+}
+// All presets face the correct riverbank. Keep space below the closest row.
 const currentView=()=>{
- const view=seatView(sharedState?.role,angle);
- if(angle==='auto'||angle==='player'){
-   const judge=angle==='auto'&&sharedState?.role==='Judge';
-   return {...view,y:judge?15:11.9,z:view.side*(judge?5.5:8.4),focusZ:0};
- }
- return view;
+ if(criticWide())return {side:1,x:criticSide*8,y:11,z:13,focusZ:0,aimY:1.7};
+ const side=(sharedState?.role==='B'||(sharedState?.role==='Judge'&&criticSide===2&&angle==='auto'))?-1:1;
+ const mode=angle;
+ const [height,distance,pitch]=({
+   auto:[7.35,10.95,24.6],
+   player:[6.3,10.95,20.3],
+   eye:[4.9,11.8,10.9],
+   overview:[8.9,12.65,23.7],
+   market:[5.6,13.5,9.5]
+ })[mode]??[7.6,12.2,20.6];
+ return {side,x:0,y:height,z:side*distance,focusZ:0,aimY:height-distance*Math.tan(pitch*Math.PI/180)};
 };
 function clampSeatOrbit(orbit,focused){
-  const base=currentView().side<0?Math.PI:0;
+  const base=Math.atan2(currentView().x,currentView().z);
   orbit.theta=Math.atan2(Math.sin(orbit.theta-base),Math.cos(orbit.theta-base));
   const phi=orbit.phi;
   clampBoardOrbit(orbit,focused);
@@ -107,7 +127,7 @@ function clampSeatOrbit(orbit,focused){
   orbit.theta+=base;
 }
 
-const restaurantViews=[];
+const restaurantViews=[],marketNames=[];
 const materials = new Map();
 const territoryBadges = new Map();
 const territoryTextures = new Map();
@@ -175,10 +195,11 @@ async function loadArt() {
   const textureLoader=new T.TextureLoader();
   const [base,atlas,panorama]=await Promise.all([
     load('studio-walking-base'),textureLoader.loadAsync('./art/waterfront-facades.png'),
-    textureLoader.loadAsync('./art/perth-dusk-panorama.jpg')
+    textureLoader.loadAsync('./art/elizabeth-quay-twilight.png')
   ]);
   skylineMap=panorama;
   skylineMap.colorSpace=T.SRGBColorSpace;
+  skylineMap.anisotropy=4;
   shopAtlas=atlas;
   shopAtlas.colorSpace=T.SRGBColorSpace;
   shopAtlas.anisotropy=8;
@@ -452,7 +473,7 @@ function masonryMap(kind) {
   map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   return map;
 }
-let plazaMap, facadeMap, shopAtlas, skylineMap, waterMaterial, entranceSigns;
+let perthBank, southBank, plazaMap, facadeMap, shopAtlas, skylineMap, waterMaterial, entranceSigns;
 function tileMaterial(color) {
   const m=material(color);
   if(perthScene&&!m.map){m.map=plazaMap;m.needsUpdate=true;}
@@ -460,7 +481,7 @@ function tileMaterial(color) {
 }
 function buildWaterfront() {
   const stone=0xd8bb92, brass=0xbd8b49, glass=0x56858b, dark=0x263f46;
-  box(scene,stone,[16.5,.2,15],[-2.75,-.47,-2.4]);
+  box(scene,stone,[16.5,.2,10.45],[-2.75,-.47,-.125]);
   const shoreZ=x=>-3.65+(x-5.5)*.66;
   const quayFootprint=new T.Shape();
   quayFootprint.moveTo(5.5,-shoreZ(5.5));
@@ -479,7 +500,7 @@ function buildWaterfront() {
   quaySurface.receiveShadow=true;
   scene.add(quaySurface);
   box(scene,stone,[22,.20,1.15],[0,-.47,5.025]);
-  for(const [x,z,w,d] of [[-5.8,.1,2.6,9],[5.18,.2,.64,8.4],[0,-6.75,10.8,5.35],[0,5.025,22,1.15],[-8.3,.15,2.4,9.1]]) {
+  for(const [x,z,w,d] of [[-5.8,.1,2.6,9],[5.18,.2,.64,8.4],[0,-4.68,10.8,1.20],[0,5.025,22,1.15],[-8.3,.15,2.4,9.1]]) {
     const paving=box(scene,0xd1a283,[w,.024,d],[x,-.352,z]);
     const map=plazaMap.clone();
     map.wrapS=map.wrapT=T.RepeatWrapping;
@@ -490,14 +511,15 @@ function buildWaterfront() {
     paving.receiveShadow=true;
   }
   waterMaterial=new T.ShaderMaterial({
-    uniforms:{time:{value:0},panorama:{value:skylineMap},south:{value:skylineMap},ready:{value:0}},
-    vertexShader:`varying vec3 waterWorld;
+    uniforms:{wideCritic:{value:0},time:{value:0},panorama:{value:skylineMap},south:{value:skylineMap},ready:{value:0}},
+    vertexShader:`varying vec4 criticClip; varying vec3 waterWorld;
       void main(){
         vec4 world=modelMatrix*vec4(position,1.0);
         waterWorld=world.xyz;
         gl_Position=projectionMatrix*viewMatrix*world;
+        criticClip=gl_Position;
       }`,
-    fragmentShader:`varying vec3 waterWorld; uniform sampler2D south; uniform float ready; uniform float time; uniform sampler2D panorama;
+    fragmentShader:`varying vec4 criticClip; varying vec3 waterWorld; uniform sampler2D south; uniform float wideCritic; uniform float ready; uniform float time; uniform sampler2D panorama;
       void main(){
         vec2 world=waterWorld.xz;
         float depth=clamp((-world.y-2.0)/24.0,0.0,1.0);
@@ -521,21 +543,55 @@ function buildWaterfront() {
         }
         colour+=sparkle*vec3(.026,.047,.064)*(.28+grazing*.72);
         colour+=lights*(.018+sparkle*.34)*vec3(1.0,.50,.20)*smoothstep(.14,.73,depth)*grazing;
-        if(world.y>5. && world.y>cameraPosition.z && cameraPosition.z<24. && ready>.5){
-          float t=clamp((world.y-5.)/20.,0.,1.);
-          float u=.5-(cameraPosition.x+(world.x-cameraPosition.x)*(25.-cameraPosition.z)/(world.y-cameraPosition.z+.001))/44.;
-          float mask=smoothstep(0.,.085,min(u,1.-u))*smoothstep(0.,1.,t);
+        if(wideCritic<.5 && world.y < -5. && world.y < cameraPosition.z && cameraPosition.z > -9.8){
+          float t=clamp((-world.y-5.)/6.8,0.,1.);
+          float x=cameraPosition.x+(world.x-cameraPosition.x)*(-11.8-cameraPosition.z)/(world.y-cameraPosition.z);
+          float u=.5+x/42.0;
+          u+=.00075*sin(x*6.+time*1.6)+chop*.009*(1.-t);
+          float v=.16*t+wave*.008*(1.-t);
+          vec3 quay=texture2D(panorama,vec2(1.-abs(mod(u,2.)-1.),clamp(v,0.,.16))).rgb;
+          float fade=smoothstep(0.,.94,t)*smoothstep(2.,10.,cameraPosition.z+11.8)*(1.-smoothstep(31.45,37.,abs(x)));
+          colour=mix(colour,quay,fade);
+        }
+        if(wideCritic<.5 && world.y>5. && world.y>cameraPosition.z && cameraPosition.z<14. && ready>.5){
+          float t=clamp((world.y-5.)/9.5,0.,1.);
+          float u=.5-(cameraPosition.x+(world.x-cameraPosition.x)*(14.5-cameraPosition.z)/(world.y-cameraPosition.z+.001))/65.;
+
+          float mask=smoothstep(0.,1.,t)*smoothstep(0.,.045,min(u,1.-u));
           vec2 uv=vec2(u+chop*.008*(1.-t),.18*t+wave*.008*(1.-t));
           colour=mix(colour,texture2D(south,uv).rgb,mask);
+        }
+        // The critic's two-bank panorama is drawn only on the river, behind all play.
+        if(wideCritic>.5){
+          vec2 screen=.5+.5*criticClip.xy/criticClip.w;
+          float top=1.-screen.y;
+          float blend=smoothstep(.456,.544,screen.x);
+          float cityX=wideCritic<1.5?screen.x:screen.x-.456;
+          float southX=wideCritic<1.5?screen.x-.456:screen.x;
+          float cityWeight=wideCritic<1.5?1.-blend:blend;
+          float wake=smoothstep(.235,.34,top);
+          vec2 shimmer=vec2(.003*chop,.002*wave)*wake;
+          vec2 cityUV=vec2(cityX/.544,1.-top/.354);
+          vec2 southUV=vec2(southX/.544,1.-top/.385);
+          vec3 cbd=texture2D(panorama,clamp(cityUV+shimmer,vec2(.001),vec2(.999))).rgb;
+          vec3 quay=texture2D(south,clamp(southUV+shimmer,vec2(.001),vec2(.999))).rgb;
+          vec3 skyline=mix(quay,cbd,cityWeight);
+          float waterStart=mix(.282,.287,cityWeight);
+          float waterEnd=mix(.382,.352,cityWeight);
+          float x=screen.x+.004*chop;
+          vec3 glints=mix(texture2D(south,vec2(clamp((southX+x-screen.x)/.544,0.,1.),.09+.045*chop)).rgb,
+                          texture2D(panorama,vec2(clamp((cityX+x-screen.x)/.544,0.,1.),.08+.045*chop)).rgb,cityWeight);
+          colour=mix(colour,glints,.38*(1.-smoothstep(.31,.88,top)));
+          colour=mix(skyline,colour,smoothstep(waterStart,waterEnd,top));
         }
         gl_FragColor=vec4(colour,1.0);
         #include <colorspace_fragment>
       }`
   });
-  const river=new T.Mesh(new T.PlaneGeometry(200,200),waterMaterial);
+  const river=new T.Mesh(new T.PlaneGeometry(480,480),waterMaterial);
   river.rotation.x=-Math.PI/2;river.position.set(0,-.532,-15.0);scene.add(river);
-  box(scene,0x9e8164,[16.5,.3,.36],[-2.75,-.43,-6.82]);
-  box(scene,0x9e8164,[.26,.30,3.2],[5.56,-.43,-5.21]);
+  box(scene,0x9e8164,[16.5,.3,.36],[-2.75,-.43,-5.26]);
+  box(scene,0x9e8164,[.26,.30,1.61],[5.56,-.43,-4.455]);
   // A stepped sandstone quay separates the board promenade from the river.
   for(let block=0;block<12;block++) {
     const x=5.62+block*.46;
@@ -557,220 +613,68 @@ function buildWaterfront() {
       box(bench,0xae7444,[.86,.043,.027],[0,.286+slat*.045,-.127]);
     }
   }
-  // South Perth's diagonal quay faces a separate city bank beneath the panorama.
-  const cityShoreZ=x=>-21.4-x*.22;
-  const cityLand=new T.Shape();
-  cityLand.moveTo(-23,-cityShoreZ(-23));
-  cityLand.lineTo(33,-cityShoreZ(33));
-  cityLand.lineTo(33,36);
-  cityLand.lineTo(-23,36);
-  cityLand.closePath();
-  const cityBank=new T.Mesh(new T.ShapeGeometry(cityLand),
-    new T.MeshStandardMaterial({color:0x485044,roughness:.94,fog:false}));
-  cityBank.rotation.x=-Math.PI/2;
-  cityBank.position.y=-.36;
-  scene.add(cityBank);
-  const cityQuay=box(scene,0x4a504e,[57.36,.19,.34],[5,-.458,cityShoreZ(5)]);
-  cityQuay.rotation.y=Math.atan(.22);
-  cityQuay.material=new T.MeshStandardMaterial({color:0x454a4a,roughness:.87,fog:false});
-  const walkway=box(scene,0x786d60,[57.36,.032,.72],[5,-.357,cityShoreZ(5)-.48]);
-  walkway.rotation.y=cityQuay.rotation.y;
-  walkway.material=new T.MeshStandardMaterial({color:0x746b5c,roughness:.90,fog:false});
-  const canopyMaterial=new T.MeshStandardMaterial({color:0x435a42,roughness:.95,fog:false});
-  for(const x of [-16.3,-12.8,-7.1,-4.2,1.3,4.1,5.6,8.0,11.8,22.6,25.3,28.4]){
-    const height=.27+Math.abs(Math.sin(x*1.71))*.39;
-    const tree=ball(scene,0x435a42,[.76,height,.60],[x,-.34+height*.61,cityShoreZ(x)-1.25]);
-    tree.material=canopyMaterial;
-  }
-  const southLanding=new T.Vector3(-5,0,-20.6);
-  const cityLanding=new T.Vector3(3,0,cityShoreZ(3)-.45);
-  const crossing=cityLanding.clone().sub(southLanding);
-  const bridge=new T.Group();
-  bridge.position.copy(southLanding).lerp(cityLanding,.5);
-  bridge.position.y=-.09;
-  bridge.scale.set(crossing.length()/7.8,1.18,1.2);
-  bridge.rotation.y=Math.atan2(-crossing.z,crossing.x);
-  scene.add(bridge);
-  for(const landing of [southLanding,cityLanding]){
-    const approach=box(scene,0xb79c80,[1.88,.20,1.85],[landing.x,-.255,landing.z]);
-    approach.rotation.y=bridge.rotation.y;
-  }
-  const bridgeDeck=box(bridge,0x9f8875,[7.8,.10,.58],[0,-.08,0]);
-  bridgeDeck.castShadow=true;
-  for(const side of [-1,1]) {
-    box(bridge,0xd9cfbd,[7.76,.024,.024],[0,.085,side*.28]);
-    for(let post=0;post<28;post++)
-      box(bridge,0x81796e,[.014,.124,.018],[-3.78+post*.28,.023,side*.28]);
-  }
-  // Offset white ribs cross in projection while sweeping to opposite deck edges.
-  const bridgeRibs=[
-    [[-3.56,-.03,.26],[-2.43,2.05,-.36],[-.98,1.57,-.44],[.76,-.03,-.25]],
-    [[-1.24,-.03,-.25],[-.05,1.43,.43],[1.37,1.83,.37],[3.46,-.03,.25]],
-  ];
-  for(const points of bridgeRibs){
-    const rib=new T.CubicBezierCurve3(...points.map(point=>new T.Vector3(...point)));
-    shape(bridge,new T.TubeGeometry(rib,48,.052,10,false),0xf1e6d4,[1,1,1],[0,0,0]);
-    for(let cable=1;cable<10;cable++){
-      const top=rib.getPoint(cable/10);
-      const bottom=new T.Vector3(top.x,-.03,Math.sign(top.z)*.24);
-      const span=top.clone().sub(bottom);
-      const hanger=shape(bridge,cylinder,0xd0c9bc,[.011,span.length(),.011],
-        bottom.lerp(top,.5).toArray());
-      hanger.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),span.normalize());
-    }
-  }
-  for(const x of [-3.74,-.36,3.74])
-    box(bridge,0x937861,[.23,.34,.70],[x,-.37,0]);
   for(let i=0;i<12;i++) {
     const x=5.7+i*.46;
     shape(scene,cylinder,0x4d6264,[.031,.32,.031],[x,-.12,shoreZ(x)+.10]);
     ball(scene,0xc8a568,[.045,.045,.045],[x,.04,shoreZ(x)+.10]);
   }
-  // The distant skyline is a painted set behind the live quay, bridge and tower.
-  const skyline=new T.Mesh(new T.PlaneGeometry(86,47/3),new T.ShaderMaterial({
-    uniforms:{panorama:{value:skylineMap}},
+  // One continuous photographic bank. Keep the far shore fixed in the world
+  // and let the river shader pick up the same image at the waterline.
+  const skyline=new T.Mesh(new T.PlaneGeometry(74,15),new T.ShaderMaterial({
+    uniforms:{panorama:{value:skylineMap},time:waterMaterial.uniforms.time},
     transparent:true,depthWrite:false,toneMapped:false,
     vertexShader:`varying vec2 panoramaUV;
       void main(){
         panoramaUV=uv;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
       }`,
-    fragmentShader:`varying vec2 panoramaUV; uniform sampler2D panorama;
+    fragmentShader:`varying vec2 panoramaUV; uniform sampler2D panorama; uniform float time;
       void main(){
-        vec2 edge=min(panoramaUV,1.0-panoramaUV);
-        float opacity=smoothstep(0.0,.19,edge.x)
-          *smoothstep(0.0,.12,1.0-panoramaUV.y)*smoothstep(0.0,.10,panoramaUV.y);
-        gl_FragColor=vec4(texture2D(panorama,panoramaUV).rgb,opacity);
+        vec2 p=panoramaUV;
+        float x=(p.x-.5)*74.;
+        float y=p.y*15.-2.4;
+        float facing=smoothstep(2.,10.,cameraPosition.z+11.8);
+        float edge=smoothstep(0.,.075,min(p.x,1.-p.x));
+        float fade=1.-smoothstep(.966,1.,p.y);
+        float u=.5+x/(42.0-.68*y);
+        float v=.16+y/9.15;
+        float ripples=1.-smoothstep(.16,.225,v);
+        u+=.00075*ripples*sin(x*6.+y*37.+time*1.6);
+        vec2 uv=vec2(1.-abs(mod(u,2.)-1.),clamp(v,0.,1.));
+        vec3 rgb=texture2D(panorama,uv).rgb;
+        gl_FragColor=vec4(rgb,edge*fade*facing*(1.-smoothstep(.982,1.,v)));
         #include <colorspace_fragment>
       }`
   }));
-  skyline.position.set(.55,4.94,-25);
-  skyline.rotation.y=.28;
-  // Blend with the sky before drawing transparent glazing in the plaza.
+  skyline.position.set(0,4.568,-11.8);
   skyline.renderOrder=-1;
-  scene.add(skyline);
+  scene.add(skyline);perthBank=skyline;
   // Preserve the original composition and colour. Feather into the procedural sky.
   if(shared){
     new T.TextureLoader().load(new URL('./art/south-perth-dusk.png',import.meta.url).href,map=>{
       map.colorSpace=T.SRGBColorSpace;
       map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-      const width=44,height=width*map.image.height/map.image.width;
+      const width=65,height=13.4;
       const bank=new T.Mesh(new T.PlaneGeometry(width,height),new T.ShaderMaterial({
         uniforms:{photo:{value:map}},transparent:true,depthWrite:false,toneMapped:false,
         vertexShader:skyline.material.vertexShader,
         fragmentShader:`varying vec2 panoramaUV; uniform sampler2D photo;
           void main(){
             vec2 p=panoramaUV;
-            float edge=smoothstep(0.,.085,min(p.x,1.-p.x))*smoothstep(0.,.11,1.-p.y);
+            float edge=smoothstep(0.,.045,min(p.x,1.-p.x))*smoothstep(0.,.11,1.-p.y);
+
             gl_FragColor=vec4(texture2D(photo,p).rgb,edge);
             #include <colorspace_fragment>
           }`
       }));
       bank.rotation.y=Math.PI;
-      bank.position.set(0,height*.32-.195,25);
+      bank.position.set(0,height*.32-.195,14.5);
       bank.renderOrder=-1;
-      scene.add(bank);
+      scene.add(bank);southBank=bank;
       waterMaterial.uniforms.south.value=map;
       waterMaterial.uniforms.ready.value=1;
     });
   }
-  // Elizabeth Quay: the white Spanda loops, rounded glass waterfront and green spire.
-  for(let i=0;i<6;i++){
-    const loop=new T.Mesh(new T.TorusGeometry(1,.018,5,64),new T.MeshBasicMaterial({color:0xffefd2,fog:false}));
-    loop.scale.set(.32+i*.13,.55+i*.26,1);
-    loop.position.set(.4,.17+i*.26,cityShoreZ(.4)+.12);scene.add(loop);
-  }
-  for(const [x,h,r] of [[4.35,4.9,1.12],[6.52,6.05,1.06]]){
-    const z=cityShoreZ(x)-1.8;
-    const glass=new T.MeshStandardMaterial({color:0x386578,metalness:.24,roughness:.32,fog:false});
-    const bands=new T.MeshBasicMaterial({color:0xb5a493,fog:false});
-    for(let n=0;n<16;n++){
-      const m=new T.Mesh(new T.CylinderGeometry(r,r,n?.042:h,24),n?bands:glass);
-      m.position.set(x,-.36+(n?n/15:.5)*h,z);scene.add(m);
-    }
-  }
-  const towerX=9.15;
-  const towerZ=cityShoreZ(towerX)-1.7;
-  const tower=new T.Group();
-  tower.position.set(towerX,-.36,towerZ);
-  tower.scale.set(1.25,1.35,1.25);
-  scene.add(tower);
-  box(scene,0xb59c7f,[4.4,.17,3.35],[towerX,-.38,towerZ]);
-  box(tower,0xb19577,[1.18,.17,1.04],[0,.085,0]);
-  const profile=[[0,.37],[.18,.37],[.48,.33],[1.25,.24],[1.99,.16],[2.55,.111],[3.14,.064],[3.64,.022],[3.92,.004]];
-  const glazingCore=new T.Mesh(
-    new T.LatheGeometry(profile.map(([y,radius])=>new T.Vector2(radius,y)),8),
-    new T.MeshPhysicalMaterial({color:0x168780,roughness:.25,metalness:.22,
-      clearcoat:.85,emissive:0x053832,emissiveIntensity:.52}));
-  tower.add(glazingCore);
-  for(const [[low,base],[high,tip]] of profile.slice(1).map((point,i)=>[profile[i],point])) {
-    if(low===0)continue;
-    shape(tower,new T.CylinderGeometry(tip+.009,tip+.009,.021,8),0x23514b,[1,1,1],[0,high,0]);
-    for(let facet=0;facet<8;facet++){
-      const angle=facet*Math.PI/4;
-      const from=new T.Vector3(Math.sin(angle)*base,low,Math.cos(angle)*base);
-      const to=new T.Vector3(Math.sin(angle)*tip,high,Math.cos(angle)*tip);
-      const span=to.clone().sub(from);
-      const rail=shape(tower,cylinder,0x285e53,[.010,span.length(),.010],from.lerp(to,.5).toArray());
-      rail.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),span.normalize());
-    }
-  }
-  // Copper shells bow around the lower core in plan as well as tapering in elevation.
-  const copper=new T.MeshStandardMaterial({color:0xb07555,metalness:.43,roughness:.46,
-    side:T.DoubleSide,vertexColors:true});
-  const shellRows=36,shellColumns=20;
-  for(const side of [-1,1]){
-    const vertices=[],indices=[],colors=[];
-    for(let row=0;row<=shellRows;row++){
-      const height=row/shellRows;
-      const radius=.12+.56*Math.pow(1-height,.67)+.095*Math.sin(Math.PI*height);
-      const width=1.30*Math.pow(1-height,.62);
-      for(let column=0;column<=shellColumns;column++){
-        const angle=(column/shellColumns-.50)*width+.13*Math.sin(height*Math.PI);
-        vertices.push(side*Math.cos(angle)*radius,.16+height*1.93,Math.sin(angle)*radius);
-        const shade=1-(row%3===0?.13:0)-(column%5===0?.05:0);
-        colors.push(shade,shade,shade);
-        if(row&&column){
-          const index=vertices.length/3-1;
-          indices.push(index,index-1,index-shellColumns-2,index,index-shellColumns-2,index-shellColumns-1);
-        }
-      }
-    }
-    const shell=new T.BufferGeometry();
-    shell.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
-    shell.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-    shell.setIndex(indices);
-    shell.computeVertexNormals();
-    tower.add(new T.Mesh(shell,copper));
-  }
-  // Shallow faceted balcony lips leave the teal glazing legible between levels.
-  for(let level=0;level<5;level++){
-    const y=.52+level*.27;
-    const radius=.42-level*.037;
-    const lip=new T.CylinderGeometry(radius,radius-.045,.049,8,1,true,Math.PI*.26,Math.PI*.48);
-    shape(tower,lip,0xc1c4ba,[1,1,1],[0,y,0]);
-  }
-  shape(tower,cylinder,0xd0bc93,[.008,.24,.008],[0,4.01,0]);
-  const glazingPanels=new T.MeshStandardMaterial({color:0x317e79,metalness:.33,
-    roughness:.31,emissive:0x0c3c34,emissiveIntensity:.6});
-  for(let level=0;level<7;level++){
-    const y=.34+level*.215;
-    const radius=.356-level*.024;
-    const panel=new T.Mesh(new T.BoxGeometry(radius*.78,.145,.015),glazingPanels);
-    panel.position.set(0,y,radius);
-    tower.add(panel);
-  }
-  const landmarkMaterials=new Map();
-  tower.traverse(object=>{
-    if(!object.isMesh)return;
-    if(!landmarkMaterials.has(object.material)){
-      const clear=object.material.clone();
-      clear.fog=false;
-      landmarkMaterials.set(object.material,clear);
-    }
-    object.material=landmarkMaterials.get(object.material);
-  });
-
   // Black swans sit above the animated surface, with a broken wake behind them.
   for(const [x,z,heading] of [[7.5,-4.55,.72],[8.27,-4.93,.54],[9.1,-5.55,.97]]) {
     const swan=new T.Group();
@@ -815,6 +719,73 @@ function buildWaterfront() {
     color:0x89adb2,metalness:.04,roughness:.22,clearcoat:.62,
     transparent:true,opacity:.12,depthWrite:false
   });
+  // Keep the centre of each pitch free for the van and the approaching queue.
+  const batches=new Map();
+  function detail(geometry,tint,x,y,z,sx,sy,sz,lit=false,tilt=0){
+    const key=geometry.id+':'+lit;
+    if(!batches.has(key))batches.set(key,{geometry,lit,items:[]});
+    const m=new T.Matrix4().makeRotationZ(tilt).scale(new T.Vector3(sx,sy,sz)).setPosition(x,y,z);
+    batches.get(key).items.push([m,new T.Color(tint)]);
+  }
+  function warmPool(x,z,w,d,y){
+    const light=new T.Mesh(new T.PlaneGeometry(w,d),poolMaterial);
+    light.rotation.x=-Math.PI/2;light.position.set(x,y,z);scene.add(light);
+  }
+  for(const dir of [-1,1]){
+    const team=dir<0?0x11665e:0xa73622;
+    const timber=0x623826;
+    const x=dir*8.64;
+    // Slatted deck, painted perimeter trim and a narrow, illuminated back rail.
+    for(let j=0;j<27;j++)detail(cube,[0x956445,0xa16e4b,0x9d6847][j%3],dir*6.95,-.012,(j-13)*.25,3.81,.026,.24);
+    for(const z of [-3.34,3.34])detail(cube,team,dir*6.95,.012,z,3.84,.055,.10);
+    for(const z of [-3.15,0,3.15])detail(cube,timber,x,1.14,z,.075,2.28,.075);
+    for(const y of [.17,.56])detail(cube,timber,x,y,0,.075,.08,6.35);
+    for(let j=0;j<2;j++){
+      const pts=[];
+      for(let k=0;k<=12;k++){
+        const u=k/12,z=-3.15+j*3.15+3.15*u,y=2.28-.32*Math.sin(Math.PI*u);
+        pts.push(new T.Vector3(x,y,z));
+        if(k%2===0)continue;
+        detail(cylinder,0x412722,x,y-.05,z,.014,.10,.014);
+        const r=k===5||k===9?.108:.052;
+        detail(sphere,r>.1?(dir<0?0xffc25b:0xff6840):0xffdf92,x,y-.13,z,r,r*1.25,r,true);
+        detail(cylinder,0x633623,x,y-.13-r*1.25,z,.042,.035,.042);
+      }
+      scene.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),16,.012,5,false),material(0x352e29)));
+    }
+    for(const end of [-1,1]){
+      const z=end*2.76,tx=dir*7.26;
+      // Small public standing tables, two stools, a tea light and bowls.
+      detail(cylinder,timber,tx,.29,z,.058,.58,.058);
+      detail(cylinder,0xd29353,tx,.59,z,.39,.064,.39);
+      for(const j of [-1,1]){
+        detail(cylinder,team,tx+j*.56,.32,z,.162,.09,.162);
+        detail(cylinder,timber,tx+j*.56,.155,z,.068,.31,.068);
+        detail(sphere,0xf6e2b7,tx+j*.21,.645,z,.087,.055,.087);
+        detail(cylinder,0xb8652f,tx+j*.21,.68,z,.071,.01,.071);
+      }
+      detail(cylinder,0xffcc67,tx,.707,z,.064,.16,.064,true);
+      warmPool(tx,z,2.45,1.65,.014);
+      detail(cube,team,dir*8.28,.17,z,.42,.34,.93);
+      for(let k=0;k<7;k++)detail(sphere,k%2?0x5a894c:0x326245,dir*8.28+.08*Math.cos(k*3),.42,z+(k-3)*.126,.13,.19,.15);
+    }
+    warmPool(dir*7.15,0,3.45,3.8,.012);
+  }
+  // Low promenade seats keep the water visible from either end.
+  for(const x of [-4.2,-2.65,2.65,4.2]){
+    const z=-4.94;
+    for(const dx of [-.52,.52])detail(cube,0x3f473e,x+dx,-.13,z,.08,.42,.38);
+    for(let i=-1;i<=1;i++)detail(cube,0xb07042,x,.095,z+i*.139,1.38,.055,.127);
+    detail(cube,0x573a2b,x,.16,z-.22,1.38,.17,.044);
+    detail(cube,0xffbb54,x,.035,z+.20,1.23,.028,.018,true);
+    warmPool(x,z+.28,2.4,1.65,-.326);
+  }
+  for(const {geometry,lit,items} of batches.values()){
+    const surface=lit?new T.MeshBasicMaterial({toneMapped:false}):new T.MeshStandardMaterial({roughness:.8});
+    const mesh=new T.InstancedMesh(geometry,surface,items.length);
+    items.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color);});
+    mesh.receiveShadow=!lit;scene.add(mesh);
+  }
   const shopRow=new T.Group();
   // Raise the storefronts around their pavement datum and widen the main frontage.
   shopRow.scale.set(1.29,1.29,1);
@@ -829,10 +800,18 @@ function buildWaterfront() {
     const storefront=new T.Group();
     const wing=wings[index]=new T.Group(), dir=index?1:-1;
     wing.rotation.y=-dir*Math.PI/2;
-    wing.position.set(dir*6.65,0,0).sub(new T.Vector3(dir*3.5,0,-6.65).applyQuaternion(wing.quaternion));
+    wing.position.set(dir*6.65,.36,0).sub(new T.Vector3(dir*3.5,0,-6.65).applyQuaternion(wing.quaternion));
     scene.add(wing);
+    if(shared){
+      const label=sign(restaurants[index?'B':'A'].name,2.92,.54,true,{
+        background:index?'#762e20':'#074842',foreground:'#fff5d4',font:'bold 46px Georgia'
+      });
+      label.material.toneMapped=false;label.material.depthTest=false;label.material.depthWrite=false;label.material.transparent=true;label.renderOrder=990;
+      label.position.set(dir*7.05,2.24,0);
+      marketNames.push(label);scene.add(label);
+    }
     const row=shopRow.clone(false);wing.add(row);row.add(storefront);
-    box(scene,0x857565,[3.85,.20,6.8],[dir*6.95,-.11,0]);
+    box(scene,0x593623,[3.85,.38,6.8],[dir*6.95,-.22,0]);
     const [angle,offsetX,offsetZ]=[
       [.08,0,0], [-.08,0,0], [0,0,0], [-.18,.12,-.28]
     ][index];
@@ -983,7 +962,7 @@ function buildWaterfront() {
     lantern.material=new T.MeshStandardMaterial({color:0xffc170,emissive:0xffa23d,emissiveIntensity:1.35});
     box(scene,dark,[.17,.04,.17],[x,1.03,shoreZ(x)+.20]);
   }
-  for(const [x,z] of [[-6.12,.64],[6.12,.67],[-5.2,-3.4],[8.3,shoreZ(8.3)+.52]]){
+  for(const [x,z] of [[-5.2,-3.4],[8.3,shoreZ(8.3)+.52]]){
     box(scene,stone,[.75,.26,.63],[x,-.24,z]);
     box(scene,0x70614a,[.65,.035,.54],[x,-.10,z]);
     for(let i=0;i<6;i++)ball(scene,i%2?0x527c54:0x7d955b,[.16,.23,.16],[x+(i%3-1)*.18,.04,z+(i<3?-.10:.10)]);
@@ -997,7 +976,7 @@ function buildWaterfront() {
   const leafColors=[0x536832,0x76813b,0x8e903b,0xb2a049].map(color=>new T.Color(color));
   // Keep the open quay and shop corner free of duplicate foreground crowns.
   const quayTrees=[
-    {x:7.64,z:2.56,height:2.28,spread:.74,lean:.22},
+    {x:9.45,z:3.65,height:2.28,spread:.74,lean:.22},
     {x:9.55,z:shoreZ(9.55)+.68,height:1.88,spread:.63,lean:-.13},
   ];
   const canopyLeaves=new T.InstancedMesh(leafGeometry,leafMaterial,quayTrees.length*5*36);
@@ -1105,7 +1084,7 @@ function buildWaterfront() {
   }
   // Juniper's broad canopy drapes over the shops, leaving the signs below it.
   const juniper=new T.Group();
-  juniper.position.set(-8.8,-.36,-3.8);
+  juniper.position.set(-9.1,-.36,-3.8);juniper.scale.set(.48,.62,.62);juniper.rotation.y=1.25;
   shape(juniper,cylinder,0xbc9876,[.44,.09,.44],[0,.025,0]);
   shape(juniper,cylinder,0x62503b,[.36,.025,.36],[0,.081,0]);
   scene.add(juniper);
@@ -1183,7 +1162,7 @@ function buildWaterfront() {
   const bladeGeometry=new T.ShapeGeometry(bladeShape,6);
   const bedLeafMaterial=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.76});
   const bedLeafColors=[0x506c28,0x75812e,0x979736,0xb4a343].map(color=>new T.Color(color));
-  const beds=[{x:-5.12,z:1.08,length:1.53},{x:5.17,z:1.28,length:1.89}];
+  const beds=[{x:-5.12,z:-2.36,length:1.53},{x:5.17,z:-2.36,length:1.89}];
   const bladesPerBed=104;
   const blades=new T.InstancedMesh(bladeGeometry,bedLeafMaterial,beds.length*bladesPerBed);
   for(const [bed,{x,z,length}] of beds.entries()){
@@ -1371,7 +1350,7 @@ function create() {
   renderer.shadowMap.type=T.PCFShadowMap;
   sceneHost.prepend(renderer.domElement);
   const canvas=renderer.domElement;
-  for(const event of ['pointerdown','wheel','keydown'])document.addEventListener(event,()=>{arrival=0;},{capture:true,passive:true});
+
   let drag=null;
   let dragged=false;
   const touches=new Map();
@@ -1411,7 +1390,7 @@ function create() {
     else {
       boardLook=null;
       if(!boardOrbit){
-        orbitTarget.set(0,shared ? .75 : 0,shared ? currentView().focusZ : 0);
+        orbitTarget.set(0,shared ? currentView().aimY : 0,shared ? currentView().focusZ : 0);
         boardOrbit=new T.Spherical().setFromVector3(camera.position.clone().sub(orbitTarget));
       }
       boardOrbit.theta-=dx*.008;
@@ -1506,7 +1485,7 @@ function create() {
   new ResizeObserver(()=>{
     const {clientWidth:w,clientHeight:h}=sceneHost;
     if(!w||!h)return;
-    renderer.setSize(w,h);camera.aspect=w/h;camera.zoom=shared?Math.min(boardZoom(camera.aspect),camera.aspect*.53):Math.min(1,camera.aspect/1.12);camera.updateProjectionMatrix();
+    renderer.setSize(w,h);camera.aspect=w/h;camera.zoom=shared?Math.min(boardZoom(camera.aspect),camera.aspect*.49,.86):Math.min(1,camera.aspect/1.12);camera.updateProjectionMatrix();
   }).observe(sceneHost);
 }
 function reset() {
@@ -1649,12 +1628,18 @@ function updateControls() {
     ? focused.getAttribute('aria-label')||focused.textContent : null;
   controls.replaceChildren();cameraRail.replaceChildren();
   const selector=document.querySelector('.board-footer select[aria-label="Camera angle"]');
-  if(selector){selector.value=angle;selector.disabled=!!motion||!open;}
+  criticSwitch.hidden=sharedState?.role!=='Judge'||!open;
+  for(const b of criticSwitch.children){
+    const selected=angle==='auto'&&Number(b.dataset.side)===criticSide&&!boardOrbit&&!boardLook;
+    b.setAttribute('aria-pressed',String(selected));b.disabled=!!motion;
+    b.style.background=selected?'#ffdc93':'#24464c';b.style.color=selected?'#122c31':'#fff';
+  }
+  if(selector){selector.options[0].textContent=sharedState?.role==='Judge'?'Critic view':'Auto view';selector.value=angle;selector.disabled=!!motion||!open;}
   syncTerritoryBadges();
   const cameraControls=shared?cameraRail:controls;
   for(const [label,glyph,action] of [
     ...(shared?[
-      ['Eye level','👁',()=>{arrival=0;angle='eye';boardOrbit=null;boardLook=null;orbitMode=false;snapView=true;updateControls();}],
+      ['Low wide view','👁',()=>{angle='eye';boardOrbit=null;boardLook=null;orbitMode=false;snapView=true;updateControls();}],
       ['Tilt up towards skyline','↑',()=>lookBoard(0,-48)],
       ['Tilt down towards board','↓',()=>lookBoard(0,48)],
       ['Look left','←',()=>lookBoard(48,0)],
@@ -1662,7 +1647,7 @@ function updateControls() {
     ]:[]),
     ['Zoom in','+',()=>zoomBoard(.78)],
     ['Zoom out','−',()=>zoomBoard(1/.78)],
-    ['Reset board view','↺',()=>{angle='auto';snapView=true;boardOrbit=null;boardLook=null;orbitMode=false;active=null;artView='board';updateControls();}]
+    ['Reset board view','↺',()=>{angle='auto';criticSide=-1;snapView=true;boardOrbit=null;boardLook=null;orbitMode=false;active=null;artView='board';updateControls();}]
   ]) {
     const control=button(cameraControls,shared?glyph:label,action);
     control.setAttribute('aria-label',label);control.title=label;control.disabled=!!motion;
@@ -1776,7 +1761,7 @@ function draw(now) {
     reveal=reduce?1:Math.min(1,(now-opening)/1950);
     if(reveal===1) {
       open=true;opening=null;controls.hidden=false;el('roster').hidden=shared;
-      if(shared){arrival=0;snapView=true;el('board-tools').hidden=false;}
+      if(shared){angle='auto';boardLook=null;boardOrbit=null;orbitMode=false;snapView=true;el('board-tools').hidden=false;}
       status.textContent=shared?'Shared city board ready.':'Choose a piece to see its legal moves.';
       updateControls();
     }
@@ -1816,15 +1801,7 @@ function draw(now) {
   } else if(open&&perthScene) {
     const view=shared?currentView():artBoardView;
     cameraGoal.set(view.x,view.y,view.z);
-    focusGoal.set(0,shared?.75:.20,shared?view.focusZ:0);
-    if(shared&&sharedState?.role==='B'&&(angle==='market'||arrival)){
-      const weight=angle==='market'?1:1-T.MathUtils.smoothstep(now-arrival,850,2200);
-      cameraGoal.y+=(4.5-cameraGoal.y)*weight;
-      cameraGoal.z+=(-5.2-cameraGoal.z)*weight;
-      focusGoal.y+=(4.15-focusGoal.y)*weight;
-      focusGoal.z+=(6-focusGoal.z)*weight;
-      if(!weight)arrival=0;
-    }
+    focusGoal.set(0,shared?(view.aimY??.75):.20,shared?view.focusZ:0);
   } else if(!reduce&&motion) {
     const {x,z}=motion.piece.root.position;
     cameraGoal.set(x+1.6,1.68,z+2.6);
@@ -1849,7 +1826,20 @@ function draw(now) {
   camera.lookAt(cameraFocus);
   if(artReview)scene.fog.near=artView==='bridge'?46:17;
   if(artReview)scene.fog.far=artView==='bridge'?78:46;
-  if(entranceSigns)entranceSigns.visible=camera.position.y<4;
+  const onSide=open&&criticWide()&&!boardOrbit&&!boardLook&&!upgradeShot;
+  if(waterMaterial)waterMaterial.uniforms.wideCritic.value=onSide?(criticSide<0?1:2):0;
+  if(perthBank)perthBank.visible=!onSide;
+  if(southBank)southBank.visible=!onSide;
+
+  for(const label of marketNames){
+    const dir=Math.sign(label.position.x);
+    label.position.z=onSide?(dir===criticSide?-3.15:2.85):0;
+    label.position.y=onSide?2.16:2.60;
+    label.scale.setScalar(onSide?1.18:1);
+    label.visible=open&&!upgradeShot&&!boardOrbit&&!boardLook;
+    label.quaternion.copy(camera.quaternion);
+  }
+  if(entranceSigns){entranceSigns.parent.visible=!shared||!open;entranceSigns.visible=camera.position.y<4;}
   if(finale&&!reduce) {
     const elapsed=(now-finaleStart)/1000;
     finale.visible=elapsed<3.2;
@@ -2101,14 +2091,14 @@ if(shared) {
   const views=document.createElement('select');
   views.setAttribute('aria-label','Camera angle');
   views.style.cssText='max-width:32vw;margin:0;padding:4px;background:#16343d;color:white;font-size:13px';
-  for(const [key,label] of [['auto','Auto view'],['eye','Eye level'],['player','My side'],['overview','Overhead'],['market','River panorama']])
+  for(const [key,label] of [['auto','Auto view'],['eye','Low wide view'],['player','My side'],['overview','Elevated view'],['market','River panorama']])
     views.add(new Option(label,key));
   views.onchange=()=>{
-    arrival=0;angle=views.value;
+    angle=views.value;
     boardOrbit=null;boardLook=null;orbitMode=false;snapView=true;
     updateControls();
   };
-  footer.append(views,status,tools);
+  footer.append(views,criticSwitch,status,tools);
   sceneHost.after(cameraRail,footer);
   // The result panel borrows this board's renderer, materials and loaded Tripo cast.
   window.paintRestaurantShot=(canvas,side,level,tiles,progress)=>{
