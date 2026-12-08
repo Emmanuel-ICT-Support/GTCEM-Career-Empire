@@ -1342,8 +1342,8 @@ function create() {
   scene=new T.Scene();scene.background=new T.Color(perthScene?0xf0c7a6:0xc6dedf);scene.fog=new T.Fog(scene.background,perthScene?17:20,46);
   if(perthScene)buildPerthSky();
   camera=new T.PerspectiveCamera(44,1,.1,80);
-  renderer=new T.WebGLRenderer({antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,shared?1.25:2));
+  renderer=new T.WebGLRenderer({antialias:!shared});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,shared?1:2));
   renderer.toneMapping=T.ACESFilmicToneMapping;
   renderer.toneMappingExposure=perthScene?1.18:1.32;
   renderer.shadowMap.enabled=true;
@@ -1485,7 +1485,7 @@ function create() {
   new ResizeObserver(()=>{
     const {clientWidth:w,clientHeight:h}=sceneHost;
     if(!w||!h)return;
-    renderer.setSize(w,h);camera.aspect=w/h;camera.zoom=shared?Math.min(boardZoom(camera.aspect),camera.aspect*.49,.86):Math.min(1,camera.aspect/1.12);camera.updateProjectionMatrix();
+    if(shared)renderer.setPixelRatio(Math.min(1,Math.sqrt(1440000/(w*h))));renderer.setSize(w,h);camera.aspect=w/h;camera.zoom=shared?Math.min(boardZoom(camera.aspect),camera.aspect*.49,.86):Math.min(1,camera.aspect/1.12);camera.updateProjectionMatrix();
   }).observe(sceneHost);
 }
 function reset() {
@@ -1752,7 +1752,14 @@ function showArtStage(step) {
     updateControls();showArtStage('result');
   });
 }
+document.addEventListener('visibilitychange',()=>{
+ if(!shared||!renderer)return;
+ cancelAnimationFrame(frame);
+ if(!document.hidden){lastFrame=0;frame=requestAnimationFrame(draw);}
+});
 function draw(now) {
+  if(shared&&document.hidden)return;
+  if(shared&&now-lastFrame<32){frame=requestAnimationFrame(draw);return;}
   const dt=Math.min(.05,Math.max(0,(now-lastFrame)/1000));
   lastFrame=now;
   if(!reduce)for(const piece of pieces)animateRig(piece,motion?.piece===piece,dt);
@@ -2062,9 +2069,11 @@ function setGateSound(enabled){
   gateSoundButton.setAttribute('aria-pressed',String(!gateIntro.muted));
   gateSoundButton.textContent=gateIntro.muted?'Gate sound off':'Gate sound on';
 };
+let restoringView=new URLSearchParams(location.search).has('restore');
 function openMarketGates(){
   if(open||opening!==null||!renderer)return;
-  if(perthScene&&!gateIntro.muted){
+  if(restoringView){restoringView=false;el('unlock').hidden=true;opening=performance.now()-2100;return;}
+  if(perthScene&&!gateIntro.muted&&!document.hidden){
     gateIntro.currentTime=0;
     gateIntro.play().catch(error=>{
       if(error.name==='NotAllowedError'){
@@ -2123,7 +2132,7 @@ if(shared) {
     css.textContent='body.embedded-board main #scene{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;z-index:20}body.embedded-board #scene>:not(canvas),.camera-rail,.board-footer{display:none!important}';
     document.head.append(css);setGateSound(false);
     launch().then(()=>{if(renderer)parent.postMessage({type:'film-ready'},location.origin);});
-  }else launch();
+  }else launch().then(()=>parent.postMessage({type:"city-ready"},location.origin));
   el('back').closest('header').hidden=true;
   parent.postMessage({type:'city-ready'},location.origin);
 } else if(artReview) launch();
