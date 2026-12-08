@@ -196,7 +196,7 @@ async function loadArt() {
   };
   const [base,[atlas,panorama]]=await Promise.all([
     load('studio-walking-base'),scenery,faces,
-    ...['occupational-top-work','occupational-pants-tradie','neckline-skin','shoes-boots','shoes-clogs'].map(name=>{
+    ...['occupational-top-work','occupational-pants-tradie','neckline-skin','shoes-boots','shoes-clogs'].filter(name=>!shared||name!=='shoes-clogs').map(name=>{
       if(!models.has(name))models.set(name,loader.loadAsync('./art/'+name+'.glb'));
       return models.get(name);
     })
@@ -214,7 +214,7 @@ async function loadArt() {
     ['SD','occupational-top-work','occupational-pants-tradie',0xd8ccae,0x303d52,'shoes-clogs','hair-sweep'],
     ['RE','occupational-top-work','occupational-pants-tradie',0x8798b0,0x334352,'shoes-boots','hair-sweep'],
     ['EC','occupational-top-work','occupational-pants-tradie',0x7cadb8,0x434465,'shoes-clogs','hair-bob'],
-  ].map(async ([code,top,bottom,topColour,bottomColour,shoes,hair])=>{
+  ].filter(([code])=>!shared||code==="SD").map(async ([code,top,bottom,topColour,bottomColour,shoes,hair])=>{
     const model=clone(base.scene);
     const bones=new Map();
     model.traverse(node=>{if(node.isBone)bones.set(node.name,node);});
@@ -1346,8 +1346,8 @@ function create() {
   scene=new T.Scene();scene.background=new T.Color(perthScene?0xf0c7a6:0xc6dedf);scene.fog=new T.Fog(scene.background,perthScene?17:20,46);
   if(perthScene)buildPerthSky();
   camera=new T.PerspectiveCamera(44,1,.1,80);
-  renderer=new T.WebGLRenderer({antialias:!shared});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,shared?1:2));
+  renderer=new T.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,shared?1.25:2));
   renderer.toneMapping=T.ACESFilmicToneMapping;
   renderer.toneMappingExposure=perthScene?1.18:1.32;
   renderer.shadowMap.enabled=true;
@@ -1485,11 +1485,11 @@ function create() {
       });
     });
   }
-  pieces=(sharedState?.pieces??startingPieces()).map(figure);
+  pieces=(sharedState?.pieces??startingPieces()).map(boardPiece);
   new ResizeObserver(()=>{
     const {clientWidth:w,clientHeight:h}=sceneHost;
     if(!w||!h)return;
-    if(shared)renderer.setPixelRatio(Math.min(1,Math.sqrt(1440000/(w*h))));renderer.setSize(w,h);camera.aspect=w/h;camera.zoom=shared?Math.min(boardZoom(camera.aspect),camera.aspect*.49,.86):Math.min(1,camera.aspect/1.12);camera.updateProjectionMatrix();
+    renderer.setSize(w,h);camera.aspect=w/h;camera.zoom=shared?Math.min(boardZoom(camera.aspect),camera.aspect*.49,.86):Math.min(1,camera.aspect/1.12);camera.updateProjectionMatrix();
   }).observe(sceneHost);
 }
 function reset() {
@@ -1949,29 +1949,28 @@ async function launch() {
 }
 // The room supplies the active roster. Rebuild the sideline from that roster
 // so reconnecting, a support-hub return, and a new round all show the same pieces.
-const sidelineFigures = new Map();
-function syncSidelines(roster) {
-  const remaining = new Map();
-  for (const {team, code} of roster) {
-    const key = team + code;
-    remaining.set(key, (remaining.get(key) || 0) + 1);
-  }
-  for (const seed of startingPieces()) {
-    const key = seed.team + seed.code;
-    const count = remaining.get(key) || 0;
-    let token = sidelineFigures.get(seed.id);
-    if (count) {
-      remaining.set(key, count - 1);
-      if (token) token.root.visible = false;
-      continue;
-    }
-    if (!token) {
-      token = figure(seed);
-      sidelineFigures.set(seed.id, token);
-    }
-    token.root.visible = true;
-    token.root.position.set(seed.team === 'A' ? -4.65 : 4.65, .025, seed.col - 3.5 + (seed.row % 2) * .30);
-    token.body.rotation.y = seed.team === 'A' ? Math.PI / 2 : -Math.PI / 2;
+// A staff member has one model for the lifetime of this board.
+const staffPool=new Map();
+function boardPiece(seed){
+  if(!shared)return figure(seed);
+  let token=staffPool.get(seed.id);
+  if(!token){token=figure(seed);staffPool.set(seed.id,token);}
+  token.col=seed.col;token.row=seed.row;
+  token.root.visible=true;
+  token.root.position.set(seed.col-3.5,.025,seed.row-3.5);
+  token.body.rotation.y=seed.team==='A'?Math.PI:0;
+  pose(token,0);
+  return token;
+}
+function syncSidelines(roster){
+  const present=new Set(roster.map(p=>p.id));
+  if(motion&&!present.has(motion.piece.id))motion=null;
+  pieces=pieces.filter(piece=>present.has(piece.id));
+  for(const seed of startingPieces()){
+    if(present.has(seed.id))continue;
+    const token=boardPiece(seed);
+    token.root.position.set(seed.team==='A'?-4.65:4.65,.025,seed.col-3.5+(seed.row%2)*.30);
+    token.body.rotation.y=seed.team==='A'?Math.PI/2:-Math.PI/2;
   }
 }
 let lastBoardScores;
@@ -2036,12 +2035,12 @@ function syncBoard(state) {
     scene.add(finale);
     finaleStart=performance.now();
   }
-  if(previous?.round!==state.round||previous?.role!==state.role) {
+  if(previous?.round!==state.round||previous?.role!==state.role||pieces.length!==state.pieces.length) {
     angle="auto";snapView=true;
     boardOrbit=null;boardLook=null;orbitMode=false;
     status.textContent='Select on the board or use Board tools.';
-    for(const piece of pieces)scene.remove(piece.root);
-    pieces=state.pieces.map(figure);active=null;motion=null;
+    if(!shared)for(const piece of pieces)scene.remove(piece.root);
+    pieces=state.pieces.map(boardPiece);active=null;motion=null;
   } else {
     for(const piece of pieces) {
       const next=state.pieces.find(item=>item.id===piece.id);
