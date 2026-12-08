@@ -140,7 +140,7 @@ body:not(.choosing,.seated) #match-bar{display:none}
 <button id="reserve" type="button">Create a game</button></div></div>
 <div class="join-path"><div><span class="step">02 &nbsp; Join next</span><h3>Noodle Bar Owners</h3>
 <p>Each owner enters the Critic’s market code on their own device. You’ll be assigned a noodle bar.</p></div>
-<form id="join"><label for="game-id">Market Code from the Market Critic</label><input id="game-id" name="id" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="8 characters"> <button>Join game</button></form></div>
+<form id="join"><label for="game-id">Market Code from the Market Critic</label><input id="game-id" name="id" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. NOODLES"> <button>Join game</button></form></div>
 <p class="recovery">Check your role and Market Code in <strong>☰ Menu</strong>. Closed the game? Choose <strong>Resume a saved game</strong> in the same browser.</p>
 </div><button id="cancel-entry" hidden>Back to seat choices</button>
 <details id="room-info" hidden><summary>Show Market Code</summary><div id="waiting-identity"></div></details>
@@ -325,7 +325,7 @@ function showIdentity(node,role,code){
   const label=roleLabel(role)+'   ·   Market Code ';
   if(node.dataset.identity===label+code)return;
   const id=document.createElement('strong');
-  id.textContent=code?code.slice(0,4)+' '+code.slice(4):'…';
+  id.textContent=code||'…';
   node.replaceChildren(label,id);
   node.dataset.identity=label+code;
   if(node.id==='waiting-identity'){
@@ -352,7 +352,7 @@ function renderSaved() {
   const list=document.createElement('select');
   list.setAttribute('aria-label','Resume a saved game');
   list.add(new Option('Resume a saved game…',''));
-  seats.forEach((seat,i)=>list.add(new Option(seat.id+' · '+roleLabel(seat.role),String(i))));
+  seats.forEach((seat,i)=>list.add(new Option((seat.marketWord||'Saved game')+' · '+roleLabel(seat.role),String(i))));
   list.disabled=entering&&!cancelled;
   list.onchange=()=>{if(list.value!=='')useSeat(seats[Number(list.value)]);};
   saved.append(list);
@@ -369,7 +369,14 @@ cancelEntry.onclick=()=>{
   lobbyTitle.focus();
 };
 const entryAttempts=new Map();
-async function enter(gameId) {
+async function marketLookup(code){
+ const headers={'Content-Type':'application/json',apikey:publicKey};
+ if(gatewayMode==='legacy-anon-jwt')headers.Authorization='Bearer '+publicKey;
+ const r=await fetch(new URL('/rest/v1/rpc/rivalry_word',endpoint),{method:'POST',headers,body:JSON.stringify({p_code:code}),signal:AbortSignal.timeout(9000)});
+ if(!r.ok)throw Error('Market words are unavailable. Please try again.');
+ return r.json();
+}
+async function enter(gameId,word) {
   const path=gameId ? '/rooms/'+gameId+'/join' : '/rooms';
   if(entering||seat)return;
   entering=true;
@@ -399,6 +406,8 @@ async function enter(gameId) {
       if(!response.ok)throw Error(response.status===404?'This reservation has expired or the ID is incorrect.':'This game has started or both seats are taken.');
       value=await response.json();
     }
+    value.marketWord=word||await marketLookup(value.id);
+    if(!/^[A-Z]{2,12}$/.test(value.marketWord||''))throw Error('No market word available. Please retry shortly.');
     forgetAttempt();
     if(!cancelled&&!seat)useSeat(value);
     else {
@@ -419,13 +428,18 @@ async function enter(gameId) {
   }
 }
 const invite=new URLSearchParams(location.search).get('join');
-if(/^[A-F0-9]{8}$/.test(invite||''))document.querySelector('#game-id').value=invite;
+if(/^[A-Z0-9]{2,12}$/.test(invite||''))document.querySelector('#game-id').value=invite;
 document.querySelector('#reserve').onclick=()=>enter();
-document.querySelector('#join').onsubmit=event=>{
+document.querySelector('#join').onsubmit=async event=>{
   event.preventDefault();
   const id=new FormData(event.target).get('id').replace(/\s/g,'').toUpperCase();
-  if(!/^[A-F0-9]{8}$/.test(id)){lobbyError.textContent='Enter the eight-character market code.';return;}
-  enter(id);
+  if(/^[A-F0-9]{8}$/.test(id))return enter(id);
+  if(!/^[A-Z]{2,12}$/.test(id)){lobbyError.textContent='Enter the word shown by your Market Critic.';return;}
+  try{
+    const room=await marketLookup(id);
+    if(!/^[A-F0-9]{8}$/.test(room||'')){lobbyError.textContent='Check the word with your Critic. This game may have expired.';return;}
+    await enter(room,id);
+  }catch{lobbyError.textContent='Could not check that word. Please try again.';}
 };
 const board = document.querySelector('#board');
 const stage = document.querySelector('#stage');
@@ -502,7 +516,7 @@ const staffGuide=document.querySelector('#staff-guide');
 for(const role of Object.values(staff)) {const row=document.createElement('p');row.textContent=role.name+' — '+role.move+'. '+role.kit+'.';staffGuide.append(row);}
 let lastTerritoryDuel=null,deferredTile=null;
 function render() {
-  const code=match.gameId;
+  const code=seat.marketWord||match.gameId;
   showIdentity(document.querySelector('#menu-identity'),match.role,code);
   roomInfo.hidden=match.phase!=='lobby';
   if(roomInfo.hidden)roomInfo.open=false;
