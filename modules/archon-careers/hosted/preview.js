@@ -3,7 +3,7 @@ import {artwork,motifKeys} from './market-mosaic.mjs';
 import {loadStaffFaces,attachStaffFace} from './staff-faces.mjs?v=night-markets-20261127';
 import {getStaticStaff,installStaticStaff,staffLandingHeight} from './static-staff.mjs?v=night-markets-20261127';
 import {createRestaurantProgress} from './restaurant-scene.mjs?v=night-markets-20261127';
-import {restaurants,restaurantProgress} from './noodle-story.mjs?v=early-board-7';
+import {restaurants,restaurantProgress} from './noodle-story.mjs?v=market-win-9';
 import {boardView,artBoardView,clampBoardOrbit,boardZoom,boardAim,moveBoardLook,boardWheelInput} from './parallel/gameplay/board-camera.mjs?v=board-look-20261120';
 import {addShowcaseBase,attachShowcaseDetails,updateStaffClothing} from './staff-pieces.mjs?v=night-markets-20261127';
 import { buildPlazaDoors, plazaDoorLayout, posePlazaDoors } from './parallel/gameplay/plaza-doors.mjs?v=market-gates';
@@ -2003,14 +2003,17 @@ sceneHost.append(shotCaption);
 function endUpgradeShot(){
   if(upgradeShot&&!upgradeShot.begun&&sharedState)
     for(const restaurant of restaurantViews)restaurant.sync(sharedState.tiles);
+  if(upgradeShot && sharedState?.result?.marketFavourite)
+    parent.postMessage({type:'market-finished',round:sharedState.round},location.origin);
   upgradeShot=null;shotCaption.hidden=true;
 }
 shotCaption.onclick=endUpgradeShot;
 function trackBoardUpgrade(state,previous){
   const reset=state.round!==previous?.round;
-  if(reset||state.phase!=='board')endUpgradeShot();
+  const showBoard=state.phase==='board'||(state.phase==='ended'&&state.result?.marketFavourite);
+  if(reset||!showBoard)endUpgradeShot();
   if(reset){lastBoardScores=null;lastBoardTiles=null;}
-  if(state.phase!=='board')return;
+  if(!showBoard)return;
   const scores=restaurantProgress(state.tiles);
   if(lastBoardTiles){
     for(const [key,tile] of Object.entries(state.tiles)){
@@ -2044,7 +2047,7 @@ function renderUpgradeShot(now){
     restaurant.sync(sharedState.tiles);
     restaurant.replayService();
     if(shared&&!document.hidden)parent.postMessage({type:'upgrade-chime'},location.origin);
-    shotCaption.textContent=restaurants[shot.team].short+' · '+shot.label+' · Back to board';
+    shotCaption.textContent=restaurants[shot.team].short+' · '+shot.label+(sharedState.result?.marketFavourite?' · Show match result':' · Back to board');
     shotCaption.hidden=false;
   }
   const hold=reduce?2200:[0,9000,8500,9000,12500][shot.level];

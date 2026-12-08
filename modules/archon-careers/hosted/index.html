@@ -62,6 +62,9 @@ body.choosing:not(.seated) #lobby-error{color:#ffb792}
 body.seated #match-bar :is(#seat,#game-code),#game-code{display:none!important}
 #room-info{margin:6px 0 10px;color:#ffdf9e}
 #room-info summary{cursor:pointer;font-weight:700;width:fit-content;padding:5px 0}
+.match-settings{margin:1rem 0 0 auto;width:fit-content;max-width:100%;font-size:.9rem;text-align:right}
+.match-settings summary{cursor:pointer;color:#b8d6d4;font-weight:400}
+.match-settings #start-over{background:transparent;color:#ffcebc;border:1px solid currentColor}
 #room-info[hidden],#match-help:not([open]) #menu-identity{display:none!important}
 #lobby #entry[hidden]{display:none!important}
 #lobby #entry .recovery{grid-column:1/-1}
@@ -173,7 +176,7 @@ body:not(.choosing,.seated) #match-bar{display:none}
     <div class="rivalry-shops"><div data-team="A"><span aria-hidden="true">♨</span><h3>Juniper’s Kitchen</h3><p>Teal team · thoughtful service, fresh ideas</p></div><div data-team="B"><span aria-hidden="true">♨</span><h3>Lantern Noodles</h3><p>Coral team · bright bowls, clever teamwork</p></div></div>
     <p><strong>You lead the staff.</strong> Move your owner, cooks, waiter, kitchen hands, cashier and cleaner across the plaza. Challenge a rival, answer the same workplace question privately, then discuss both answers with your student adjudicator.</p>
     <p><strong>Win a square, build your bar.</strong> Confirm the square’s rule to grow from a noodle cart to a pop-up stall, a van and a busy noodle bar. As your bar gains momentum, the rival’s lights and queue ease back. These are game effects, not real-world guarantees.</p>
-    <p><strong>Win the match</strong> by leaving the other team with no legal moves. Restaurant upgrades show territory progress; they do not decide the winner or award an academic grade.</p>
+    <p><strong>Win the match</strong> by claiming four territories and becoming Market Favourite, or by leaving your opponent with no legal moves.</p>
   </section>
   <section class="lobby-rules" aria-labelledby="lobby-rules-title">
     <h2 id="lobby-rules-title">How to play</h2>
@@ -192,11 +195,11 @@ body:not(.choosing,.seated) #match-bar{display:none}
 <li>On your turn, select one of your pieces and choose a highlighted square. Hold the mouse button and drag up to see the skyline, down to see the board, or sideways to look around. Shift+drag to orbit. Pinch, Ctrl/Cmd+scroll or +/− zoom; Reset recentres.</li>
 <li>Challenge an opposing piece to start an Initiative duel. Both players answer privately, then discuss the revealed answers using the Initiative guide.</li>
 <li>The adjudicator records the verdict and explains why. After a decisive duel, the winner chooses an available territory effect when prompted. Select a marked square to read its rule.</li>
-<li>A side wins when its opponent has no legal moves. If neither side can move, the match is drawn.</li>
+<li>Claim four territories to become Market Favourite and win. You also win if only your opponent runs out of legal moves. If neither side can move, the match is drawn.</li>
 <li>Both teams start with the same staff and moves. Territory effects add to or restrict those moves.</li>
-</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" data-src="./preview.html?match&v=early-board-7" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
+</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" data-src="./preview.html?match&v=market-win-9" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
 <script type="module">
-import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=early-board-7';
+import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=market-win-9';
 
 import {incidentFilm} from './incident-film.mjs';
 
@@ -695,6 +698,12 @@ function render() {
   const judge=match.role==='Judge';
   document.querySelector('#seat').textContent = judge ? 'Market Critic · Student adjudicator' : restaurants[match.role].name+' · Player '+match.role;
   renderBoard();
+  if(phase==='resolved' && match.verdict.winner!=='tie'){
+    document.body.classList.remove('duel-open');
+    stage.replaceChildren();
+    status.textContent='Revealing the territory…';
+    return;
+  }
   if(phase==='ended') {
     const {winner}=match.result;
     stage.innerHTML='<div class="result" role="status"><div class="result-medal" aria-hidden="true">★</div><h2></h2><p></p></div>';
@@ -702,7 +711,7 @@ function render() {
     result.dataset.outcome=winner==='draw'?'draw':judge?'result':winner===match.role?'win':'loss';
     result.style.setProperty('--team',winner==='A'?'#2acdb4':winner==='B'?'#efaa42':'#f6e2a8');
     result.querySelector('h2').textContent=winner==='draw'?'Match drawn':restaurants[winner].name+' wins!';
-    result.querySelector('p').textContent=winner==='draw'?'Neither side has a legal move.':restaurants[winner==='A'?'B':'A'].name+' has no legal moves left.';
+    result.querySelector('p').textContent=match.result.marketFavourite?'Market Favourite · Four territories claimed!':winner==='draw'?'Neither side has a legal move.':restaurants[winner==='A'?'B':'A'].name+' has no legal moves left.';
     const summary=document.createElement('p');const score=restaurantProgress(match.tiles);
     summary.textContent='Territory at closing: Juniper '+score.A.territories+' · Lantern '+score.B.territories+'. Restaurant upgrades are game progress, not an assessment grade.';result.append(summary);
     if(match.verdict){const verdict=document.createElement('p');verdict.className='final-verdict';verdict.textContent='Final adjudicator decision: '+match.verdict.reason;result.append(verdict);}
@@ -827,7 +836,14 @@ function render() {
       } else stage.insertAdjacentHTML('beforeend','<p>Waiting for the winning player to choose a territory effect.</p>');
     }
     if(!judge&&phase==='resolved')stage.insertAdjacentHTML('beforeend','<p role="status">Waiting for the Market Critic to bring everyone back to the board.</p>');
-    if (judge && phase==='resolved') stage.insertAdjacentHTML('beforeend','<button id="reset">Reset match</button>');
+    if (judge && phase==='resolved') {
+      stage.insertAdjacentHTML('beforeend', `
+        <details class="match-settings">
+          <summary>Match options</summary>
+          <p>Starting over clears all territory and noodle bar upgrades for everyone.</p>
+          <button type="button" id="start-over">Start match from scratch</button>
+        </details>`);
+    }
   }
   if(phase==='writing' && judge)stage.querySelector('h2').textContent='Waiting for both responses';
   if(['review','territory','resolved'].includes(phase)){
@@ -931,6 +947,29 @@ const client=createMatchClient({
     syncBusy();
   },
 });
+function marketOutcome(state) {
+  if(!['resolved','ended','board'].includes(state.phase))return state;
+  const scores=restaurantProgress(state.tiles);
+  const winners=['A','B'].filter(team=>scores[team].territories>=4);
+  if(winners.length!==1)return state;
+  return {...state,phase:'ended',result:{winner:winners[0],marketFavourite:true}};
+}
+let finishTimer;
+function showMarketResult(){
+  clearTimeout(finishTimer);
+  if(match?.result?.marketFavourite){
+    document.body.classList.add('duel-open');
+    stage.focus({preventScroll:true});
+  }
+}
+function resumeAfterChoice(current){
+  if(match!==current||current.phase!=='resolved'||current.role!=='Judge')return;
+  if(actionBusy){
+    setTimeout(()=>resumeAfterChoice(current),250);
+    return;
+  }
+  update({type:'continue'});
+}
 function applyMatchState(state) {
   if(state.unavailable) {
     const draft=state.expired ? stage.querySelector('textarea')?.value : '';
@@ -947,11 +986,27 @@ function applyMatchState(state) {
     }
     return;
   }
-  match=state;
+  const previous=match;
+  match=marketOutcome(state);
+  if(match.phase!=='ended')clearTimeout(finishTimer);
+  const celebrate=match.result?.marketFavourite && previous?.round===match.round &&
+    previous.phase!=='ended' && !document.hidden;
+  if(match.phase==='resolved' && match.role==='Judge' && match.verdict.winner!=='tie'){
+    const current=match;
+    setTimeout(()=>resumeAfterChoice(current),0);
+  }
   if(layout.hidden)lobbyError.textContent='';
   render();
+  if(celebrate){
+    document.body.classList.remove('duel-open');
+    finishTimer=setTimeout(showMarketResult,17000);
+  }
 }
 function showMatchError(err) {
+  if(match?.phase==='resolved' && match.role==='Judge'){
+    document.body.classList.add('duel-open');
+    document.querySelector('#resume-verdict').textContent='Retry return to board';
+  }
   (layout.hidden?lobbyError:error).textContent=err.message;
 }
 
@@ -997,13 +1052,14 @@ function update(action) {
 renderSaved();
 window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==board.contentWindow)return;
+  if(event.data?.type==='market-finished' && event.data.round===match?.round)showMarketResult();
   if(event.data?.type==='city-ready'){sendGateSound();renderBoard();}
   if(event.data?.type==='upgrade-chime'&&event.source===board.contentWindow&&event.origin===location.origin)rewardChime();
   if(event.data?.type==='gate-sound'&&typeof event.data.enabled==='boolean'){
     gateSoundOn=event.data.enabled;
     updateLobbySound();
   }
-  if(event.data?.type==='city-move'&&match) {
+  if(event.data?.type==='city-move'&&match?.phase==='board') {
     const {piece,col,row,round}=event.data;
     update({type:'move',piece,col,row,round});
   }
@@ -1020,7 +1076,10 @@ stage.addEventListener('submit',e=>{
 });
 stage.addEventListener('click',e=>{
   if(e.target.id==='continue')update({type:'continue'});
-  if(e.target.id==='reset'&&(match?.phase==='ended'||window.confirm('Reset the board for everyone in this room?'))) {
+  if(match?.role!=='Judge')return;
+  if(e.target.id==='reset' && match.phase==='ended')update({type:'reset'});
+  if(e.target.id==='start-over' && match.phase==='resolved' &&
+     window.confirm('Start over for all three players? This clears the entire match, including territory and noodle bar upgrades. Choose Cancel to keep playing.')) {
     update({type:'reset'});
   }
 });
