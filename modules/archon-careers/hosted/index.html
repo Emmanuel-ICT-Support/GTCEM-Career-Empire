@@ -119,7 +119,18 @@ body.seated #saved img{max-height:calc(100dvh - 210px)}
 #market-film iframe,#market-film video{position:absolute;inset:0;width:100%;height:100%;border:0}
 #market-film iframe{pointer-events:none}
 #market-film video{visibility:hidden;z-index:1}
-#film-gate,#film-caption{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);z-index:2;border-radius:10px;font:700 clamp(14px,1.5vw,21px)/1.3 system-ui;padding:10px 18px;margin:0;width:max-content;max-width:95%;background:#102c34ee;color:#ffedc4}
+body.seated #waiting-identity:has(.critic-launch){border-color:#edbf64;background:linear-gradient(100deg,#102c34,#194344,#102c34);font-size:14px}
+body.seated #waiting-identity:has(.critic-launch) strong{display:inline;font:700 16px system-ui}
+#waiting-identity .critic-launch p{margin:4px auto 8px;font:700 clamp(16px,1.6vw,23px)/1.25 system-ui;color:#fff6dc}
+body.seated #waiting-identity .critic-launch button{display:block;margin:5px auto 10px;max-width:98%;padding:12px clamp(18px,4vw,58px);border:2px solid #fff0bc;border-radius:14px;background:linear-gradient(#ffe699,#ffbd49);color:#102831;font:800 clamp(20px,2.3vw,32px)/1.15 system-ui;box-shadow:0 4px #ad681b;cursor:pointer}
+.critic-launch button:focus-visible{outline:3px solid white;outline-offset:5px}
+@media(prefers-reduced-motion:no-preference){.critic-launch button:enabled{animation:gateGlow 1.5s ease-in-out 3}}
+@keyframes gateGlow{50%{box-shadow:0 4px #ad681b,0 0 22px #ffd26b99}}
+#intro-status{position:absolute;top:4%;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:.65em;background:#092932f5;color:#fff4d6;border:1px solid #ffd58b;border-radius:2em;padding:.65em 1.1em;font:700 clamp(13px,1.3vw,20px)/1.25 system-ui;width:max-content;max-width:94%;box-sizing:border-box;pointer-events:none}
+#intro-status:before{content:"";flex:none;width:.9em;height:.9em;border:3px solid #ffffff55;border-top-color:#ffd58b;border-radius:50%;animation:spinIntro .85s linear infinite}
+@keyframes spinIntro{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#intro-status:before{animation:none}}
+#film-caption{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);z-index:2;border-radius:10px;font:700 clamp(14px,1.5vw,21px)/1.3 system-ui;padding:10px 18px;margin:0;width:max-content;max-width:95%;background:#102c34ee;color:#ffedc4}
 #film-gate{background:#ffda91;color:#102c34;cursor:pointer}
 #market-film [hidden]{display:none!important}
 body:not(.choosing,.seated) #match-bar{display:none}
@@ -128,7 +139,7 @@ body:not(.choosing,.seated) #match-bar{display:none}
 <section id="lobby">
   <div id="start-film" aria-labelledby="intro-film-title">
     <h2 id="intro-film-title">Noodle Bar Rivalry</h2>
-    <div id="market-film"><video id="gameplay-preview" controls muted playsinline preload="metadata" style="display:block;width:100%;background:#11282d" src="./art/market-online-18.mp4" aria-label="How to play Noodle Bar Rivalry, with on-screen instructions"></video><span id="film-caption" hidden></span></div>
+    <div id="market-film"><span id="intro-status" role="status">Intro video starting automatically…</span><video id="gameplay-preview" controls muted playsinline preload="auto" style="display:block;width:100%;background:#11282d" src="./art/market-online-18.mp4" aria-label="How to play Noodle Bar Rivalry, with on-screen instructions"></video><span id="film-caption" hidden></span></div>
     <div class="mode-links"><strong>3 players · 3 devices</strong><button id="skip-film" type="button">Skip intro – I know how to play</button></div>
   </div>
  <button id="replay-guide" type="button">Watch introduction</button> <button id="rules-button" type="button">Game guide</button><h2 id="lobby-title" tabindex="-1">Choose your role</h2>
@@ -210,6 +221,9 @@ const gameplayPreview=document.querySelector('#gameplay-preview');
 const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
 const film=document.querySelector('#market-film'),caption=document.querySelector('#film-caption');
 const clip=gameplayPreview;
+const loadingIntro=document.getElementById('intro-status');
+clip.onplaying=()=>{loadingIntro.hidden=true};
+clip.onerror=()=>{loadingIntro.hidden=true;caption.hidden=false;caption.textContent='Video unavailable. Skip the intro to continue.'};
 let tour,clock,timeout,shot='',started=false;
 function stopFilm(){
  clearTimeout(timeout);cancelAnimationFrame(clock);clip.pause();tour?.remove();tour=null;started=false;shot='';
@@ -239,9 +253,10 @@ function followFilm(){
 function playLesson(){
  if(tour)followFilm();else showShot('lesson',null,'');
  const current=tour;
- clip.play().catch(async()=>{if(!started||current!==tour)return;clip.muted=true;try{await clip.play()}catch{if(started&&current===tour){cancelAnimationFrame(clock);showShot('lesson',null,'');}}});
+ clip.play().catch(async()=>{if(!started||current!==tour)return;clip.muted=true;try{await clip.play()}catch{if(started&&current===tour){loadingIntro.hidden=true;cancelAnimationFrame(clock);showShot('lesson',null,'');}}});
 }
 function beginFilm(){
+ loadingIntro.hidden=false;
  clip.muted=false;
  tour=document.createElement('iframe');tour.title='Night Markets introduction';tour.tabIndex=-1;tour.style.opacity='0';
  tour.src='./preview.html?match&intro&v=market-film-10';film.prepend(tour);
@@ -540,9 +555,21 @@ function render() {
         updateLobbySound();
         sendGateSound();
       };
+      const identity=document.querySelector('#waiting-identity');
+      delete identity.dataset.identity;
+      showIdentity(identity,match.role,code);
       if(match.role==='Judge'&&joined===2) {
+        identity.querySelector('small').remove();
+        identity.querySelector('button').remove();
+        const launch=document.createElement('div');
+        launch.className='critic-launch';
+        const message=document.createElement('p');
+        message.setAttribute('role','status');
+        message.textContent='Both players are waiting for you to start the game.';
+        launch.append(message);
+        identity.append(launch);
         const start=document.createElement('button');
-        start.textContent='Open the market gates';start.onclick=()=>update({type:'start'});saved.append(start);
+        start.textContent='Open the market gates';start.onclick=()=>update({type:'start'});launch.append(start);
       }
     }
     roomInfo.open=true;const prompt=match.role==='Judge'?'Show Market Code to share with both players':'Show Market Code and my role';
@@ -784,7 +811,7 @@ document.querySelector('#resume-verdict').onclick=()=>update({type:'continue'});
 function syncBusy() {
   document.querySelector('#resume-verdict').disabled=actionBusy;
   stage.setAttribute('aria-busy',String(actionBusy));
-  for(const button of [...stage.querySelectorAll('button'),...saved.querySelectorAll('button')]) {
+  for(const button of [...stage.querySelectorAll('button'),...saved.querySelectorAll('button'),...roomInfo.querySelectorAll('.critic-launch button')]) {
     if(seat)button.disabled=actionBusy;
   }
 }
