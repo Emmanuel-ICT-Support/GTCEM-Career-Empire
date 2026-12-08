@@ -181,7 +181,9 @@ function addJobPlaques(root,code,team) {
   }
 }
 async function loadArt() {
-  await loadStaffFaces();
+  const faces=loadStaffFaces();
+  const textureLoader=new T.TextureLoader();
+  const scenery=Promise.all([textureLoader.loadAsync('./art/waterfront-facades.png'),textureLoader.loadAsync('./art/elizabeth-quay-twilight.png')]);
   const [{GLTFLoader},{clone}]=await Promise.all([
     import('./vendor/loaders/GLTFLoader.js'),import('./vendor/utils/SkeletonUtils.js')
   ]);
@@ -192,10 +194,12 @@ async function loadArt() {
     const asset=await models.get(name);
     return {...asset,scene:clone(asset.scene)};
   };
-  const textureLoader=new T.TextureLoader();
-  const [base,atlas,panorama]=await Promise.all([
-    load('studio-walking-base'),textureLoader.loadAsync('./art/waterfront-facades.png'),
-    textureLoader.loadAsync('./art/elizabeth-quay-twilight.png')
+  const [base,[atlas,panorama]]=await Promise.all([
+    load('studio-walking-base'),scenery,faces,
+    ...['occupational-top-work','occupational-pants-tradie','neckline-skin','shoes-boots','shoes-clogs'].map(name=>{
+      if(!models.has(name))models.set(name,loader.loadAsync('./art/'+name+'.glb'));
+      return models.get(name);
+    })
   ]);
   skylineMap=panorama;
   skylineMap.colorSpace=T.SRGBColorSpace;
@@ -1757,6 +1761,7 @@ document.addEventListener('visibilitychange',()=>{
  cancelAnimationFrame(frame);
  if(!document.hidden){lastFrame=0;frame=requestAnimationFrame(draw);}
 });
+let firstBoardFrame=true;
 function draw(now) {
   if(shared&&document.hidden)return;
   if(shared&&now-lastFrame<32){frame=requestAnimationFrame(draw);return;}
@@ -1876,6 +1881,10 @@ function draw(now) {
     else frameRestaurant(camera,previewTeam,previewLevel,1);
   }
   if(!renderUpgradeShot(now))renderer.render(scene,camera);
+  if(firstBoardFrame){
+    firstBoardFrame=false;
+    document.getElementById('board-loading')?.remove();
+  }
   frame=requestAnimationFrame(draw);
 }
 function menu(arcade=false) {
@@ -1899,7 +1908,11 @@ async function launch() {
   try {
     if(perthScene&&!rigAssets.size) {
       status.textContent='Loading both restaurant teams…';
+      const label=document.querySelector('#board-loading span');
+      if(label)label.textContent='Getting both teams ready…';
       await loadArt();
+      if(label)label.textContent='Setting up the board…';
+      if(shared&&!document.hidden)await new Promise(resolve=>setTimeout(resolve,0));
     }
     if(!renderer)create();reset();
     if(shared&&sharedState&&sharedState.phase!=='lobby')openMarketGates();
@@ -1932,7 +1945,7 @@ async function launch() {
       }
     }
   }
-  catch {el('unlock').hidden=true;status.textContent='This preview requires WebGL. Try opening it in a desktop browser.';}
+  catch {document.getElementById('board-loading')?.remove();el('unlock').hidden=true;status.textContent='This preview requires WebGL. Try opening it in a desktop browser.';}
 }
 // The room supplies the active roster. Rebuild the sideline from that roster
 // so reconnecting, a support-hub return, and a new round all show the same pieces.

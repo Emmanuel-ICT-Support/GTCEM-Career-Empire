@@ -6,6 +6,14 @@
 *{box-sizing:border-box}body{margin:0;background:#10232b;color:#f6f3e7;font:16px system-ui}main{max-width:1160px;margin:auto;padding:18px}header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}h1{font-size:clamp(24px,4vw,42px);margin:6px 0}small{letter-spacing:.11em;color:#a9e5d9}button{font:inherit;background:#edce8d;color:#1d272a;border:0;border-radius:8px;padding:10px 14px;cursor:pointer}button:disabled{opacity:.55;cursor:default}button:focus-visible{outline:3px solid white;outline-offset:3px}#scene{position:relative;height:clamp(340px,60vh,670px);overflow:hidden;border-radius:14px;background:#cbdeda}canvas{display:block}#unlock{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);font-weight:bold;box-shadow:0 4px 20px #12242a66}#controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#status{min-height:3em}#roster{color:#c6dbdf;font-size:14px}[hidden]{display:none!important}
 #art-stage{margin-top:12px;padding:16px 20px;background:#193640;border:1px solid #527277;border-radius:13px}#art-stage h2{margin:0 0 8px}#art-stage button{margin:6px 8px 0 0}#art-stage p{margin:7px 0}.art-answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.art-answers p{padding:12px;background:#10232b;border-radius:8px}</style>
 <link id="embedded-styles" rel="stylesheet" href="./parallel/gameplay/player.css?v=board-close-20261120" media="not all">
+<style>
+#board-loading{position:fixed;inset:0;z-index:9999;background:#0c242b url('./art/rivalry-gate.jpg') center/contain no-repeat;display:grid;place-items:end center;padding-bottom:6vh;pointer-events:none}
+#board-loading span{background:#0b2932;color:#fff3d2;border:1px solid #ffc96d;padding:12px 22px;border-radius:30px;font-weight:bold;box-shadow:0 4px 18px #0008}
+#board-loading span:before{content:'';display:inline-block;width:13px;height:13px;border-radius:50%;border:3px solid #497278;border-top-color:#ffcf79;margin-right:10px;vertical-align:middle;animation:turn 1s linear infinite}
+@keyframes turn{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){#board-loading span:before{animation:none}}
+</style><div id="board-loading" role="status" hidden><span>Opening the market…</span></div>
+<script>if(new URLSearchParams(location.search).has('match')){const cover=document.getElementById('board-loading');cover.hidden=false;setTimeout(()=>cover.hidden=true,25000)}</script>
 <main><header><div><small>CAREER EMPIRE · NOODLE RIVALRY</small><h1 id="heading">The Market</h1></div><button id="back" hidden>Back to Market</button></header>
 <div id="menu"></div><div id="scene" hidden><button id="gate-sound" hidden aria-pressed="true" style="position:absolute;top:8px;right:8px;z-index:3">Gate sound on</button><button id="unlock" disabled>Loading the Night Markets…</button></div>
 <div id="controls" hidden></div><small id="motion-help">In a match, click and drag to look around. Shift+drag to orbit. Pinch, Ctrl/Cmd+scroll or +/− zoom. Reset recentres. Click or tap to select.</small><p id="status" role="status"></p>
@@ -19,4 +27,4 @@
 @media(max-width:960px){.embedded-board main .board-footer{flex-wrap:wrap}.embedded-board .board-footer #status{flex-basis:100%;order:4}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-<script type="module" src="./preview.js?v=lean-board-1"></script>
+<script type="module" src="./preview.js?v=quick-board-2"></script>

@@ -194,7 +194,7 @@ body:not(.choosing,.seated) #match-bar{display:none}
 <li>The adjudicator records the verdict and explains why. After a decisive duel, the winner chooses an available territory effect when prompted. Select a marked square to read its rule.</li>
 <li>A side wins when its opponent has no legal moves. If neither side can move, the match is drawn.</li>
 <li>Both teams start with the same staff and moves. Territory effects add to or restrict those moves.</li>
-</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" data-src="./preview.html?match&v=lean-board-1" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
+</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" data-src="./preview.html?match&v=quick-board-2" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
 <script type="module">
 import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=night-markets-20261127';
 import {playRestaurantShot} from './market-reveal.mjs?v=dual-replay';
@@ -473,7 +473,16 @@ document.addEventListener('visibilitychange',()=>{
    },12000);
  }else if(seat&&match)renderBoard();
 });
+let warmed=false;
+function warmBoard(){
+ if(warmed||document.hidden||!seat||navigator.connection?.saveData)return;
+ warmed=true;
+ for(const href of ['./preview.html?match&v=quick-board-2','./preview.js?v=quick-board-2','./vendor/three.module.js','./vendor/loaders/GLTFLoader.js','./vendor/utils/SkeletonUtils.js','./art/studio-walking-base.glb','./art/waterfront-facades.png','./art/elizabeth-quay-twilight.png']){
+  const link=document.createElement('link');link.rel='prefetch';link.href=href;link.fetchPriority='low';document.head.append(link);
+ }
+}
 function renderBoard() {
+  if(match?.phase==='lobby')warmBoard();
   if(!match||match.phase==='lobby'){releaseBoard();return;}
   if(!board.hasAttribute('src')){
     if(!document.hidden){
@@ -575,7 +584,10 @@ function render() {
         launch.append(message);
         identity.append(launch);
         const start=document.createElement('button');
-        start.textContent='Open the market gates';start.onclick=()=>update({type:'start'});launch.append(start);
+        start.textContent='Open the market gates';start.onclick=async()=>{
+          start.textContent='Opening the market…';
+          try{await update({type:'start'});}finally{if(match?.phase==='lobby')start.textContent='Open the market gates';}
+        };launch.append(start);
       }
     }
     roomInfo.open=true;const prompt=match.role==='Judge'?'Show Market Code to share with both players':'Show Market Code and my role';
