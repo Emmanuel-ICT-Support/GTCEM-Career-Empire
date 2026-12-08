@@ -128,8 +128,8 @@ body:not(.choosing,.seated) #match-bar{display:none}
 <section id="lobby">
   <div id="start-film" aria-labelledby="intro-film-title">
     <h2 id="intro-film-title">Noodle Bar Rivalry</h2>
-    <div id="market-film"><video id="gameplay-preview" controls muted playsinline preload="metadata" style="display:block;width:100%;background:#11282d" src="./art/market-online-18.mp4" aria-label="How to play Noodle Bar Rivalry, with on-screen instructions"></video><span id="film-caption" hidden></span><button type="button" id="film-gate">Let’s play</button></div>
-    <div class="mode-links"><strong>3 players · 3 devices</strong><button id="skip-film" type="button">Skip introduction</button></div>
+    <div id="market-film"><video id="gameplay-preview" controls muted playsinline preload="metadata" style="display:block;width:100%;background:#11282d" src="./art/market-online-18.mp4" aria-label="How to play Noodle Bar Rivalry, with on-screen instructions"></video><span id="film-caption" hidden></span></div>
+    <div class="mode-links"><strong>3 players · 3 devices</strong><button id="skip-film" type="button">Skip intro – I know how to play</button></div>
   </div>
  <button id="replay-guide" type="button">Watch introduction</button> <button id="rules-button" type="button">Game guide</button><h2 id="lobby-title" tabindex="-1">Choose your role</h2>
 <div class="lobby-paths" id="entry">
@@ -208,15 +208,15 @@ const entry=document.querySelector('#entry');
 const lobbyIntro=document.querySelector('#lobby-intro');
 const gameplayPreview=document.querySelector('#gameplay-preview');
 const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
-const film=document.querySelector('#market-film'),gate=document.querySelector('#film-gate'),caption=document.querySelector('#film-caption');
+const film=document.querySelector('#market-film'),caption=document.querySelector('#film-caption');
 const clip=gameplayPreview;
 let tour,clock,timeout,shot='',started=false;
 function stopFilm(){
  clearTimeout(timeout);cancelAnimationFrame(clock);clip.pause();tour?.remove();tour=null;started=false;shot='';
 }
 function standby(){
- stopFilm();gate.onclick=beginFilm;clip.currentTime=0;clip.style.visibility='hidden';caption.hidden=true;
- gate.hidden=false;gate.disabled=false;gate.textContent='Let’s play';
+ stopFilm();clip.currentTime=0;clip.style.visibility='hidden';caption.hidden=true;
+ 
 }
 function showShot(key,role,title,level=0){
  if(shot===key)return;
@@ -237,29 +237,31 @@ function followFilm(){
  clock=requestAnimationFrame(followFilm);
 }
 function playLesson(){
- followFilm();clip.play().catch(()=>{if(started){gate.hidden=false;gate.textContent='Play introduction';gate.onclick=()=>{gate.hidden=true;clip.play();gate.onclick=beginFilm;};}});
+ if(tour)followFilm();else showShot('lesson',null,'');
+ const current=tour;
+ clip.play().catch(async()=>{if(!started||current!==tour)return;clip.muted=true;try{await clip.play()}catch{if(started&&current===tour){cancelAnimationFrame(clock);showShot('lesson',null,'');}}});
 }
 function beginFilm(){
- clip.muted=false;gate.disabled=true;gate.textContent='Loading the rules…';
+ clip.muted=false;
  tour=document.createElement('iframe');tour.title='Night Markets introduction';tour.tabIndex=-1;tour.style.opacity='0';
  tour.src='./preview.html?match&intro&v=market-film-10';film.prepend(tour);
- timeout=setTimeout(()=>{standby();gate.textContent='Retry introduction';},30000);
+ timeout=setTimeout(()=>{stopFilm();started=true;playLesson();},8000);
 }
 window.addEventListener('message',e=>{
  if(!tour||e.source!==tour.contentWindow||e.origin!==location.origin)return;
  if(e.data?.type==='film-ready'&&!started){
-  clearTimeout(timeout);started=true;tour.style.opacity='1';gate.hidden=true;
+  clearTimeout(timeout);started=true;tour.style.opacity='1';
   showShot('critic','Judge','');
   timeout=setTimeout(()=>{caption.hidden=false;caption.textContent='Market Critic · Two noodle bars, one night market';
    timeout=setTimeout(playLesson,3200);},motionPreference.matches?100:2050);
  }
 });
-gate.onclick=beginFilm;
+
 clip.onended=()=>{document.querySelector("#skip-film").click();};
 document.querySelector('#replay-guide').addEventListener('click',e=>{
  e.stopImmediatePropagation();document.body.classList.remove('choosing');standby();beginFilm();
 },true);
-standby();
+standby();beginFilm();
 
 document.querySelector('#skip-film').onclick=()=>{
   stopFilm();
@@ -922,4 +924,3 @@ if(hostedRooms) {
   setInterval(update,600);
 }
 </script>
-
