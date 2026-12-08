@@ -194,9 +194,9 @@ body:not(.choosing,.seated) #match-bar{display:none}
 <li>The adjudicator records the verdict and explains why. After a decisive duel, the winner chooses an available territory effect when prompted. Select a marked square to read its rule.</li>
 <li>A side wins when its opponent has no legal moves. If neither side can move, the match is drawn.</li>
 <li>Both teams start with the same staff and moves. Territory effects add to or restrict those moves.</li>
-</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" data-src="./preview.html?match&v=board-reveal-6" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
+</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" data-src="./preview.html?match&v=early-board-7" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
 <script type="module">
-import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=board-reveal-6';
+import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=early-board-7';
 
 import {incidentFilm} from './incident-film.mjs';
 
@@ -533,23 +533,21 @@ document.addEventListener('visibilitychange',()=>{
  clearTimeout(boardSleep);
  if(document.hidden){
    boardSleep=setTimeout(()=>{
-    if(document.hidden&&board.hasAttribute('src')&&seat&&match?.phase!=='lobby'){
+    if(document.hidden&&match?.phase==='lobby'){releaseBoard();return;}
+    if(document.hidden&&board.hasAttribute('src')&&seat){
       restoringBoard=true;releaseBoard();
     }
    },300000);
  }else if(seat&&match)renderBoard();
 });
-let warmed=false;
-function warmBoard(){
- if(warmed||document.hidden||!seat||navigator.connection?.saveData)return;
- warmed=true;
- for(const href of ['./preview.html?match&v=board-reveal-6','./preview.js?v=board-reveal-6','./vendor/three.module.js','./vendor/loaders/GLTFLoader.js','./vendor/utils/SkeletonUtils.js','./art/studio-walking-base.glb','./art/waterfront-facades.png','./art/elizabeth-quay-twilight.png']){
-  const link=document.createElement('link');link.rel='prefetch';link.href=href;link.fetchPriority='low';document.head.append(link);
- }
-}
 function renderBoard() {
-  if(match?.phase==='lobby')warmBoard();
-  if(!match||match.phase==='lobby'){releaseBoard();return;}
+  if(!match){releaseBoard();return;}
+  if(match.phase==='lobby'){
+    if(board.hasAttribute('src')&&!board.getAttribute('src').includes('&prepare=1'))releaseBoard();
+    if(!document.hidden&&seat&&!navigator.connection?.saveData&&!board.hasAttribute('src'))
+      board.src=board.dataset.src+'&prepare=1';
+    return;
+  }
   if(!board.hasAttribute('src')){
     if(!document.hidden){
       board.src=board.dataset.src+(restoringBoard?'&restore=1':'');

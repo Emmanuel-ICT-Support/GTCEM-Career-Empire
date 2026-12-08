@@ -3,7 +3,7 @@ import {artwork,motifKeys} from './market-mosaic.mjs';
 import {loadStaffFaces,attachStaffFace} from './staff-faces.mjs?v=night-markets-20261127';
 import {getStaticStaff,installStaticStaff,staffLandingHeight} from './static-staff.mjs?v=night-markets-20261127';
 import {createRestaurantProgress} from './restaurant-scene.mjs?v=night-markets-20261127';
-import {restaurants,restaurantProgress} from './noodle-story.mjs?v=board-reveal-6';
+import {restaurants,restaurantProgress} from './noodle-story.mjs?v=early-board-7';
 import {boardView,artBoardView,clampBoardOrbit,boardZoom,boardAim,moveBoardLook,boardWheelInput} from './parallel/gameplay/board-camera.mjs?v=board-look-20261120';
 import {addShowcaseBase,attachShowcaseDetails,updateStaffClothing} from './staff-pieces.mjs?v=night-markets-20261127';
 import { buildPlazaDoors, plazaDoorLayout, posePlazaDoors } from './parallel/gameplay/plaza-doors.mjs?v=market-gates';
@@ -196,7 +196,7 @@ async function loadArt() {
   };
   const [base,[atlas,panorama]]=await Promise.all([
     load('studio-walking-base'),scenery,faces,
-    ...['occupational-top-work','occupational-pants-tradie','neckline-skin','shoes-boots','shoes-clogs'].filter(name=>!shared||name!=='shoes-clogs').map(name=>{
+    ...['occupational-top-work','occupational-pants-tradie','neckline-skin','shoes-boots','shoes-clogs'].filter(name=>!shared||name!=='shoes-boots').map(name=>{
       if(!models.has(name))models.set(name,loader.loadAsync('./art/'+name+'.glb'));
       return models.get(name);
     })
@@ -1919,16 +1919,17 @@ function menu(arcade=false) {
     button(el('menu'),'Arcade Games',()=>menu(true));
   }
 }
+let preparedArt,beginBoard;
 async function launch() {
   el('menu').replaceChildren();sceneHost.hidden=false;
   el('heading').textContent='Careers Archon · Noodle Rivalry';
   el('back').hidden=false;
   try {
-    if(perthScene&&!rigAssets.size) {
+    if(perthScene&&(preparedArt||!rigAssets.size)) {
       status.textContent='Loading both restaurant teams…';
       const label=restoringView?null:document.querySelector('#board-loading span');
       if(label)label.textContent='Getting both teams ready…';
-      await Promise.all([loadArt(),loadMarketStaff()]);
+      await (preparedArt??Promise.all([loadArt(),loadMarketStaff()]));
       if(label)label.textContent='Setting up the board…';
       if(shared&&!document.hidden)await new Promise(resolve=>setTimeout(resolve,0));
     }
@@ -2149,6 +2150,7 @@ if(shared) {
   document.body.classList.add('embedded-board');
   el('embedded-styles').media='all';
   el('motion-help').hidden=true;
+  el('unlock').hidden=true;
   const footer=document.createElement('div');
   footer.className='board-footer';
   const tools=document.createElement('details');
@@ -2171,7 +2173,10 @@ if(shared) {
   sceneHost.after(cameraRail,footer);
   window.addEventListener('message',event=>{
     if(event.origin!==location.origin||event.source!==parent)return;
-    if(event.data?.type==='city-state')syncBoard(event.data.state);
+    if(event.data?.type==='city-state'){
+      syncBoard(event.data.state);
+      if(beginBoard){const start=beginBoard;beginBoard=null;start();}
+    }
     if(event.data?.type==='gate-sound'&&typeof event.data.enabled==='boolean')setGateSound(event.data.enabled);
   });
   if(new URLSearchParams(location.search).has('intro')){
@@ -2179,6 +2184,10 @@ if(shared) {
     css.textContent='body.embedded-board main #scene{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;z-index:20}body.embedded-board #scene>:not(canvas),.camera-rail,.board-footer{display:none!important}';
     document.head.append(css);setGateSound(false);
     launch().then(()=>{if(renderer)parent.postMessage({type:'film-ready'},location.origin);});
+  }else if(new URLSearchParams(location.search).has('prepare')){
+    preparedArt=Promise.all([loadArt(),loadMarketStaff()]);
+    preparedArt.catch(()=>{});
+    beginBoard=()=>launch().then(()=>parent.postMessage({type:'city-ready'},location.origin));
   }else launch().then(()=>parent.postMessage({type:"city-ready"},location.origin));
   el('back').closest('header').hidden=true;
   parent.postMessage({type:'city-ready'},location.origin);
