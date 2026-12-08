@@ -4,7 +4,14 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#193747,#071219 70%);color:#eff7f5;font:17px system-ui;min-height:100vh}main{max-width:1100px;margin:auto;padding:30px}header,section{border:1px solid #35505c;border-radius:18px;padding:22px;background:#10232c}header p,.muted{color:#b2ccd3}h1{margin:5px 0;font-size:clamp(28px,6vw,54px)}h2{margin:0 0 12px}.tag{letter-spacing:.13em;color:#8fe0d4;font-size:13px;font-weight:700}.layout{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-top:18px}svg{display:block;width:100%;filter:drop-shadow(0 18px 12px #050b10)}.cell{cursor:pointer;stroke:#152832;stroke-width:2}.legal{stroke:#ffc579;stroke-width:4}.legal:hover,.legal:focus{fill:#b37a44;outline:none}.card{background:#182f3a;border:1px solid #41616d;border-radius:12px;padding:13px;margin:12px 0;overflow-wrap:anywhere;white-space:pre-wrap}button,select,textarea{font:inherit;border-radius:9px;padding:9px;border:1px solid #63949d}button{background:#9be1d5;color:#09272e;font-weight:700;cursor:pointer}textarea{width:100%;min-height:105px;background:#091820;color:white;display:block;margin:10px 0}select{margin:8px 0}#error{color:#ffc98f;min-height:1.3em}svg text{pointer-events:none}@media(max-width:760px){main{padding:12px}.layout{grid-template-columns:1fr}}
 #guide{border:1px solid #8fe0d4;border-radius:12px;background:#16343d;padding:14px;margin:14px 0}#guide summary{cursor:pointer;font-weight:700;color:#a8f2e4}#guide ol{padding-left:24px}#guide li+li{margin-top:5px}#guide small{color:#c1d6db}
-label.card{display:block;white-space:normal;cursor:pointer}label.card:has(input:checked){border-color:#8fe0d4;background:#234852}.territory-choices{border:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}.territory-choices legend{padding:0 0 10px;color:#b2ccd3}.territory-card{display:flex;flex-direction:column;align-items:center;gap:9px;padding:12px;background:linear-gradient(#294b56,#142b35);border:2px solid #41616d;border-radius:14px;cursor:pointer;text-align:center;font-size:14px}.territory-card svg{width:100%;max-width:110px;filter:drop-shadow(0 5px 9px #0b141d)}.territory-card:has(input:checked),.territory-card:focus-within{border-color:var(--team);background:#294951}[hidden]{display:none!important}.result{border:2px solid var(--team);padding:15px;border-radius:12px;color:var(--team)}#stage[data-phase="writing"] h2,#stage[data-phase="review"] .card,#stage[data-phase="territory"] .territory-card,.result{animation:arrive .32s ease-out both}.result{position:relative;text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#355260,#10232c 70%);padding:30px 18px;box-shadow:0 0 34px color-mix(in srgb,var(--team) 30%,transparent)}.result h2{font-size:clamp(27px,4vw,44px);margin:8px 0}.result-medal{display:grid;place-items:center;margin:0 auto 14px;width:72px;height:72px;border:3px solid var(--team);border-radius:50%;font-size:43px;background:#142832;box-shadow:0 0 24px var(--team);animation:medal .65s cubic-bezier(.2,.8,.3,1.2) both}@keyframes arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes medal{from{opacity:0;transform:scale(.5) rotate(-18deg)}to{opacity:1;transform:scale(1) rotate(0)}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}</style>
+label.card{display:block;white-space:normal;cursor:pointer}label.card:has(input:checked){border-color:#8fe0d4;background:#234852}.territory-choices{border:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}.territory-choices legend{padding:0 0 10px;color:#b2ccd3}.territory-card{display:flex;flex-direction:column;align-items:center;gap:9px;padding:12px;background:linear-gradient(#294b56,#142b35);border:2px solid #41616d;border-radius:14px;cursor:pointer;text-align:center;font-size:14px}.territory-card svg{width:100%;max-width:110px;filter:drop-shadow(0 5px 9px #0b141d)}.territory-card:has(input:checked),.territory-card:focus-within{border-color:var(--team);background:#294951}[hidden]{display:none!important}.result{border:2px solid var(--team);padding:15px;border-radius:12px;color:var(--team)}#stage[data-phase="writing"] h2,#stage[data-phase="review"] .card,#stage[data-phase="territory"] .territory-card,.result{animation:arrive .32s ease-out both}.result{position:relative;text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#355260,#10232c 70%);padding:30px 18px;box-shadow:0 0 34px color-mix(in srgb,var(--team) 30%,transparent)}.result h2{font-size:clamp(27px,4vw,44px);margin:8px 0}.result-medal{display:grid;place-items:center;margin:0 auto 14px;width:72px;height:72px;border:3px solid var(--team);border-radius:50%;font-size:43px;background:#142832;box-shadow:0 0 24px var(--team);animation:medal .65s cubic-bezier(.2,.8,.3,1.2) both}@keyframes arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes medal{from{opacity:0;transform:scale(.5) rotate(-18deg)}to{opacity:1;transform:scale(1) rotate(0)}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}body.seated #waiting-identity{position:static!important;text-align:center;padding:6px}
+#room-info summary{display:none}
+body.seated #waiting-identity strong{display:block;font:800 clamp(28px,4vw,52px)/1.1 monospace;color:#ffda91;letter-spacing:.06em}
+#waiting-identity button{padding:5px 12px;margin:4px;font-size:14px;min-height:30px}
+body.seated #saved img{max-height:calc(100dvh - 350px)!important;object-fit:contain}
+body.seated #lobby{overflow:auto}
+#skip-film{background:transparent;text-decoration:underline;border:none;color:#18383e}
+</style>
 <link rel="stylesheet" href="./parallel/gameplay/player.css?v=board-close-20261120"><link rel="stylesheet" href="./noodle-rivalry.css?v=night-markets-20261127">
 <link rel="stylesheet" href="./duel-market.css">
 <style>
@@ -117,26 +124,26 @@ body.seated #saved img{max-height:calc(100dvh - 210px)}
 #market-film [hidden]{display:none!important}
 body:not(.choosing,.seated) #match-bar{display:none}
 </style>
-<main><nav aria-label="Career Empire"><a href="../../../playable-3d/?experience=sunday-markets" id="market-return">Market entrance</a></nav><header id="match-bar"><div class="tag">CAREER EMPIRE · CAREERS ARCHON</div><h1>Noodle Rivalry</h1><div class="match-actions"><p id="seat">Take a seat for a workplace challenge.</p><a id="round-action" href="#stage" hidden>Round activity</a><button id="leave" hidden>Exit to lobby</button><p id="game-code" hidden>Game ID <strong id="game-code-value"></strong></p></div></header>
+<main><header id="match-bar"><div class="tag">CAREERS ARCHON</div><h1>Noodle Rivalry</h1><div class="match-actions"><p id="seat">Take a seat for a workplace challenge.</p><a id="round-action" href="#stage" hidden>Round activity</a><button id="leave" hidden>Exit to lobby</button><p id="game-code" hidden>Market Code <strong id="game-code-value"></strong></p></div></header>
 <section id="lobby">
   <div id="start-film" aria-labelledby="intro-film-title">
     <h2 id="intro-film-title">Noodle Bar Rivalry</h2>
-    <div id="market-film"><video id="gameplay-preview" controls muted playsinline preload="metadata" style="display:block;width:100%;background:#11282d" src="./art/market-online-18.mp4" aria-label="How to play Noodle Bar Rivalry, with on-screen instructions"></video><span id="film-caption" hidden></span><button type="button" id="film-gate">Open the market gates</button></div>
-    <div class="mode-links"><button id="skip-film" type="button">Go to the lobby</button></div>
+    <div id="market-film"><video id="gameplay-preview" controls muted playsinline preload="metadata" style="display:block;width:100%;background:#11282d" src="./art/market-online-18.mp4" aria-label="How to play Noodle Bar Rivalry, with on-screen instructions"></video><span id="film-caption" hidden></span><button type="button" id="film-gate">Let’s play</button></div>
+    <div class="mode-links"><strong>3 players · 3 devices</strong><button id="skip-film" type="button">Skip introduction</button></div>
   </div>
- <button id="replay-guide" type="button">Watch introduction</button> <button id="rules-button" type="button">Game guide</button><h2 id="lobby-title" tabindex="-1">One game, three roles</h2>
+ <button id="replay-guide" type="button">Watch introduction</button> <button id="rules-button" type="button">Game guide</button><h2 id="lobby-title" tabindex="-1">Choose your role</h2>
 <div class="lobby-paths" id="entry">
 <div class="host-path">
 <img src="./art/market-critic.jpg" alt="The Market Critic between Juniper’s Kitchen and Lantern Noodles" width="960" height="540">
 <div class="host-copy"><span class="step">01 &nbsp; Start here</span><h3>Market Critic</h3>
-<p>Click <strong>New Game</strong> first. Open <strong>Show Game ID</strong> and share the code with both players.</p>
-<button id="reserve" type="button">New Game</button></div></div>
-<div class="join-path"><div><span class="step">02 &nbsp; Join next</span><h3>Player A &amp; Player B</h3>
-<p>Wait for the Critic’s Game ID. Each player enters it on their own device and clicks <strong>Join game</strong>.</p></div>
-<form id="join"><label for="game-id">Game ID from the Market Critic</label><input id="game-id" name="id" required maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="8 characters"> <button>Join game</button></form></div>
-<p class="recovery">Check your role and Game ID in <strong>☰ Menu</strong>. Closed the game? Choose <strong>Resume a saved game</strong> in the same browser.</p>
+<p>Create the game first. Share your market code with both owners, then open the gates when everyone is ready.</p>
+<button id="reserve" type="button">Create a game</button></div></div>
+<div class="join-path"><div><span class="step">02 &nbsp; Join next</span><h3>Noodle Bar Owners</h3>
+<p>Each owner enters the Critic’s market code on their own device. You’ll be assigned a noodle bar.</p></div>
+<form id="join"><label for="game-id">Market Code from the Market Critic</label><input id="game-id" name="id" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="8 characters"> <button>Join game</button></form></div>
+<p class="recovery">Check your role and Market Code in <strong>☰ Menu</strong>. Closed the game? Choose <strong>Resume a saved game</strong> in the same browser.</p>
 </div><button id="cancel-entry" hidden>Back to seat choices</button>
-<details id="room-info" hidden><summary>Show Game ID</summary><div id="waiting-identity"></div></details>
+<details id="room-info" hidden><summary>Show Market Code</summary><div id="waiting-identity"></div></details>
 <div id="saved"></div><p id="lobby-error" role="status"></p>
 <details id="expired-draft" hidden>
   <summary>Copy your draft from the expired game</summary>
@@ -165,7 +172,7 @@ body:not(.choosing,.seated) #match-bar{display:none}
 <p id="board-instructions" role="status"></p>
 
 <details id="match-help"><summary>☰ Menu</summary><div id="menu-identity"></div><button type="button" id="menu-exit">Exit to lobby</button><h2>How to play</h2><ol>
-<li>The adjudicator reserves a Game ID. Two players join with that code.</li>
+<li>The adjudicator reserves a Market Code. Two players join with that code.</li>
 <li>On your turn, select one of your pieces and choose a highlighted square. Hold the mouse button and drag up to see the skyline, down to see the board, or sideways to look around. Shift+drag to orbit. Pinch, Ctrl/Cmd+scroll or +/− zoom; Reset recentres.</li>
 <li>Challenge an opposing piece to start an Initiative duel. Both players answer privately, then discuss the revealed answers using the Initiative guide.</li>
 <li>The adjudicator records the verdict and explains why. After a decisive duel, the winner chooses an available territory effect when prompted. Select a marked square to read its rule.</li>
@@ -196,7 +203,7 @@ async function getHostedTransport() {
   return hostedTransport;
 }
 
-if(window.parent!==window)document.querySelector('#market-return').hidden=true;
+
 const entry=document.querySelector('#entry');
 const lobbyIntro=document.querySelector('#lobby-intro');
 const gameplayPreview=document.querySelector('#gameplay-preview');
@@ -209,7 +216,7 @@ function stopFilm(){
 }
 function standby(){
  stopFilm();gate.onclick=beginFilm;clip.currentTime=0;clip.style.visibility='hidden';caption.hidden=true;
- gate.hidden=false;gate.disabled=false;gate.textContent='Open the market gates';
+ gate.hidden=false;gate.disabled=false;gate.textContent='Let’s play';
 }
 function showShot(key,role,title,level=0){
  if(shot===key)return;
@@ -233,10 +240,10 @@ function playLesson(){
  followFilm();clip.play().catch(()=>{if(started){gate.hidden=false;gate.textContent='Play introduction';gate.onclick=()=>{gate.hidden=true;clip.play();gate.onclick=beginFilm;};}});
 }
 function beginFilm(){
- gate.disabled=true;gate.textContent='Opening the market…';
+ clip.muted=false;gate.disabled=true;gate.textContent='Loading the rules…';
  tour=document.createElement('iframe');tour.title='Night Markets introduction';tour.tabIndex=-1;tour.style.opacity='0';
  tour.src='./preview.html?match&intro&v=market-film-10';film.prepend(tour);
- timeout=setTimeout(()=>{standby();gate.textContent='Retry opening the market';},30000);
+ timeout=setTimeout(()=>{standby();gate.textContent='Retry introduction';},30000);
 }
 window.addEventListener('message',e=>{
  if(!tour||e.source!==tour.contentWindow||e.origin!==location.origin)return;
@@ -248,9 +255,9 @@ window.addEventListener('message',e=>{
  }
 });
 gate.onclick=beginFilm;
-clip.onended=()=>{timeout=setTimeout(standby,900);};
+clip.onended=()=>{document.querySelector("#skip-film").click();};
 document.querySelector('#replay-guide').addEventListener('click',e=>{
- e.stopImmediatePropagation();document.body.classList.remove('choosing');standby();gate.focus();
+ e.stopImmediatePropagation();document.body.classList.remove('choosing');standby();beginFilm();
 },true);
 standby();
 
@@ -313,16 +320,27 @@ function roleLabel(role){
   return ({A:'Player A · Juniper’s Kitchen',B:'Player B · Lantern Noodles',Judge:'Market Critic'})[role]||'Saved seat';
 }
 function showIdentity(node,role,code){
-  const label=roleLabel(role)+'   ·   Game ID ';
+  const label=roleLabel(role)+'   ·   Market Code ';
   if(node.dataset.identity===label+code)return;
   const id=document.createElement('strong');
-  id.textContent=code||'…';
+  id.textContent=code?code.slice(0,4)+' '+code.slice(4):'…';
   node.replaceChildren(label,id);
   node.dataset.identity=label+code;
   if(node.id==='waiting-identity'){
     const hint=document.createElement('small');
-    hint.textContent=role==='Judge'?'Give this ID to Player A and Player B. Once both join, open the market gates.':'The Market Critic opens the gates when both players have joined.';
+    hint.textContent=role==='Judge'?'Share this code with both owners. You’ll judge which response shows stronger initiative.':'The Market Critic opens the gates when both players have joined.';
     node.append(hint);
+    if(role==='Judge'){
+      const copy=document.createElement('button');
+      copy.textContent='Copy join link';
+      copy.onclick=async()=>{
+        const url=new URL(location.pathname,location.origin);
+        url.searchParams.set('join',code);
+        try{await navigator.clipboard.writeText(url.href);copy.textContent='Link copied';}
+        catch{window.prompt('Copy this join link',url.href);}
+      };
+      node.append(copy);
+    }else hint.textContent='Win territory by explaining how you’d take initiative. Wait for the Critic to open the gates.';
   }
 }
 function renderSaved() {
@@ -398,11 +416,13 @@ async function enter(gameId) {
     if(!seat)renderSaved();
   }
 }
+const invite=new URLSearchParams(location.search).get('join');
+if(/^[A-F0-9]{8}$/.test(invite||''))document.querySelector('#game-id').value=invite;
 document.querySelector('#reserve').onclick=()=>enter();
 document.querySelector('#join').onsubmit=event=>{
   event.preventDefault();
-  const id=new FormData(event.target).get('id').trim().toUpperCase();
-  if(!/^[A-F0-9]{8}$/.test(id)){lobbyError.textContent='Enter the eight-character game ID.';return;}
+  const id=new FormData(event.target).get('id').replace(/\s/g,'').toUpperCase();
+  if(!/^[A-F0-9]{8}$/.test(id)){lobbyError.textContent='Enter the eight-character market code.';return;}
   enter(id);
 };
 const board = document.querySelector('#board');
@@ -493,7 +513,7 @@ function render() {
     lobby.hidden=false;layout.hidden=true;
     document.querySelector('#seat').textContent=match.role==='Judge'?'Market Critic · Student adjudicator':restaurants[match.role].name+' · Player '+match.role;
     const joined=match.joined.filter(role=>role!=='Judge').length;
-    lobbyTitle.textContent=joined===2?'Everyone is here':'Waiting for players';
+    lobbyTitle.textContent=(joined+1)+' of 3 ready · '+['Judge','A','B'].map(r=>(r==='Judge'||match.joined.includes(r)?'✓ ':'○ ')+({Judge:'Critic',A:'Juniper’s',B:'Lantern'})[r]).join(' · ');
     const key=[match.gameId,match.round,joined].join(':');
     if(roomKey!==key) {
       roomKey=key;
@@ -509,7 +529,7 @@ function render() {
         start.textContent='Open the market gates';start.onclick=()=>update({type:'start'});saved.append(start);
       }
     }
-    const prompt=match.role==='Judge'?'Show Game ID to share with both players':'Show Game ID and my role';
+    roomInfo.open=true;const prompt=match.role==='Judge'?'Show Market Code to share with both players':'Show Market Code and my role';
     if(roomInfo.firstElementChild.textContent!==prompt)roomInfo.firstElementChild.textContent=prompt;
     showIdentity(document.querySelector('#waiting-identity'),match.role,code);
     renderLobbyCountdown();
@@ -752,7 +772,7 @@ function syncBusy() {
     if(seat)button.disabled=actionBusy;
   }
 }
-const expiredRoomMessage='This game has expired. Create a new game or join with another game ID.';
+const expiredRoomMessage='This game has expired. Create a new game or join with another market code.';
 function terminalHostedState(status) {
   if(status===410)return {unavailable:true,expired:true};
   if([401,403,404].includes(status))return {unavailable:true};
@@ -902,3 +922,4 @@ if(hostedRooms) {
   setInterval(update,600);
 }
 </script>
+
