@@ -13,7 +13,7 @@
 @keyframes turn{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){#board-loading span:before{animation:none}}
 </style><div id="board-loading" role="status" hidden><span>Opening the market…</span></div>
-<script>if(new URLSearchParams(location.search).has('match')){const cover=document.getElementById('board-loading');cover.hidden=false;setTimeout(()=>cover.hidden=true,25000)}</script>
+<script>if(new URLSearchParams(location.search).has('match')){const cover=document.getElementById('board-loading');if(new URLSearchParams(location.search).has('restore')){cover.style.backgroundImage='none';cover.querySelector('span').textContent='Returning to your game…'}cover.hidden=false;setTimeout(()=>{if(cover.isConnected&&!cover.hidden&&cover.querySelector('span')){cover.querySelector('span').textContent='Still loading the market…'}},25000)}</script>
 <main><header><div><small>CAREER EMPIRE · NOODLE RIVALRY</small><h1 id="heading">The Market</h1></div><button id="back" hidden>Back to Market</button></header>
 <div id="menu"></div><div id="scene" hidden><button id="gate-sound" hidden aria-pressed="true" style="position:absolute;top:8px;right:8px;z-index:3">Gate sound on</button><button id="unlock" disabled>Loading the Night Markets…</button></div>
 <div id="controls" hidden></div><small id="motion-help">In a match, click and drag to look around. Shift+drag to orbit. Pinch, Ctrl/Cmd+scroll or +/− zoom. Reset recentres. Click or tap to select.</small><p id="status" role="status"></p>
@@ -27,4 +27,4 @@
 @media(max-width:960px){.embedded-board main .board-footer{flex-wrap:wrap}.embedded-board .board-footer #status{flex-basis:100%;order:4}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-<script type="module" src="./preview.js?v=sharp-board-3"></script>
+<script type="module" src="./preview.js?v=board-reveal-6"></script>

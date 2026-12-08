@@ -9,7 +9,7 @@ export const staff = Object.freeze({
  EC:{name:'Cleaner',move:'One square forward; challenge diagonally forward',kit:'Cleaning bucket and products'},
 });
 const incidents=[
- ['The missing order','🛎️　🍜　🎟️','The pickup bell rings. Two customers reach for bowl 18. One has waited twenty minutes. Behind them, the queue spills into the next stall.','You’re the waiter. What would you do, and why?'],
+ ['The missing order','🛎️　🍜　🎟️','The pickup bell rings and calls ticket number 18, but TWO people reach for bowl 18, not one. One has waited twenty minutes. Behind them, the queue spills into the next stall.','You’re the waiter. What would you do, and why?'],
  ['Six bowls left','🥣　🍜　👥','The chef lifts the stockpot lid. Six serves of broth remain and eight tickets are already paid for. The cashier is about to take another order.','You’re the chef. What would you do, and why?'],
  ['The silent till','💳　📵　🎟️','The reader goes dark just as a customer taps. Their phone shows a pending payment. The next customer holds out a card.','You’re the cashier. What would you do, and why?'],
  ['Spill at the pass','🥤　💦　🍜','A drink hits the tiles. A waiter carrying hot bowls is heading straight for the puddle while the customer searches for napkins.','You’re the cleaner. What would you do, and why?']

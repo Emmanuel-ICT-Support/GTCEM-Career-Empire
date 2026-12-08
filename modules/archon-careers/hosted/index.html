@@ -194,10 +194,10 @@ body:not(.choosing,.seated) #match-bar{display:none}
 <li>The adjudicator records the verdict and explains why. After a decisive duel, the winner chooses an available territory effect when prompted. Select a marked square to read its rule.</li>
 <li>A side wins when its opponent has no legal moves. If neither side can move, the match is drawn.</li>
 <li>Both teams start with the same staff and moves. Territory effects add to or restrict those moves.</li>
-</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" data-src="./preview.html?match&v=sharp-board-3" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
+</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" data-src="./preview.html?match&v=board-reveal-6" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
 <script type="module">
-import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=night-markets-20261127';
-import {playRestaurantShot} from './market-reveal.mjs?v=dual-replay';
+import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=board-reveal-6';
+
 import {incidentFilm} from './incident-film.mjs';
 
 import {artwork,motifs,motifKeys} from './market-mosaic.mjs';
@@ -369,6 +369,31 @@ cancelEntry.onclick=()=>{
   lobbyTitle.focus();
 };
 const entryAttempts=new Map();
+const wordInput=document.querySelector('#game-id');
+const joinButton=document.querySelector('#join button');
+const joinLabel=joinButton.textContent;
+let pendingWord,wordTimer;
+function prepareEntry(){
+ getHostedTransport().catch(()=>{});
+ import('./archon-room-poller.mjs').catch(()=>{});
+}
+function checkWord(word){
+ if(pendingWord?.word===word&&Date.now()-pendingWord.time<3500)return pendingWord.request;
+ const item={word,time:Date.now()};
+ item.request=marketLookup(word).then(room=>{
+   if(!room&&pendingWord===item)pendingWord=null;
+   return room;
+ },err=>{if(pendingWord===item)pendingWord=null;throw err});
+ pendingWord=item;
+ return item.request;
+}
+wordInput.addEventListener('focus',prepareEntry);
+wordInput.addEventListener('input',()=>{
+ clearTimeout(wordTimer);
+ const word=wordInput.value.trim().toUpperCase();
+ if(/^[A-Z]{2,12}$/.test(word))wordTimer=setTimeout(()=>checkWord(word).catch(()=>{}),350);
+});
+
 async function marketLookup(code){
  const headers={'Content-Type':'application/json',apikey:publicKey};
  if(gatewayMode==='legacy-anon-jwt')headers.Authorization='Bearer '+publicKey;
@@ -377,20 +402,36 @@ async function marketLookup(code){
  return r.json();
 }
 async function enter(gameId,word) {
-  const path=gameId ? '/rooms/'+gameId+'/join' : '/rooms';
+  const joining=!!(word||gameId);
   if(entering||seat)return;
   entering=true;
   cancelled=false;
   entryBusy(true);
   cancelEntry.focus();
   renderSaved();
-  const key='archon-entry:'+(hostedRooms ? endpoint+':' : '')+path;
+  clearTimeout(wordTimer);
+  prepareEntry();
+  if(joining)joinButton.textContent=word?'Checking '+word+'…':'Joining…';
+  const slow=setTimeout(()=>{if(!cancelled&&!seat)lobbyError.textContent='Still connecting. You don’t need to click again.'},3500);
+  let path,key;
+  function initAttempt(){
+    path=gameId ? '/rooms/'+gameId+'/join' : '/rooms';
+    key='archon-entry:'+(hostedRooms ? endpoint+':' : '')+path;
+  }
   function forgetAttempt() {
     entryAttempts.delete(path);
     try { sessionStorage.removeItem(key); } catch {}
   }
   try {
     lobbyError.textContent='';
+    if(word){
+      gameId=await checkWord(word);
+      pendingWord=null;
+      if(cancelled||seat)return;
+      if(!/^[A-F0-9]{8}$/.test(gameId||''))throw Error('Check the word with your Critic. This game may have expired.');
+      joinButton.textContent='Joining '+word+'…';
+    }
+    initAttempt();
     let attempt=entryAttempts.get(path);
     try { attempt ||= sessionStorage.getItem(key); } catch {}
     attempt ||= crypto.randomUUID();
@@ -399,8 +440,8 @@ async function enter(gameId,word) {
     let value;
     if(hostedRooms) {
       const transport=await getHostedTransport();
-      value=gameId ? await transport.join({gameId,attemptId:attempt})
-        : await transport.reserve({attemptId:attempt});
+      value=gameId ? await transport.join({gameId,attemptId:attempt,signal:AbortSignal.timeout(12000)})
+        : await transport.reserve({attemptId:attempt,signal:AbortSignal.timeout(12000)});
     } else {
       const response=await fetch(path,{method:'POST',headers:{'X-Entry-Attempt':attempt}});
       if(!response.ok)throw Error(response.status===404?'This reservation has expired or the ID is incorrect.':'This game has started or both seats are taken.');
@@ -409,19 +450,25 @@ async function enter(gameId,word) {
     value.marketWord=word||await marketLookup(value.id);
     if(!/^[A-Z]{2,12}$/.test(value.marketWord||''))throw Error('No market word available. Please retry shortly.');
     forgetAttempt();
-    if(!cancelled&&!seat)useSeat(value);
+    if(!cancelled&&!seat){
+      lobbyError.textContent='';
+      useSeat(value);
+      if(joining)lobbyTitle.textContent='Joined '+value.marketWord+' · Checking who’s ready…';
+    }
     else {
       saveSeats({...readSeats(),[value.token]:value});
       if(!seat)lobbyError.textContent='Your seat is ready to resume.';
     }
   } catch(err) {
-    if(hostedRooms && err.status===410) {
+    if(err.name==='TimeoutError'){lobbyError.textContent='Connection timed out. Try again with the same word.';}
+    else if(hostedRooms && err.status===410) {
       forgetAttempt();
       if(!seat)lobbyError.textContent=expiredRoomMessage;
     } else if(!seat)lobbyError.textContent=hostedRooms && err.status===429
       ? 'The game service is busy. Try again shortly.' : err.message;
   }
   finally {
+    clearTimeout(slow);joinButton.textContent=joinLabel;
     entering=false;
     entryBusy(false);
     if(!seat)renderSaved();
@@ -435,11 +482,7 @@ document.querySelector('#join').onsubmit=async event=>{
   const id=new FormData(event.target).get('id').replace(/\s/g,'').toUpperCase();
   if(/^[A-F0-9]{8}$/.test(id))return enter(id);
   if(!/^[A-Z]{2,12}$/.test(id)){lobbyError.textContent='Enter the word shown by your Market Critic.';return;}
-  try{
-    const room=await marketLookup(id);
-    if(!/^[A-F0-9]{8}$/.test(room||'')){lobbyError.textContent='Check the word with your Critic. This game may have expired.';return;}
-    await enter(room,id);
-  }catch{lobbyError.textContent='Could not check that word. Please try again.';}
+  return enter(null,id);
 };
 const board = document.querySelector('#board');
 const stage = document.querySelector('#stage');
@@ -452,6 +495,29 @@ let context='';
 let roomKey='';
 let actionBusy=false;
 let gateSoundOn=true;
+let rewardAudio;
+function enableRewardAudio(){
+  if(!gateSoundOn||!window.AudioContext)return;
+  try{
+    rewardAudio??=new AudioContext();
+    if(rewardAudio.state==='suspended')rewardAudio.resume().catch(()=>{});
+  }catch{}
+}
+window.addEventListener('pointerdown',enableRewardAudio);
+window.addEventListener('keydown',enableRewardAudio);
+function rewardChime(){
+  const ctx=rewardAudio;
+  if(document.hidden||!gateSoundOn||ctx?.state!=='running')return;
+  [523,659,784].forEach((hz,i)=>{
+    const note=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime+i*.11;
+    note.frequency.value=hz;
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(.055,t+.015);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+.45);
+    note.connect(gain).connect(ctx.destination);
+    note.start(t);note.stop(t+.46);
+  });
+}
 function updateLobbySound(){
   const toggle=saved.querySelector('.lobby-sound');
   if(!toggle)return;
@@ -470,14 +536,14 @@ document.addEventListener('visibilitychange',()=>{
     if(document.hidden&&board.hasAttribute('src')&&seat&&match?.phase!=='lobby'){
       restoringBoard=true;releaseBoard();
     }
-   },12000);
+   },300000);
  }else if(seat&&match)renderBoard();
 });
 let warmed=false;
 function warmBoard(){
  if(warmed||document.hidden||!seat||navigator.connection?.saveData)return;
  warmed=true;
- for(const href of ['./preview.html?match&v=sharp-board-3','./preview.js?v=sharp-board-3','./vendor/three.module.js','./vendor/loaders/GLTFLoader.js','./vendor/utils/SkeletonUtils.js','./art/studio-walking-base.glb','./art/waterfront-facades.png','./art/elizabeth-quay-twilight.png']){
+ for(const href of ['./preview.html?match&v=board-reveal-6','./preview.js?v=board-reveal-6','./vendor/three.module.js','./vendor/loaders/GLTFLoader.js','./vendor/utils/SkeletonUtils.js','./art/studio-walking-base.glb','./art/waterfront-facades.png','./art/elizabeth-quay-twilight.png']){
   const link=document.createElement('link');link.rel='prefetch';link.href=href;link.fetchPriority='low';document.head.append(link);
  }
 }
@@ -493,10 +559,8 @@ function renderBoard() {
   }
   if (!match) return;
   const {round,role,turn,phase,pieces,clash,result}=match;
-  let tiles=match.tiles;
-  if(phase==='resolved'&&deferredTile){
-    tiles={...tiles};delete tiles[deferredTile];
-  }
+  // Always send the complete server snapshot, including the tile just awarded.
+  const tiles=match.tiles;
   board.contentWindow.postMessage({type:'city-state',state:{round,role,turn,phase,pieces,tiles,clash,result}},location.origin);
 }
 const status = document.querySelector('#board-instructions');
@@ -544,7 +608,7 @@ function renderLobbyCountdown() {
 }
 const staffGuide=document.querySelector('#staff-guide');
 for(const role of Object.values(staff)) {const row=document.createElement('p');row.textContent=role.name+' — '+role.move+'. '+role.kit+'.';staffGuide.append(row);}
-let lastTerritoryDuel=null,deferredTile=null;
+
 function render() {
   const code=seat.marketWord||match.gameId;
   showIdentity(document.querySelector('#menu-identity'),match.role,code);
@@ -604,10 +668,6 @@ function render() {
   if (next === displayed) return;
   displayed = next;
   const phase=match.phase;
-  const duelId=match.round+':'+match.duelCount;
-  if(phase==='territory')lastTerritoryDuel=duelId;
-  const newlyClaimed=lastTerritoryDuel===duelId;
-  deferredTile=phase==='resolved'&&newlyClaimed&&match.tile?.effect?match.tile.col+','+match.tile.row:null;
   const duelCard=cardForMatch(match);
 
   const nextContext=[match.round,match.duelCount,phase,match.role].join(':');
@@ -624,6 +684,7 @@ function render() {
   stage.hidden=onBoard;
   const judgeResumes=phase==='resolved' && match.role==='Judge';
   document.querySelector('#verdict-footer').hidden=!judgeResumes;
+  if(judgeResumes)document.querySelector('#resume-verdict').textContent=match.verdict.winner==='tie'?'Return everyone to the board':'Show the result on the board';
   boardLink.hidden=onBoard || judgeResumes;
   roundAction.hidden=onBoard;
   roundAction.textContent=phase==='ended'?'Match result':'Round activity';
@@ -729,15 +790,6 @@ function render() {
     const note=document.createElement('p');
     note.textContent=(match.verdict.winner==='tie'?'Tie':restaurants[match.verdict.winner].name+' wins')+' · '+match.verdict.reason;
     note.className='verdict-stamp';stage.append(note);
-    if(phase==='resolved' && newlyClaimed && tile?.effect && tile.holder===match.verdict.winner){
-      const scene=document.createElement('canvas');
-      scene.className='market-reveal';
-      scene.width=1000;scene.height=480;
-      scene.setAttribute('aria-label',restaurants[tile.holder].name+' upgrade');
-      stage.prepend(scene);
-      const score=restaurantProgress(match.tiles)[tile.holder];
-      playRestaurantShot(scene,board,score,tile.holder,match.tiles,()=>{});
-    }
     if (phase==='territory') {
       if(match.role===match.verdict.winner) {
         const colour=restaurants[match.role].colour;
@@ -776,6 +828,7 @@ function render() {
         };
       } else stage.insertAdjacentHTML('beforeend','<p>Waiting for the winning player to choose a territory effect.</p>');
     }
+    if(!judge&&phase==='resolved')stage.insertAdjacentHTML('beforeend','<p role="status">Waiting for the Market Critic to bring everyone back to the board.</p>');
     if (judge && phase==='resolved') stage.insertAdjacentHTML('beforeend','<button id="reset">Reset match</button>');
   }
   if(phase==='writing' && judge)stage.querySelector('h2').textContent='Waiting for both responses';
@@ -922,7 +975,7 @@ async function startHostedPolling(current) {
     ]);
     if(generation!==pollingGeneration)return;
     hostedPoller=createAdaptivePoller({
-      transport,
+      transport:{match:(seat,action,opts)=>transport.match(seat,action,{...opts,signal:typeof AbortSignal.any==='function'?AbortSignal.any([opts.signal,AbortSignal.timeout(10000)]):opts.signal})},
       seat:current,
       onState:applyMatchState,
       onError(err) {
@@ -947,6 +1000,7 @@ renderSaved();
 window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==board.contentWindow)return;
   if(event.data?.type==='city-ready'){sendGateSound();renderBoard();}
+  if(event.data?.type==='upgrade-chime'&&event.source===board.contentWindow&&event.origin===location.origin)rewardChime();
   if(event.data?.type==='gate-sound'&&typeof event.data.enabled==='boolean'){
     gateSoundOn=event.data.enabled;
     updateLobbySound();
