@@ -2,7 +2,7 @@ const get=id=>document.getElementById(id);
 const guide=get('lobby-intro'),help=get('match-help');
 get('replay-guide').onclick=()=>{
   document.body.classList.remove('choosing');
-  get('gameplay-preview').play().catch(()=>{});
+  const image=get('gameplay-preview'); image.src=image.dataset.animation;
 };
 get('rules-button').onclick=()=>{
   guide.classList.add('reading');

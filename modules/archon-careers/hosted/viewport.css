@@ -8,7 +8,7 @@ body:not(.seated,.choosing) #lobby{display:flex;flex-direction:column;flex:1 1 0
 body:not(.seated,.choosing) #lobby+.page-controls,main>nav:has(#market-return[hidden]),#lobby-error:empty{display:none}
 #start-film{display:grid;grid-template-rows:auto minmax(0,1fr) auto;flex:1 1 0;min-height:0;margin:0;text-align:center}
 #start-film #intro-film-title{margin:0 0 5px;font-size:clamp(16px,3dvh,24px);line-height:1.15}
-#start-film video{height:100%;min-height:0;min-width:0;object-fit:contain}
+#start-film #gameplay-preview{height:100%;min-height:0;min-width:0;object-fit:contain}
 #start-film #skip-film{justify-self:center;margin:6px 0 0}
 @media(max-height:420px){
   #start-film #intro-film-title{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
@@ -74,12 +74,12 @@ body.playing #stage-area #stage figure canvas{display:block;width:100%;height:au
 body.playing #stage-area #stage[data-phase=resolved]>.tag,
 body.playing #stage-area #stage[data-phase=territory]>.tag,
 body.playing #stage-area #stage[data-phase=territory]>h2+p{display:none}
-body.playing #stage-area #stage[data-phase=writing] video{max-height:27dvh;object-fit:contain}
+body.playing #stage-area #stage[data-phase=writing] .incident-animation{max-height:27dvh;object-fit:contain}
 @media(min-width:780px){
  body.playing #stage-area #stage[data-phase=writing]{display:grid;grid-template-columns:1.1fr 1fr;gap:4px 16px;align-content:start}
  body.playing #stage-area #stage[data-phase=writing]>*{grid-column:2;min-width:0}
  body.playing #stage-area #stage[data-phase=writing]>.scenario{grid-column:1;grid-row:1/9;align-self:start}
- body.playing #stage-area #stage[data-phase=writing] video{max-height:34dvh}
+ body.playing #stage-area #stage[data-phase=writing] .incident-animation{max-height:34dvh}
  body.playing #stage-area #stage[data-phase=writing] textarea{height:22dvh}
  body.playing #stage-area #stage form[data-action=verdict]{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center}
  #stage form[data-action=verdict] label[for=reason]{grid-column:1/3;grid-row:2}
@@ -116,7 +116,7 @@ body.playing #match-help:not([open]){height:fit-content;min-height:0}
  #stage:has(.duel-steps)>h2+p,#stage:has(.duel-steps):not(.action-step)>h3,
  #stage[data-phase=writing]:not(:has(form))>.tag,
  #stage[data-phase=writing]:not(:has(form))>h2+p{display:none!important}
- body.playing #stage-area #stage .scenario video{max-height:22dvh}
+ body.playing #stage-area #stage .scenario .incident-animation{max-height:22dvh}
  body.playing #stage-area #stage .scenario{padding:6px}
  body.playing #stage-area #stage .scenario p{font-size:14px;line-height:1.25}
  body.playing #stage-area #stage .territory-choices{grid-template-columns:1fr;gap:4px}

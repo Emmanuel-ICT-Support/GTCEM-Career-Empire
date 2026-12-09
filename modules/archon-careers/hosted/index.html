@@ -29,7 +29,7 @@ body.seated #start-film{display:none}
 .mode-links a{color:#18403e;background:#ffdc93;border-radius:8px;padding:10px;font-weight:bold;margin-top:6px}
 
 </style>
-<link rel="stylesheet" href="./viewport.css?v=duel7"><script defer src="./viewport.js"></script>
+<link rel="stylesheet" href="./viewport.css?v=gif1"><script defer src="./viewport.js?v=gif1"></script>
 <style>
 body.choosing:not(.seated) #match-bar{display:none}
 body.choosing:not(.seated) #lobby{flex:1 1 auto;position:relative;background:linear-gradient(155deg,#102e36,#081c26);border:1px solid #486568;color:#fff4db;padding:clamp(12px,2vw,26px)}
@@ -119,9 +119,9 @@ body.seated #saved img{max-height:calc(100dvh - 210px)}
  body.choosing #lobby #entry:not([hidden]){grid-template-columns:1fr;grid-template-rows:1fr 1fr auto;gap:5px}
 }
 #market-film{position:relative;min-height:0;overflow:hidden;background:#0b2028 url('./art/rivalry-gate.jpg') center/contain no-repeat}
-#market-film iframe,#market-film video{position:absolute;inset:0;width:100%;height:100%;border:0}
+#market-film iframe,#market-film img{position:absolute;inset:0;width:100%;height:100%;border:0}
 #market-film iframe{pointer-events:none}
-#market-film video{visibility:hidden;z-index:1}
+#market-film img{visibility:hidden;z-index:1}
 body.seated #waiting-identity:has(.critic-launch){border-color:#edbf64;background:linear-gradient(100deg,#102c34,#194344,#102c34);font-size:14px}
 body.seated #waiting-identity:has(.critic-launch) strong{display:inline;font:700 16px system-ui}
 #waiting-identity .critic-launch p{margin:4px auto 8px;font:700 clamp(16px,1.6vw,23px)/1.25 system-ui;color:#fff6dc}
@@ -147,8 +147,8 @@ body:not(.choosing,.seated) #match-bar{display:none}
 <section id="lobby">
   <div id="start-film" aria-labelledby="intro-film-title">
     <h2 id="intro-film-title">Noodle Bar Rivalry</h2>
-    <div id="market-film"><span id="intro-status" role="status">Intro video starting automatically…</span><video id="gameplay-preview" controls muted playsinline preload="none" style="display:block;width:100%;background:#11282d" data-film="./art/market-online-18.mp4" aria-label="How to play Noodle Bar Rivalry, with on-screen instructions"></video><span id="film-caption" hidden></span></div>
-    <div class="mode-links"><strong>3 players · 3 devices</strong><button id="skip-film" type="button">Skip intro – I know how to play</button></div>
+    <div id="market-film"><span id="intro-status" role="status">Loading introduction…</span><img id="gameplay-preview" style="display:block;width:100%;background:#11282d" data-film="./art/market-online-18.gif" alt="How to play Noodle Bar Rivalry, with on-screen instructions"><span id="film-caption" hidden></span></div>
+    <div class="mode-links"><strong>3 players · 3 devices</strong><button id="skip-film" type="button">Choose your seat</button></div>
   </div>
  <button id="replay-guide" type="button">Watch introduction</button> <button id="rules-button" type="button">Game guide</button><h2 id="lobby-title" tabindex="-1">Choose your role</h2>
 <div class="lobby-paths" id="entry">
@@ -201,7 +201,7 @@ body:not(.choosing,.seated) #match-bar{display:none}
 <script type="module">
 import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=market-win-9';
 
-import {incidentFilm} from './incident-film.mjs';
+import {incidentFilm} from './incident-film.mjs?v=gif1';
 
 import {artwork,motifs,motifKeys} from './market-mosaic.mjs';
 import {startingPieces,legalMoves} from './board-rules.mjs?v=night-markets-20261127';
@@ -231,39 +231,21 @@ const film=document.querySelector('#market-film'),caption=document.querySelector
 const clip=gameplayPreview;
 const loadingIntro=document.getElementById('intro-status');
 const filmSource=clip.getAttribute('data-film');
-let filmActive=false,filmRun=0,resumeFilm=false;
-function revealFilm(){
- film.classList.add('revealed');loadingIntro.hidden=true;
-}
-clip.onplaying=revealFilm;
-clip.onerror=()=>{if(filmActive){revealFilm();caption.hidden=false;caption.textContent='Video unavailable. Skip the intro to continue.'}};
+let filmActive=false;
+function revealFilm(){film.classList.add('revealed');loadingIntro.hidden=true;}
+clip.onload=()=>{if(filmActive)revealFilm()};
+clip.onerror=()=>{if(filmActive){revealFilm();caption.hidden=false;caption.textContent='Introduction unavailable. Choose your seat to continue.'}};
 function stopFilm(){
- filmActive=resumeFilm=false;filmRun++;clip.pause();
- if(clip.hasAttribute('src')){clip.removeAttribute('src');clip.load();}
+ filmActive=false;clip.removeAttribute('src');clip.style.visibility='hidden';
  film.classList.remove('revealed');
 }
 function standby(){stopFilm();caption.hidden=true;loadingIntro.hidden=false;}
-async function beginFilm(){
- filmActive=true;
- if(document.hidden){resumeFilm=true;return}
- resumeFilm=false;
- const run=++filmRun;
- if(!clip.hasAttribute('src')){clip.src=filmSource;clip.muted=false;}
- clip.style.visibility='visible';
- try{await clip.play()}catch{
-  if(run!==filmRun)return;
-  clip.muted=true;
-  try{await clip.play()}catch{if(run===filmRun)revealFilm()}
- }
+function beginFilm(explicit=false){
+ filmActive=true;clip.style.visibility='visible';
+ clip.src=motionPreference.matches&&!explicit?'./art/intro-still.jpg':filmSource;
 }
-document.addEventListener('visibilitychange',()=>{
- if(!filmActive)return;
- if(document.hidden){resumeFilm=!clip.paused||!loadingIntro.hidden;filmRun++;clip.pause()}
- else if(resumeFilm)beginFilm();
-});
-clip.onended=()=>{document.querySelector("#skip-film").click();};
 document.querySelector('#replay-guide').addEventListener('click',e=>{
- e.stopImmediatePropagation();document.body.classList.remove('choosing');standby();beginFilm();
+ e.stopImmediatePropagation();document.body.classList.remove('choosing');standby();beginFilm(true);
 },true);
 standby();beginFilm();
 
@@ -273,7 +255,7 @@ document.querySelector('#skip-film').onclick=()=>{
   lobby.scrollTop=0;
   lobbyTitle.focus({preventScroll:true});
 };
-motionPreference.addEventListener('change',event=>{if(event.matches)gameplayPreview.pause();});
+motionPreference.addEventListener('change',event=>{if(filmActive)beginFilm();});
 const lobbyTitle=document.querySelector('#lobby-title');
 const cancelEntry=document.querySelector('#cancel-entry');
 let entering=false;
@@ -297,7 +279,7 @@ function saveSeats(records) {
 function useSeat(value) {
   stopFilm();
   releaseBoard();restoringBoard=false;
-  gameplayPreview.pause();
+
   lobbyIntro.hidden=true;
   document.body.classList.add('seated');
   expiredDraft.hidden=true;
@@ -754,7 +736,7 @@ function render() {
     scenario.querySelector('p').textContent=duelCard.prompt;
     if(phase==='writing'){
       const film=incidentFilm(Number(scenario.dataset.incident), duelCard.title);
-      film.loop=true;
+      
       scenario.prepend(film);
     }
     for(const [title,cues] of [['Initiative hints',duelCard.initiative],['Employability skill hints',duelCard.hints]]){
@@ -874,21 +856,15 @@ function render() {
     const steps=document.createElement('div');
     steps.className='duel-steps';
     const labels={writing:['Incident','Write answer'],review:['Responses','Make the call'],territory:['Verdict','Choose tile']}[phase];
-    const incidentVideo=stage.querySelector('video');
-    let resumeIncident=false;
+    const animation=stage.querySelector('.incident-animation');
+    
     const buttons=labels.map((text,index)=>{
       const button=document.createElement('button');
       button.type='button';button.textContent=text;
       button.onclick=()=>{
         stage.classList.toggle('action-step',index===1);
         buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
-        if(incidentVideo && index===1 && !incidentVideo.paused){
-          resumeIncident=true;
-          incidentVideo.pause();
-        }else if(index===0 && resumeIncident){
-          resumeIncident=false;
-          incidentVideo.play().catch(()=>{});
-        }
+        animation?.setActive(index===0);
         stage.scrollTop=0;
       };
       steps.append(button);
