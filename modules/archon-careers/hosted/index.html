@@ -753,7 +753,9 @@ function render() {
     scenario.querySelector('h3').textContent=duelCard.title;
     scenario.querySelector('p').textContent=duelCard.prompt;
     if(phase==='writing'){
-      scenario.prepend(incidentFilm(Number(scenario.dataset.incident), duelCard.title));
+      const film=incidentFilm(Number(scenario.dataset.incident), duelCard.title);
+      film.loop=true;
+      scenario.prepend(film);
     }
     for(const [title,cues] of [['Initiative hints',duelCard.initiative],['Employability skill hints',duelCard.hints]]){
       const details=document.createElement('details'),summary=document.createElement('summary');
@@ -872,13 +874,21 @@ function render() {
     const steps=document.createElement('div');
     steps.className='duel-steps';
     const labels={writing:['Incident','Write answer'],review:['Responses','Make the call'],territory:['Verdict','Choose tile']}[phase];
+    const incidentVideo=stage.querySelector('video');
+    let resumeIncident=false;
     const buttons=labels.map((text,index)=>{
       const button=document.createElement('button');
       button.type='button';button.textContent=text;
       button.onclick=()=>{
         stage.classList.toggle('action-step',index===1);
         buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
-        if(index===1)stage.querySelector('video')?.pause();
+        if(incidentVideo && index===1 && !incidentVideo.paused){
+          resumeIncident=true;
+          incidentVideo.pause();
+        }else if(index===0 && resumeIncident){
+          resumeIncident=false;
+          incidentVideo.play().catch(()=>{});
+        }
         stage.scrollTop=0;
       };
       steps.append(button);
