@@ -1431,7 +1431,11 @@ function create() {
   canvas.addEventListener('lostpointercapture',endPointer);
   canvas.addEventListener('click', event => {
     if(dragged){dragged=false;return;}
-    if (!open || motion || upgradeShot) return;
+    if (!open || motion) return;
+    if(upgradeShot){
+      endUpgradeShot();
+      return;
+    }
     const bounds=renderer.domElement.getBoundingClientRect();
     pointer.set((event.clientX-bounds.left)/bounds.width*2-1,1-(event.clientY-bounds.top)/bounds.height*2);
     ray.setFromCamera(pointer,camera);
@@ -1782,7 +1786,7 @@ document.addEventListener('visibilitychange',()=>{
 let firstBoardFrame=true;
 function draw(now) {
   if(shared&&document.hidden)return;
-  if(shared&&now-lastFrame<32){frame=requestAnimationFrame(draw);return;}
+  if(shared&&now-lastFrame<(sharedState?.phase==='board'||upgradeShot||opening!==null||motion||finale?.visible?32:160)){frame=requestAnimationFrame(draw);return;}
   const dt=Math.min(.05,Math.max(0,(now-lastFrame)/1000));
   lastFrame=now;
   if(!reduce)for(const piece of pieces)animateRig(piece,motion?.piece===piece,dt);
@@ -2097,7 +2101,13 @@ function syncBoard(state) {
     for(const piece of pieces) {
       const next=state.pieces.find(item=>item.id===piece.id);
       piece.root.visible=!!next;
-      if(!next||piece===motion?.piece||next.col===piece.col&&next.row===piece.row)continue;
+      if(!next)continue;
+      if(piece===motion?.piece){
+        if(next.col===motion.col&&next.row===motion.row)continue;
+        motion=null;
+        piece.root.position.set(piece.col-3.5,.025,piece.row-3.5);
+      }
+      if(next.col===piece.col&&next.row===piece.row)continue;
       if(open&&!motion) {
         piece.body.rotation.y=Math.atan2(next.col-piece.col,next.row-piece.row);
         motion={start:performance.now(),piece,col:next.col,row:next.row};

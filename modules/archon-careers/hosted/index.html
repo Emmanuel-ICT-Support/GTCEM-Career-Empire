@@ -197,7 +197,7 @@ body:not(.choosing,.seated) #match-bar{display:none}
 <li>The adjudicator records the verdict and explains why. After a decisive duel, the winner chooses an available territory effect when prompted. Select a marked square to read its rule.</li>
 <li>Claim four territories to become Market Favourite and win. You also win if only your opponent runs out of legal moves. If neither side can move, the match is drawn.</li>
 <li>Both teams start with the same staff and moves. Territory effects add to or restrict those moves.</li>
-</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" data-src="./preview.html?match&v=market-win-9" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
+</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" data-src="./preview.html?match&v=move-11" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
 <script type="module">
 import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=market-win-9';
 
@@ -683,7 +683,8 @@ function render() {
   if(phase==='resolved' && match.verdict.winner!=='tie'){
     document.body.classList.remove('duel-open');
     stage.replaceChildren();
-    status.textContent='Revealing the territory…';
+    roundAction.hidden=true;
+    status.textContent='Resuming play with the Market Critic…';
     return;
   }
   if(phase==='ended') {
@@ -891,6 +892,23 @@ function terminalHostedState(status) {
   if(status===410)return {unavailable:true,expired:true};
   if([401,403,404].includes(status))return {unavailable:true};
 }
+async function sendRoomAction(transport,current,action,attemptId,signal){
+  const controller=new AbortController();
+  const cancel=()=>controller.abort();
+  signal.addEventListener('abort',cancel,{once:true});
+  const timeout=setTimeout(cancel,10000);
+  try{
+    if(signal.aborted)cancel();
+    return await transport.match(current,action,{attemptId,signal:controller.signal});
+  }catch(err){
+    if(controller.signal.aborted&&!signal.aborted)
+      throw Error('Connection delayed. Checking the current game…');
+    throw err;
+  }finally{
+    clearTimeout(timeout);
+    signal.removeEventListener('abort',cancel);
+  }
+}
 const hostedActionAttempts=new WeakMap();
 const client=createMatchClient({
   async request(current,action,signal) {
@@ -903,7 +921,7 @@ const client=createMatchClient({
         hostedActionAttempts.set(current,attempt);
       }
       try {
-        const state=await transport.match(current,action,{attemptId:action ? attempt.id : undefined,signal});
+        const state=await sendRoomAction(transport,current,action,attempt?.id,signal);
         if(action)hostedActionAttempts.delete(current);
         return state;
       } catch(error) {
@@ -973,6 +991,7 @@ function applyMatchState(state) {
     return;
   }
   const previous=match;
+  error.textContent='';
   match=marketOutcome(state);
   if(match.phase!=='ended')clearTimeout(finishTimer);
   const celebrate=match.result?.marketFavourite && previous?.round===match.round &&
@@ -1014,7 +1033,17 @@ async function startHostedPolling(current) {
     ]);
     if(generation!==pollingGeneration)return;
     hostedPoller=createAdaptivePoller({
-      transport:{match:(seat,action,opts)=>transport.match(seat,action,{...opts,signal:typeof AbortSignal.any==='function'?AbortSignal.any([opts.signal,AbortSignal.timeout(10000)]):opts.signal})},
+      maxIdleDelay:2000,
+      transport:{match:async (current,action,opts)=>{
+        const signal=typeof AbortSignal.any==='function'?AbortSignal.any([opts.signal,AbortSignal.timeout(10000)]):opts.signal;
+        const response=await transport.match(current,action,{...opts,signal});
+        if(!signal.aborted && response.unchanged && match?.phase==='board' && status.textContent.startsWith('Move unconfirmed')){
+          status.textContent='Your turn. Choose a highlighted square to retry.';
+          error.textContent='';
+          renderBoard();
+        }
+        return response;
+      }},
       seat:current,
       onState:applyMatchState,
       onError(err) {
@@ -1047,7 +1076,15 @@ window.addEventListener('message',event=>{
   }
   if(event.data?.type==='city-move'&&match?.phase==='board') {
     const {piece,col,row,round}=event.data;
-    update({type:'move',piece,col,row,round});
+    if(actionBusy || round!==match.round || match.role!==match.turn)return;
+    const before=match;
+    status.textContent='Confirming your move…';
+    Promise.resolve(update({type:'move',piece,col,row,round})).then(()=>{
+      if(match===before){
+        status.textContent='Move unconfirmed. Checking the board…';
+        hostedPoller?.nudge();
+      }
+    });
   }
 });
 stage.addEventListener('submit',e=>{
