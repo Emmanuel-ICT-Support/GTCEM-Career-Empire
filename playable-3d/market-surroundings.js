@@ -48,9 +48,6 @@ export function marketSurroundings(scene,obstacles,campusPalette,campusGrass){
  for(const x of [5.2,10.8])for(const z of [-6.5,-3.5])box(x,1.7,z,.12,3.4,.12,p.blue);
  box(8,3.43,-5,6.1,.13,3.9,p.timber);box(8,3.26,-3.03,6.1,.24,.1,p.blue);
  plaque('THE LATE SHIFT  /  LIVE MUSIC',8,3.25,-2.965,4.7,.33);
- // Visible, grounded entrance sign and garden beds use the established planting kit.
- for(const x of [-4.3,4.3])box(x,1.8,10.8,.16,3.6,.16,p.blue);
- box(0,3.5,10.8,8.9,.16,.22,p.timber);plaque('LIVE MUSIC & NIGHT MARKETS',0,3.48,10.94,7.6,.5);
  const beds=[[-10,9,2.2,3],[-10,-10,2.2,3],[10,-10,2.2,3]];
  for(const [x,z,w,d]of beds){planter(architecture,x,z,w,d,p);obstacles.push({x,z,w:w+.1,d:d+.1});}
  const planted=new THREE.Group();planted.name='Campus native market gardens';

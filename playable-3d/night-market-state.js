@@ -53,6 +53,14 @@ export function applyEvent(previous,type){
   }
   if(['propose-sign','propose-helper','place-counter','place-path','assign-helper','test','review','sign-hidden','sign-clear','helper','buy'].includes(kind))return previous;
  }
+ if(typeof type==='string'&&type.startsWith('gig:')){
+  if(s.revision!==3||s.accepted||s.paid||s.events.includes(type)||s.events.length>=256)return previous;
+  const key=type.slice(4), done=k=>s.events.includes('gig:'+k);
+  const needs={checked:'three',phone:'three',band:'three',breakPhone:'three',breakBand:'three',start:null,one:'start',two:'one',three:'two',ask:'one',sam:'one',help:'sam',stock:'two',training:'three',hint:'one',watch:'one',report:'one',proposal:'report',routine:'three',trial:'three'};
+  if(!Object.hasOwn(needs,key)||(needs[key]&&!done(needs[key]))||(key==='trial'&&!done('proposal')))return previous;
+  if(key==='trial'||key==='routine'){s.accepted=true;s.observed=done('watch');}
+  s.events.push(type);return s;
+ }
  switch(type){
  case 'research-review':if(s.researchReviewed)return previous;s.researchReviewed=true;break;
  case 'research-fee':if(!s.researchReviewed||s.researchPaid)return previous;s.researchPaid=true;s.wallet+=VALUES.research;break;
@@ -76,7 +84,7 @@ export function applyEvent(previous,type){
  case 'sign-hidden':if(s.revision===2)return previous;if(!s.accepted||s.solution||s.attempted)return previous;s.attempted=true;break;
  case 'sign-clear':if(s.revision===2)return previous;if(!s.accepted||s.solution)return previous;s.solution='sign';badge('clarity');if(s.attempted)badge('adapting');break;
  case 'helper':if(s.revision===2)return previous;if(!s.accepted||s.solution)return previous;s.solution='helper';badge('teamwork');if(s.attempted)badge('adapting');break;
- case 'pay':if(s.paid||(s.revision===3?(!s.reviewed||!s.consolidated):(!s.solution||(s.revision===2&&!s.reviewed))))return previous;s.paid=true;s.wallet+=VALUES.gross-VALUES.tax;s.tax=VALUES.tax;if(s.revision>=2)s.pass=true;break;
+ case 'pay':if(s.paid||(s.revision===3?(!s.events.includes('gig:routine')&&(!s.reviewed||!s.consolidated)):(!s.solution||(s.revision===2&&!s.reviewed))))return previous;s.paid=true;s.wallet+=VALUES.gross-VALUES.tax;s.tax=VALUES.tax;if(s.revision>=2)s.pass=true;break;
  case 'buy':if(!s.paid||s.keepsake||s.wallet<VALUES.keepsake)return previous;s.keepsake=true;s.wallet-=VALUES.keepsake;break;
  case 'save':if((!s.paid&&!s.researchPaid)||s.wallet<VALUES.save)return previous;s.wallet-=VALUES.save;s.savings+=VALUES.save;break;
  case 'withdraw':if(s.savings<VALUES.save)return previous;s.savings-=VALUES.save;s.wallet+=VALUES.save;break;
@@ -118,3 +126,4 @@ export function createPracticeStore(storage){
 
 // Existing Administration progression follows the first paid gig, not purchases.
 export const marketComplete = s => s.paid === true;
+
