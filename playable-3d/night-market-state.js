@@ -56,7 +56,9 @@ export function applyEvent(previous,type){
  if(typeof type==='string'&&type.startsWith('gig:')){
   if(s.revision!==3||s.accepted||s.paid||s.events.includes(type)||s.events.length>=256)return previous;
   const key=type.slice(4), done=k=>s.events.includes('gig:'+k);
-  const needs={checked:'three',phone:'three',band:'three',breakPhone:'three',breakBand:'three',start:null,one:'start',two:'one',three:'two',ask:'one',sam:'one',help:'sam',stock:'two',training:'three',hint:'one',watch:'one',report:'one',proposal:'report',routine:'three',trial:'three'};
+  const needs={customerBusy:'one',customerRefer:'one',customerOffer:'one',customerChecked:'customerOffer',customerAnswer:'customerChecked',checked:'three',phone:'three',band:'three',breakPhone:'three',breakBand:'three',start:null,one:'start',two:'one',three:'two',ask:'one',sam:'one',help:'sam',stock:'two',training:'three',hint:'one',watch:'one',report:'one',proposal:'report',routine:'three',trial:'three'};
+  const replies=['customerBusy','customerRefer','customerOffer'];
+  if(replies.includes(key)&&replies.some(done))return previous;
   if(!Object.hasOwn(needs,key)||(needs[key]&&!done(needs[key]))||(key==='trial'&&!done('proposal')))return previous;
   if(key==='trial'||key==='routine'){s.accepted=true;s.observed=done('watch');}
   s.events.push(type);return s;
