@@ -174,29 +174,33 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   }
   if(n)choices.push(['Look around the stall',lookAround]);
   if(n===3&&did('proposal'))choices.unshift(['Run the agreed trial',trialShift]);
-  show('Juniper’s Kitchen · '+n+' of 3 tables',scene[n],choices,did('proposal')?'Mara has agreed to a trial once the tables are ready.':'');
+  show('Juniper’s Kitchen · '+n+' of 3 tables',scene[n],choices,did('proposal')?(n===3?'The tables are ready. You can try the agreed change at the workbench.':'Mara has agreed to a trial once the tables are ready.'):'');
  }
- function pauseAt(k){return act(k,()=>show(k==='band'?'By the stage':'A few messages later',k==='band'?'Halfway through the song, Sam comes looking for you. “Mara wasn’t sure if the tables were ready.”':'You look up. Mara is checking each table herself. “I wasn’t sure where you’d got to.”',[['Head back and check in',act('checked',checkIn)],['Return to the tables',tables]]));}
+ function returnToShift(unfinishedLabel='Back to the tables'){
+  if(did('three'))return ['Check in with Mara',act('checked',checkIn)];
+  return [unfinishedLabel,tables];
+ }
+ function pauseAt(k){return act(k,()=>show(k==='band'?'By the stage':'A few messages later',k==='band'?'Halfway through the song, Sam comes looking for you. “Mara wasn’t sure if the tables were ready.”':'You look up. Mara is checking each table herself. “I wasn’t sure where you’d got to.”',[['Head back and check in',act('checked',checkIn)],['Look around the stall',lookAround]]));}
  function askWaitingCustomer(){act('ask',()=>show('Customer','“My phone says it’s ready, but I can’t see where to collect it.”',[['Back to the stall',lookAround]]))();}
- function offerSamHelp(){act('sam',()=>show('Sam','“I’m packing the orders. Could you sort the spare bags by size when you have a moment?”',[['Sort the bags with Sam',act('help',()=>show('Sam','“Thanks. I can keep packing while you do that.”',[['Back to the tables',tables]]))],['Finish the tables first',tables]]))();}
+ function offerSamHelp(){if(did('help'))return show('Sam','“Thanks for sorting those bags. I’ve got what I need for the next orders.”',[returnToShift()]);act('sam',()=>show('Sam','“I’m packing the orders. Could you sort the spare bags by size when you have a moment?”',[['Sort the bags with Sam',act('help',()=>show('Sam','“Thanks. I can keep packing while you do that.”',[returnToShift()]))],returnToShift('Finish the tables first')]))();}
  function lookAround(){
   const a=[];
   if(!did('ask'))a.push(['Talk to the customer',askWaitingCustomer]);
   if(!did('help'))a.push(['Check in with Sam',offerSamHelp]);
-  if(did('two')&&!did('stock'))a.push(['Mention the bags to Mara',act('stock',()=>show('Mara','“Only two left? Thanks for catching that. I’ll grab another bundle before we run out.”',[['Back to the tables',tables]]))]);
-  a.push(['Watch the queue',act('watch',beginObservation)],['Talk to Mara about the queue',reportQueue],['Back to the tables',tables]);
+  if(did('two')&&!did('stock'))a.push(['Mention the bags to Mara',act('stock',()=>show('Mara','“Only two left? Thanks for catching that. I’ll grab another bundle before we run out.”',[returnToShift()]))]);
+  a.push(['Watch the queue',act('watch',beginObservation)],['Talk to Mara about the queue',reportQueue],returnToShift());
   show('At the counter','The order bell rings. A row of sealed bags sits at the side of the stall.',a);
  }
  function reportQueue(){
   const report=act('report',()=>show('Mara','“What would you try?”',[
    ['Show people where to collect before they join the line',agree],
    ['Try a greeter and check whether packing falls behind',agree],
-   ['Find out more first',lookAround],['Back to the tables',tables]]));
-  function agree(){act('proposal',()=>show('Mara','“Let’s try it once the tables are ready. Use the workbench to set up your idea and check what happens to the next six orders.”',[[did('three')?'Go to the workbench':'Finish the tables',did('three')?trialShift:tables],['Back to the tables',tables]]))();}
+   ['Find out more first',lookAround],returnToShift()]));
+  function agree(){act('proposal',()=>show('Mara',did('three')?'“The tables are ready. Thanks! Let’s try your idea at the workbench and see what happens with the next six orders.”':'“Let’s try it once the tables are ready. Then use the workbench to test your idea with the next six orders.”',[[did('three')?'Go to the workbench':'Finish the tables',did('three')?trialShift:tables],returnToShift()]))();}
   show('Mara · What did you notice?','“I’ve been packing orders. What’s happening out there?”',[
    ['People who paid are still queuing',report],['Customers can’t find pickup',report],
-   ['Not much. Everyone’s just lining up for their food.',act('hint',()=>show('Mara','“Looks like a normal queue, doesn’t it? Follow someone who’s already paid by phone. Which queue do they join?”',[['Watch again',act('watch',beginObservation)],['Back to the tables',tables]]))],
-   ['Keep working',tables]]);
+   ['Not much. Everyone’s just lining up for their food.',act('hint',()=>show('Mara','“Looks like a normal queue, doesn’t it? Follow someone who’s already paid by phone. Which queue do they join?”',[['Watch again',act('watch',beginObservation)],returnToShift()]))],
+   returnToShift('Keep working')]);
  }
  function trialShift(){act('trial',()=>walkTo('bench'))();}
  function breakScene(band){show(band?'A song by the river':'A moment to yourself',band?'You catch the last chorus by the stage. Mara has the tables covered.':'You reply to your messages while Mara covers the tables.',[['Return to Mara',checkIn]]);}
