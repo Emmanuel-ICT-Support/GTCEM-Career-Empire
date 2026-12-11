@@ -217,6 +217,7 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
  }
  function routineReview(){show('End of shift · What did you notice?',gigSummary(),store.state.paid?[['Back to the market',close]]:[['Collect $18 and crew pass',()=>{if(commit('pay','Shift paid.'))shiftComplete();else journal();}]],'Taking initiative can mean noticing a need and choosing a useful next step. Checking priorities counts too.');}
  function welcomeToJuniper(){
+  if(queueCleared(store.state))return finishQueueShift();
   if(did("routine"))return routineReview();if(did("start")&&!store.state.accepted)return tables();
   const resume=store.state.accepted;
   show('Welcome to the Night Markets',resume?'Welcome back to Juniper’s Kitchen. Your shift progress is saved.':'Mara runs Juniper’s Kitchen on the Perth waterfront. It’s the dinner rush. Meet Mara at the green counter for your first shift.',[[resume?'Return to the market':'Walk to Mara',()=>{
@@ -277,6 +278,7 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
  function quietActions(items){const details=document.createElement('details');details.className='market-teaching-resources';const summary=document.createElement('summary');summary.textContent='Optional help & resources';details.append(summary);for(const [label,action]of items){const button=document.createElement('button');button.textContent=label;button.onclick=action;details.append(button);}dialog.querySelector('.market-choices').after(details);}
  function maraIntro(){return store.state.accepted?agencyMara():tables();}
  function agencyMara(){
+  if(queueCleared(store.state))return finishQueueShift();
   if(did("routine"))return routineReview();
   const s=store.state;
   if(!s.accepted)return maraIntro();
@@ -286,6 +288,7 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   return consolidation();
  }
  function agencySetup(){
+  if(queueCleared(store.state))return finishQueueShift();
   if(did('routine'))return routineReview();
   const s=store.state;
   if(!s.accepted&&s.revision===3)return tables();if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workplace boundaries first.');
@@ -322,13 +325,45 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   const s=store.state;if(!s.accepted||s.paid||s.tested||s.trials.length>=12||testing>0||watching>0)return;
   arrangementReady=false;close();testing=.01;customerProgress=0;sync();announce('Test started: watch where the six customers go.');
  }
+ function queueCleared(state){
+  const result=state.trials.at(-1)?.outcome;
+  return state.tested && result?.pickup===4 && result.ordering===2 && result.packed===6;
+ }
+ function finishQueueShift(){
+  const state=store.state;
+  if(publicAdminReview)return show('Job done · Queue cleared','All six orders are ready. Practice rewards appear on the student shift.');
+  if(!state.paid){
+   if(!state.reviewed && !commit('inspect-trial','Queue result saved.'))return journal();
+   if(!store.state.consolidated && !commit('consolidate','Shift summary saved.'))return journal();
+   if(!commit('pay','Practice wages and crew pass awarded.'))return journal();
+  }
+  const evidence=new Set(state.initiativeEvidence.map(entry=>entry.action));
+  const achievements=[
+   [true,'Improving work practices','Your setup got four phone customers to pickup and two walk-ups to ordering, with all six bags ready.'],
+   [did('stock')||evidence.has('stock')||did('ask'),'Being proactive',did('stock')||evidence.has('stock')?'You flagged the shortage before the next rush.':'You checked what a waiting customer needed.'],
+   [did('proposal')||did('report')||evidence.has('sign'),'Vocalising your opinions','You spoke to Mara about improving the queue.'],
+   [did('help')||evidence.has('help'),'Helping fellow workers','You helped Sam sort the bags so packing could continue.'],
+   [did('training')||evidence.has('training'),'Seeking more responsibilities','You asked Mara to teach you another duty.']
+  ];
+  show('Job done · Well done!','Mara: “Look at that. Everyone found the right counter and every order was ready. Thanks for seeing it through.”',[['Finish shift and explore',close],['Visit Reception',()=>visitDistrict(2)]]);
+  celebrate(dialog,'$18 earned · Crew pass awarded','$20 gross less $2 community tax · Practice wallet '+money(store.state.wallet));
+  const summary=document.createElement('section');
+  const heading=document.createElement('h3');heading.textContent='How you showed initiative';summary.append(heading);
+  const list=document.createElement('ul');
+  for(const [earned,behaviour,example] of achievements){
+   if(!earned)continue;
+   const item=document.createElement('li'),title=document.createElement('strong');
+   title.textContent=behaviour+'. ';item.append(title,example);list.append(item);
+  }
+  summary.append(list);dialog.querySelector('.market-choices').before(summary);
+ }
  function trialResults(){
   const s=store.state,t=s.trials.at(-1);if(!t)return agencySetup();
   const {pickup,ordering,packed}=t.outcome;
-  const perfect=pickup===4&&ordering===2&&packed===6;
+  if(queueCleared(s))return finishQueueShift();
   const response=pickup<4?'“I still can’t see where to pick up my order.”':ordering<2?'“I found pickup, but where can I order?”':packed<6?'Sam: “We’re still packing the last bags!”':'“Straight to pickup. Thanks!”';
   const inspect=()=>t.inspected||commit('inspect-trial','Trial checked.');
-  show(perfect?'You cleared the queue!':'What changed?',response,[
+  show('What changed?',response,[
    ['Return to the market',()=>{if(inspect()){walkTo('mara');}else journal();}],
    ...(s.trials.length<12?[['Try another idea',()=>{if(inspect())agencySetup();else journal();}]]:[])
   ],'Your pay stays the same, even if you try again.');
