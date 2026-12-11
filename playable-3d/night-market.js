@@ -5,7 +5,7 @@ import {createMarketLearningRoutes} from './market-learning-routes.mjs?v=notes-w
 import {createMarketWelcome} from './market-welcome.mjs?v=juniper-walk-20261207';
 import {createMarketTeaching,appendMarketShiftProgress} from './market-teaching.mjs?v=juniper-walk-20261207';
 import {initiativeProgress} from './initiative-progress.mjs?v=initiative-arcade-20261014';
-import {createInitiativeLearning,INITIATIVE_BEHAVIOURS} from './market-initiative.mjs?v=juniper-walk-20261207';
+import {createInitiativeLearning,INITIATIVE_BEHAVIOURS,INITIATIVE_ACTIONS,RECALL_CASES} from './market-initiative.mjs?v=juniper-walk-20261207';
 import {administrationAvailable} from './admin-preview.mjs?v=admin-preview-20261013';
 import {arrangementChoices,canTryArrangement,applyArrangement,showSignPosition} from './market-arrangement.mjs?v=market-arrangement-20261012';
 import {inAdministration,nearestInteraction} from './administration-flow.js?v=market-admin-20261012';
@@ -167,22 +167,89 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   proposal:['Identifying ways to improve current work practices','You suggested a change for the next group of customers.'],
   training:['Seeking more responsibilities','You asked to learn another part of the job.']
  };
- let feedbackTimer;
+ const trackerStyles=document.createElement('style');
+ trackerStyles.textContent=`
+ .juniper-log{position:relative;width:fit-content;max-width:100%;font:14px/1.4 system-ui;color:#f9f4e8}
+ .juniper-log summary{cursor:pointer;display:flex;align-items:center;gap:7px;padding:5px 10px;background:#183d39;border-radius:20px;font-weight:600}
+ .juniper-log i{width:9px;height:9px;border-radius:50%;background:#9aaba7;border:1px solid #d7e1db}
+ .juniper-log i.earned{background:#f6be54;border-color:#ffe3a7}
+ .juniper-log ol{background:#163a36;padding:10px 14px;margin:5px 0;list-style:none;border-radius:9px;max-height:42dvh;overflow:auto}
+ .juniper-log li{color:#c0cdc8;padding:5px 0;border-bottom:1px solid #42615a}
+ .juniper-log li.earned strong{color:#ffdc8e}.juniper-log li small{display:block}
+ #market-dialog.juniper-talk{box-sizing:border-box;position:fixed;inset:auto auto 12px 12px;margin:0;width:min(480px,calc(100vw - 24px));max-height:50dvh;padding:12px 16px;border-radius:10px;background:#faf5eaf5}
+ #market-dialog.juniper-talk::backdrop{background:transparent}
+ #market-dialog.juniper-talk h2{font:600 19px/1.2 system-ui;margin:0 0 4px}
+ #market-dialog.juniper-talk .market-kicker{display:none}
+ #market-dialog.juniper-talk p{font:15px/1.35 system-ui;margin:5px 0}
+ #market-dialog.juniper-talk .market-choices{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+ #market-dialog.juniper-talk .market-choices button,#market-dialog.juniper-talk .market-close{width:auto;min-height:32px;padding:4px 9px;font:600 14px/1.25 system-ui}
+ #market-dialog.juniper-talk .market-close{margin:0;background:transparent;color:#284b43}
+ `;
+ document.head.append(trackerStyles);
+ const actionIndex={ask:0,stock:0,proposal:1,report:2,help:3,training:4};
+ const archiveKey='ce-juniper-practice-history-v1';
+ function practiceTotals(state){
+  const totals=INITIATIVE_BEHAVIOURS.map(()=>({applied:0,attempts:0,correct:0}));
+  for(const event of state.events){
+   if(typeof event==='string'&&event.startsWith('gig:')){
+    const index=actionIndex[event.slice(4)];
+    if(index!==undefined)totals[index].applied++;
+   }
+  }
+  for(const event of state.initiativeEvidence){
+   const action=INITIATIVE_ACTIONS[event.action];
+   if(!action)continue;
+   totals[action.behaviour].applied++;
+   if(action.also!==undefined)totals[action.also].applied++;
+  }
+  for(const result of state.initiativeRecognition){
+   const card=RECALL_CASES[result.question];
+   if(!card)continue;
+   totals[card.answer].attempts++;
+   if(result.correct)totals[card.answer].correct++;
+  }
+  return totals;
+ }
+ function history(){
+  try{return JSON.parse(storage.getItem(archiveKey)||'null')}catch{return null}
+ }
+ function combinedTotals(state){
+  const totals=practiceTotals(state),past=history();
+  totals.forEach((row,i)=>{for(const key of Object.keys(row))row[key]+=Number(past?.[i]?.[key])||0});
+  return totals;
+ }
+ function restartWithHistory(){
+  const totals=combinedTotals(store.state);
+  if(!store.reset())return false;
+  try{storage.setItem(archiveKey,JSON.stringify(totals))}catch{announce('Earlier practice counts could not be saved.')}
+  return true;
+ }
+ function createTracker(){
+  const detail=document.createElement('details');detail.className='juniper-log';
+  const summary=document.createElement('summary');detail.append(summary);
+  const list=document.createElement('ol');detail.append(list);
+  return detail;
+ }
+ const tracker=createTracker();hud.append(tracker);
+ function drawTracker(detail){
+  const counts=combinedTotals(store.state),summary=detail.firstChild,list=detail.lastChild;
+  list.replaceChildren();summary.textContent='Initiative log';
+  counts.forEach(({applied,attempts,correct},i)=>{
+   const earned=applied>0,dot=document.createElement('i');dot.classList.toggle('earned',earned);dot.setAttribute('aria-hidden','true');summary.append(dot);
+   const li=document.createElement('li'),name=document.createElement('strong'),numbers=document.createElement('small');
+   name.textContent=INITIATIVE_BEHAVIOURS[i].term;
+   numbers.textContent='Shift actions: '+applied+' · Crew Recall: '+correct+' correct from '+attempts;
+   li.classList.toggle('earned',earned);li.append(name,numbers);list.append(li);
+  });
+  summary.setAttribute('aria-label','Initiative log, '+counts.filter(row=>row.applied).length+' of 5 behaviours demonstrated. Open for practice counts.');
+ }
  function recogniseDecision(key){
-  const evidence=shiftFeedback[key];
-  if(!evidence)return;
-  document.getElementById('juniper-decision-feedback')?.remove();
-  clearTimeout(feedbackTimer);
-  const note=document.createElement('aside');
-  note.id='juniper-decision-feedback';
-  note.setAttribute('role','status');
-  note.style.cssText='padding:12px 16px;margin:8px 0;border-left:4px solid #efbc64;background:#15443e;color:white;border-radius:8px;font:16px/1.4 system-ui;pointer-events:none';
-  const title=document.createElement('strong');
-  title.textContent='How you showed initiative · '+evidence[0];
-  note.append(title,document.createElement('br'),evidence[1]);
-  if(dialog.open)dialog.querySelector('.market-choices').before(note);
-  else hud.prepend(note);
-  feedbackTimer=setTimeout(()=>note.remove(),6500);
+  if(!shiftFeedback[key])return;
+  const detail=dialog.open?(dialog.querySelector('.juniper-log')||createTracker()):tracker;
+  if(dialog.open&&!detail.isConnected)dialog.append(detail);
+  drawTracker(detail);
+  detail.firstChild.setAttribute('role','status');
+  detail.firstChild.prepend(document.createTextNode(shiftFeedback[key][0]+' +1 · '));
  }
  function act(k,next){
   return ()=>{
@@ -316,6 +383,7 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
  dialog.addEventListener('close',()=>document.getElementById('scene').focus());
  dialog.addEventListener('cancel',()=>{clearTimeout(introTimer);const restore=observationHold;observationHold=false;if(restore)sync();onClose();});
  function show(title,body,choices=[],extra=''){if(chapterPlayback)endPreview();
+  dialog.classList.toggle('juniper-talk',/^(Mara(?:$| ·)|Sam$|Customer$|A customer stops|At the green counter|A song by the river|A moment to yourself)/.test(title));
   clearTimeout(introTimer);introTimer=null;onPause();dialog.classList.remove('market-intro','market-arcade','market-teaching','market-entrance');delete dialog.dataset.marketTeachingStage;dialog.replaceChildren();const eyebrow=document.createElement('div');eyebrow.className='market-kicker';eyebrow.textContent=publicAdminReview?'PUBLIC ADMIN PREVIEW / NOT SAVED':'NIGHT MARKETS / PRACTICE';dialog.append(eyebrow);
   const h=document.createElement('h2');h.id='market-dialog-title';h.textContent=title;dialog.append(h);
   const p=document.createElement('p');p.className='market-body';p.textContent=body;dialog.append(p);if(title==='Mara’s roster and order record'){const figure=document.createElement('figure');figure.className='market-record-author';const portrait=document.createElement('img');portrait.src=new URL('./assets/community-cast-20260927/mara-portrait.png',import.meta.url).href;portrait.alt='Mara, Juniper’s Kitchen owner and record author';portrait.width=portrait.height=112;const caption=document.createElement('figcaption');caption.textContent='Mara · Juniper’s Kitchen';figure.append(portrait,caption);p.before(figure);}
@@ -323,6 +391,9 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   const actions=document.createElement('div');actions.className='market-choices';dialog.append(actions);
   for(const [text,action,disabled]of choices){const b=document.createElement('button');b.textContent=text;b.disabled=Boolean(disabled);b.onclick=action;actions.append(b);}
   const leave=document.createElement('button');leave.className='market-close';leave.textContent='Back to the market';leave.onclick=close;dialog.append(leave);
+  if(dialog.classList.contains('juniper-talk')||title==='Job done · Well done!'){
+   const log=createTracker();drawTracker(log);dialog.append(log);
+  }
   if(!dialog.open)dialog.showModal();
   (actions.querySelector('button:not(:disabled)')||leave).focus();
  }
@@ -583,7 +654,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
  function stopMusic(){if(music){clearInterval(music.timer);music.ctx.close();music=null;}}
  function startMusic(){try{const ctx=new (window.AudioContext||window.webkitAudioContext)(),notes=[220,261.63,329.63,293.66,261.63,196,220,0];let n=0;const play=()=>{const f=notes[n++%notes.length];if(!f)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(.035,ctx.currentTime+.025);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.45);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.5);};ctx.resume();play();music={ctx,timer:setInterval(play,500)};}catch{announce('Sound is unavailable. The market remains playable.');}}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMusic();});
- const restartPractice=()=>show('Start a fresh market visit?','This clears only this market practice: shift, money, badges, lantern and crew pass. Your character, outfit, portfolio and the original shop are untouched.',[['Yes, restart this practice',()=>{if(store.reset()){arrangementReady=false;customerProgress=0;watching=0;testing=0;openingObserved=false;noteDraft=null;sync();announce('Fresh practice started. Meet Mara at Juniper’s Kitchen.');close();}else journal();}]]);
+ const restartPractice=()=>show('Start a fresh market visit?','This clears only this market practice: shift, money, badges, lantern and crew pass. Your character, outfit, portfolio and the original shop are untouched.',[['Yes, restart this practice',()=>{if(restartWithHistory()){arrangementReady=false;customerProgress=0;watching=0;testing=0;openingObserved=false;noteDraft=null;sync();announce('Fresh practice started. Meet Mara at Juniper’s Kitchen.');close();}else journal();}]]);
  let openingChapters=null,chapterModule=null,chapterAttempts=0,chapterPlayback=null;
  let district=null,districtModule=null,districtAttempts=0,districtVisit=0,activeDistrict=false,receptionSeen=false,noraStarted=false,districtWeek=2,lastPlan=null,lastApplication=null;
  const districtRoute=document.createElement('button');districtRoute.id='market-district-route';districtRoute.textContent='Office / places';districtRoute.hidden=true;hud.append(districtRoute);
@@ -701,6 +772,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   if(chapterPlayback)endPreview();clearTimeout(introTimer);introTimer=null;onPause();
   const choices=initiativeChoices({welcome:showInitiativeEntrance,mara:()=>showInitiativeEntrance('mara')});
   dialog.classList.remove('market-intro','market-arcade','market-teaching','market-packing');dialog.classList.add('market-entrance');delete dialog.dataset.marketTeachingStage;delete dialog.dataset.customerConversation;
+  dialog.classList.remove('juniper-talk');
   const title=mountMarketEntrance(dialog,{routes:choices.byId,onClose:close,portfolioHref:choices.byId.portfolioHref,stage,onBack:()=>showInitiativeEntrance(),onStart:continueToMara});if(!dialog.open)dialog.showModal();dialog.scrollTop=0;title.focus({preventScroll:true});
  }
  function journal(){
@@ -721,6 +793,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
  }
  hud.querySelector('#market-reception').onclick=()=>visitDistrict(2);hud.querySelector('#market-replay').onclick=restartPractice;hud.querySelector('#market-journal').onclick=journal;hud.querySelector('#market-exit').onclick=onExit;
  function sync(){
+  drawTracker(tracker);
   const filled=tableKeys.filter(did).length;
   dining.forEach((d,i)=>{
    d.napkins.visible=did(tableKeys[i]);
