@@ -21,7 +21,7 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
  const publicAdminReview=adminReview===true,reviewMode=publicAdminReview||new URLSearchParams(location.search).get('market-review')==='1';
  const reviewData=new Map();
  if(reviewMode)storage={getItem:k=>reviewData.get(k)??null,setItem:(k,v)=>reviewData.set(k,v),removeItem:k=>reviewData.delete(k)};
- const store=createPracticeStore(storage),scene=new THREE.Scene();const canVisitAdministration=()=>administrationAvailable(store.state,publicAdminReview);let celebrationTime=0;
+ const store=createPracticeStore(storage),scene=new THREE.Scene();const canVisitAdministration=()=>publicAdminReview&&administrationAvailable(store.state,publicAdminReview);let celebrationTime=0;
  scene.background=new THREE.Color('#db9c83');scene.fog=new THREE.Fog('#db9c83',24,58);
  scene.add(new THREE.HemisphereLight('#ffdcc2','#967787',1.32));
  const sun=new THREE.DirectionalLight('#ffcc99',2.35);sun.position.set(-16,24,18);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:70});sun.shadow.normalBias=.035;scene.add(sun);
@@ -350,8 +350,12 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   const taken=Object.entries(actions).filter(([k])=>did(k)).map(([,v])=>v);
   return 'You completed the job Mara gave you.'+(taken.length?' You also '+taken.join(', ')+'. Which step did you choose for yourself?':' That’s reliable work. What else, if anything, did you notice?')+(did('phone')||did('band')?' Before you checked in, the crew had to find out whether the job was done. What would have helped them?':'')+(did('breakBand')||did('breakPhone')?' You agreed on cover before taking a break.':'')+(did('hint')?' Mara gave you a clue about phone orders.':'');
  }
- function routineReview(){show('End of shift · What did you notice?',gigSummary(),store.state.paid?[['Back to the market',close]]:[['Collect $18 and crew pass',()=>{if(commit('pay','Shift paid.'))shiftComplete();else journal();}]],'Taking initiative can mean noticing a need and choosing a useful next step. Checking priorities counts too.');}
+ function routineReview(){
+  if(store.state.paid&&store.state.revision===3)return shiftComplete();
+show('End of shift · What did you notice?',gigSummary(),store.state.paid?[['Back to the market',close]]:[['Collect $18 and crew pass',()=>{if(commit('pay','Shift paid.'))shiftComplete();else journal();}]],'Taking initiative can mean noticing a need and choosing a useful next step. Checking priorities counts too.');}
  function welcomeToJuniper(){
+  if(store.state.paid&&store.state.revision===3)return shiftComplete();
+
   if(queueCleared(store.state))return finishQueueShift();
   if(did("routine"))return routineReview();if(did("start")&&!store.state.accepted)return resumeWork();
   const resume=store.state.accepted;
@@ -409,15 +413,17 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
    ['Put a clear pickup sign beside the path',()=>solve('sign-clear')]
   ]);
   else if(!s.paid)show('“That’s working!”',s.solution==='helper'?'“Sam is guiding people to collection. You found a way to share the job.”':'“People can see the sign from the path. They know where to collect.”',[
-   ['Finish the shift · receive $18',()=>{if(commit('pay','Paid once: $18 to your wallet; $2 to the local practice community fund.'))show('First shift, done.','Mara: “Thanks. For your next paid gig, visit Reception through the west entrance.”',[
-    ['Visit Reception',()=>visitDistrict(2)],['Explore the market',close],['Open my journal',journal]
+   ['Finish the shift · receive $18',()=>{if(commit('pay','Paid once: $18 to your wallet; $2 to the local practice community fund.'))show('First shift, done.','Mara: “Thanks. You can explore more Initiative activities at the market entrance.”',[
+    ['Explore Initiative activities',()=>showInitiativeEntrance()],['Explore the market',close],['Open my journal',journal]
    ],'Practice receipt: $20 gross − $2 community tax = $18 net. The community lantern is now lit. Save, choose a small keepsake, or take a free stage break.');else journal();}]
   ]);
-  else show('“Good to see you again.”','“Your first shift is already paid. Visit Reception through the west entrance for your next paid gig, or enjoy the market.”',[['Visit Reception',()=>visitDistrict(2)],['See my market journal',journal]]);
+  else show('“Good to see you again.”','“Your first shift is already paid. You can revisit the Initiative activities at the market entrance.”',[['Explore Initiative activities',()=>showInitiativeEntrance()],['See my market journal',journal]]);
  }
  function quietActions(items){const details=document.createElement('details');details.className='market-teaching-resources';const summary=document.createElement('summary');summary.textContent='Optional help & resources';details.append(summary);for(const [label,action]of items){const button=document.createElement('button');button.textContent=label;button.onclick=action;details.append(button);}dialog.querySelector('.market-choices').after(details);}
  function maraIntro(){return store.state.accepted?agencyMara():tables();}
  function agencyMara(){
+  if(store.state.paid&&store.state.revision===3)return shiftComplete();
+
   if(queueCleared(store.state))return finishQueueShift();
   if(did("routine"))return routineReview();
   const s=store.state;
@@ -428,6 +434,8 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   return consolidation();
  }
  function agencySetup(){
+  if(store.state.paid&&store.state.revision===3)return shiftComplete();
+
   if(queueCleared(store.state))return finishQueueShift();
   if(did('routine'))return routineReview();
   const s=store.state;
@@ -483,25 +491,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
    if(!store.state.consolidated && !commit('consolidate','Shift summary saved.'))return journal();
    if(!commit('pay','Practice wages and crew pass awarded.'))return journal();
   }
-  const evidence=new Set(state.initiativeEvidence.map(entry=>entry.action));
-  const achievements=[
-   [true,'Improving work practices','Your setup got four phone customers to pickup and two walk-ups to ordering, with all six bags ready.'],
-   [did('stock')||evidence.has('stock')||did('ask'),'Being proactive',did('stock')||evidence.has('stock')?'You flagged the shortage before the next rush.':'You checked what a waiting customer needed.'],
-   [did('proposal')||did('report')||evidence.has('sign'),'Vocalising your opinions','You spoke to Mara about improving the queue.'],
-   [did('help')||evidence.has('help'),'Helping fellow workers','You helped Sam sort the bags so packing could continue.'],
-   [did('training')||evidence.has('training'),'Seeking more responsibilities','You asked Mara to teach you another duty.']
-  ];
-  show('Job done · Well done!','Mara: “Look at that. Everyone found the right counter and every order was ready. Thanks for seeing it through.”',[['Finish shift and explore',close],['Visit Reception',()=>visitDistrict(2)]]);
-  celebrate(dialog,'$18 earned · Crew pass awarded','$20 gross less $2 community tax · Practice wallet '+money(store.state.wallet));
-  const summary=document.createElement('section');
-  const heading=document.createElement('h3');heading.textContent='How you showed initiative';summary.append(heading);
-  const list=document.createElement('ul');
-  for(const [earned,behaviour,example] of achievements){
-   if(!earned)continue;
-   const item=document.createElement('li'),title=document.createElement('strong');
-   title.textContent=behaviour+'. ';item.append(title,example);list.append(item);
-  }
-  summary.append(list);dialog.querySelector('.market-choices').before(summary);
+  return shiftComplete();
  }
  function trialResults(){
   const s=store.state,t=s.trials.at(-1);if(!t)return agencySetup();
@@ -524,8 +514,90 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
    ['Finish the shift · receive $18 and crew pass',()=>{if(commit('pay','Paid $18 after $2 community tax. Crew pass earned for the agreed work.'))shiftComplete();else journal();},s.paid],
   ]);appendMarketShiftProgress(dialog,s);quietActions([['My first gig / case note',caseNote],['Five behaviours / recall',learning.resource]]);
  }
- function shiftComplete(){show('First gig complete',did('routine')?'Your $18 and crew pass are ready. You can explore the market or visit Reception.':'Your wages and crew pass are yours. Next: visit Reception through the west entrance for your next paid gig. Your case note keeps your experiments and explanation.',[['Visit Reception',()=>visitDistrict(2)],['Explore the market',close]],'$20 gross − $2 community tax = $18 net. Game practice complete; this is not an assessed portfolio outcome. Reflection text is not graded and never changes your pay.');celebrate(dialog,'+'+money(VALUES.gross-VALUES.tax)+'  ·  Crew pass','Practice wallet '+money(store.state.wallet)+' · Separate from the Careers Centre shop');
-  quietActions([['Play Crew Recall',learning.recognition],['Visit Little Finds',shop],['Take a music break',stage],['My first gig / case note',caseNote],['Recall game / takeaway resource',learning.resource],['Explore the market',close]]);}
+ function roundLearning(state){
+  const next=[
+   'Look ahead to the next rush and tell Mara if supplies are running low.',
+   'Try a change to the pickup process and check who it helps.',
+   'Tell Mara what you noticed and explain your suggestion.',
+   'Ask Sam what would help while orders are being packed.',
+   'Ask Mara to teach you a new task under supervision.'
+  ];
+  const counts=practiceTotals(state);
+  return INITIATIVE_BEHAVIOURS.map((behaviour,index)=>{
+   const examples=new Set();
+   for(const event of state.events){
+    if(typeof event!=='string'||!event.startsWith('gig:'))continue;
+    const key=event.slice(4);
+    if(actionIndex[key]===index)examples.add(shiftFeedback[key][1]);
+   }
+   for(const entry of state.initiativeEvidence){
+    const action=INITIATIVE_ACTIONS[entry.action];
+    if(action&&(action.behaviour===index||action.also===index))examples.add(action.action);
+   }
+   if(index===1&&queueCleared(state))examples.add('Your setup helped all six customers reach the right counter with their orders ready.');
+   const {attempts,correct}=counts[index];
+   const status=examples.size?'Applied this round':attempts?'Explored in Crew Recall':'Still to explore';
+   const evidence=[...examples];
+   if(attempts)evidence.push('Crew Recall: '+correct+' correct from '+attempts+' attempts.');
+   if(!examples.size)evidence.push('Try next: '+next[index]);
+   return {term:behaviour.term,meaning:behaviour.meaning,status,evidence};
+  });
+ }
+ function certificatePdf(rows){
+  // All drawing commands use ASCII, so offsets are also byte offsets.
+  const clean=value=>String(value).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/[^ -~]/g,' ');
+  const escape=value=>clean(value).replace(/[()\\]/g,'\\$&');
+  const ink='0.08 0.23 0.21',muted='0.23 0.31 0.29',gold='0.90 0.71 0.35';
+  const ops=[];
+  function rect(x,y,w,h,color){ops.push(color+' rg '+[x,y,w,h].join(' ')+' re f');}
+  function write(x,y,size,str,bold=false,color=ink){ops.push('BT /'+(bold?'B':'R')+' '+size+' Tf '+color+' rg 1 0 0 1 '+x+' '+y+' Tm ('+escape(str)+') Tj ET');}
+  function wrap(text,max){const lines=[''];for(const word of clean(text).split(/\s+/)){const i=lines.length-1;if(lines[i]&&lines[i].length+word.length+1>max)lines.push(word);else lines[i]+=(lines[i]?' ':'')+word;}return lines;}
+  rect(0,0,595,842,'0.99 0.98 0.95');rect(0,713,595,129,ink);rect(0,710,595,3,gold);
+  write(32,808,10,'CAREER EMPIRE   /   YEAR 12 CAREERS AND EMPLOYABILITY',true,gold);
+  write(32,765,29,'Certificate of learning',true,'1 1 1');
+  write(32,738,13,"Initiative at Juniper's Kitchen",false,'1 1 1');
+  write(32,682,15,'Well done on completing your shift!',true);
+  write(32,661,11,'Practice pay: $18 net     |     Crew pass earned     |     Topic: Initiative');
+  write(32,639,10,'Name: ____________________________________     Class: ____________________');
+  let y=610;
+  for(const row of rows){
+   write(32,y,13,row.term.charAt(0).toUpperCase()+row.term.slice(1),true);
+   y-=17;write(32,y,10,row.status.toUpperCase(),true,muted);
+   for(const line of wrap(row.meaning,96)){y-=14;write(32,y,10,line);}
+   for(const detail of row.evidence)for(const line of wrap(detail,96)){y-=13;write(32,y,10,line,false,muted);}
+   y-=22;
+  }
+  rect(32,57,531,1,gold);write(32,40,10,'Keep this page in your file notes. Revisit Notes or a market activity to check your understanding.');
+  const stream=ops.join('\n')+'\n';
+  const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count 1 /Kids [3 0 R] >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /R 4 0 R /B 5 0 R >> >> /Contents 6 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream'];
+  let pdf='%PDF-1.4\n';const offsets=[0];
+  objects.forEach((object,i)=>{offsets.push(pdf.length);pdf+=(i+1)+' 0 obj\n'+object+'\nendobj\n';});
+  const xref=pdf.length;pdf+='xref\n0 7\n0000000000 65535 f \n'+offsets.slice(1).map(offset=>String(offset).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
+  return pdf;
+ }
+ function downloadCertificate(rows){
+  const url=URL.createObjectURL(new Blob([certificatePdf(rows)],{type:'application/pdf'}));
+  const link=document.createElement('a');link.href=url;link.download='Junipers-Kitchen-Initiative-Certificate.pdf';
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }
+ function shiftComplete(){
+  const state=store.state,rows=roundLearning(state);
+  show('Well done! You explored initiative',queueCleared(state)?'Mara: “Everyone found the right counter and every order was ready. Thanks for seeing it through.”':'Mara: “Thanks for your work today. Let’s look back at your shift.”',[
+   ['Download my one-page certificate (PDF)',()=>downloadCertificate(rows)],
+   ['Write about initiative in my portfolio',()=>location.assign(initiativeChoices({welcome:showInitiativeEntrance,mara:close}).byId.portfolioHref)],
+   ['Back to Initiative activities',()=>showInitiativeEntrance()]
+  ],'Keep your certificate in your file notes. For your portfolio, think back to one decision in this simulated shift. What did it teach you about taking initiative?');
+  celebrate(dialog,'$18 earned · Crew pass awarded','$20 gross less $2 community tax');
+  const summary=document.createElement('section');
+  const heading=document.createElement('h3');heading.textContent='Your learning this round';summary.append(heading);
+  for(const row of rows){
+   const detail=document.createElement('details'),label=document.createElement('summary');
+   label.textContent=row.term.charAt(0).toUpperCase()+row.term.slice(1)+' · '+row.status;detail.append(label);
+   for(const line of [row.meaning,...row.evidence]){const p=document.createElement('p');p.textContent=line;detail.append(p);}
+   summary.append(detail);
+  }
+  dialog.querySelector('.market-choices').before(summary);
+ }
  function thinkingGuide(){
   show('Help with your shift','What have you seen or heard at this stall? You can ask the customer or Sam, observe the queue, or try an agreed arrangement. Use that information to explain a useful action within your role.', [['Back to Mara',agencyMara],['My case note',caseNote]],'You do not need every answer immediately. Ask Mara about unfamiliar tasks or support. Keep the emergency walkway clear and leave payments and food handling with trained crew.');
   const connection=document.createElement('p');connection.textContent='Connect your action to the syllabus ways where there is evidence: being proactive; identifying ways to improve current work practices; vocalising your opinions; helping fellow workers; seeking more responsibilities. Explain how it could help and any limits; naming a way alone does not show competence.';dialog.querySelector('.market-choices').before(connection);
@@ -571,7 +643,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   ]);
   if(!s.reviewed)return show('Try your idea, then check it','Mara: “Yes, let’s test that. Keep the ordering counter open and the walkway clear. Come back when you have seen what helps.”',[],s.proposal==='sign'?'Use the setup station to the right of the path. Choose a sign position, then watch the next group of customers.':'Agree the collection role with Sam, then watch the next group of customers at the setup station.');
   if(!s.paid)return show('You made a difference',s.proposal==='sign'?'Mara: “You checked the workflow, spoke up, and tested a sign customers could actually see.”':'Mara: “You checked the workflow and gave Sam a clear role. Customers now know which queue they need.”',[
-   ['Finish the shift · receive $18 and crew pass',()=>{if(commit('pay','Paid $18 after $2 community tax. Crew pass earned.'))show('Your first gig — earned','Your game badges remember what you practised. Next: visit Reception through the west entrance for your next paid gig. Your crew pass is ready at the front-right corner of the stage.',[['Visit Reception',()=>visitDistrict(2)],['Explore the market',close],['Open my journal',journal]],'$20 gross − $2 community tax = $18 net. The pass is an extra thank-you; your wages are yours to save, spend or give.');else journal();}]
+   ['Finish the shift · receive $18 and crew pass',()=>{if(commit('pay','Paid $18 after $2 community tax. Crew pass earned.'))show('Your first gig — earned','Your game badges remember what you practised. Revisit the market entrance to explore Initiative. Your crew pass is ready at the front-right corner of the stage.',[['Explore Initiative activities',()=>showInitiativeEntrance()],['Explore the market',close],['Open my journal',journal]],'$20 gross − $2 community tax = $18 net. The pass is an extra thank-you; your wages are yours to save, spend or give.');else journal();}]
   ]);
   show('Shift complete — enjoy your day','Your wages have already been paid. Take your crew pass to the stage-side spot, or enjoy the free music area.',[['Open my journal',journal]]);
  }
@@ -778,12 +850,12 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
  function journal(){
   const s=store.state,badges=s.badges.map(b=>BADGES[b].join(': ')).join(' ');
   show('Your market journal',`${s.paid?'First shift complete.':s.accepted?'Shift in progress.':'A first opportunity is waiting.'} Wallet ${money(s.wallet)} · Savings ${money(s.savings)}. ${s.rested?'You took a free break.':''} ${s.encore?'Ticket stub: MY FIRST GIG — Juniper’s Kitchen crew.':s.pass?'Crew pass: ready to use beside the stage.':''} ${badges||'Game badges will describe the skills you practise.'}`,[
+   ...(s.paid&&s.revision===3?[['My learning certificate',shiftComplete]]:[]),
    ['Replay Mara’s welcome',maraIntro],
    ['Lecture notes',()=>initiativeChoices({welcome:journal,mara:close,notesReturnLabel:'Back to my journal'}).byId.notes()],
    ['Careers Archon · test release',()=>initiativeChoices({welcome:journal,mara:close}).byId.archon(journal)],
    ['Money & keepsakes in Stats',()=>{close();document.getElementById('exploration-stats-toggle')?.click();}],
-   [canVisitAdministration()?'Explore the administration centre':'Markets Administration · after the first gig',()=>canVisitAdministration()?visitDistrict(2):show('Your next assignment','Finish your agreed first gig with Mara, then visit Reception through the west entrance. Nora checks evidence, Dev tests work plans, and the opportunities team helps Alex apply.',[['Keep exploring',close]])],
-   ...(s.paid?[["Work is changing / explore the clues",changingWorld]]:[]),
+   ...(publicAdminReview&&s.paid?[["Work is changing / explore the clues",changingWorld]]:[]),
    ['Where do I go?',()=>show('Around the market','Mara: Juniper’s Kitchen, ahead.\nCustomer and queue view: left of the entrance path.\nSam: Juniper crew. Work bench: right of the stall.\nStage: right of Juniper. Crew pass: front-right corner.\nLittle Finds: left. Savings and keepsakes: Stats.\nFree break: bench in front of the stage.',[['Careers Archon · test release',()=>initiativeChoices({welcome:journal,mara:close}).byId.archon(journal)]], 'Use WASD / arrow keys or the movement controls. Drag to look. Walk close, then press E or tap the interaction button. All activities are untimed.')],
    ['My first gig / case note',caseNote,s.revision!==3],
    ['Help with my shift',thinkingGuide],
@@ -801,7 +873,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   });
   const s=store.state;hud.querySelector('#market-objective').textContent=!s.accepted?'Start: meet Mara at Juniper’s Kitchen.':s.revision===1?'Earlier practice saved. Continue it, or start a fresh revised shift.':!s.proposal?`Investigate: customer ${s.listened?'✓':'—'} · queue ${s.observed?'✓':'—'} · Sam’s workflow ${s.learned?'✓':'—'}. Then propose an idea to Mara.`:!s.placed?(s.proposal==='helper'?'Agree Sam’s role, then visit the setup station.':'Place your sign at the Juniper work bench beside the stall.'):!s.solution?(s.tested?'Trial: customers missed the counter sign. Revise at the setup station.':'Try it with the next customers at the setup station.'):!s.reviewed?'Check the result: speak to the customer at collection.':!s.paid?'Return to Mara for your wages and crew pass.':!s.encore?'Shift complete! Use your crew pass at the front-right corner of the stage.':'First gig complete. Ticket saved in your journal. Enjoy the market.';
   if(s.revision===3)hud.querySelector('#market-objective').textContent=!s.accepted?'Start: meet Mara at Juniper’s Kitchen.':s.paid?'Shift complete. Your case note and crew pass are in the journal.':testing>0?'The next customers are arriving. Watch what happens.':!s.tested?'Try an idea at the work bench, watch the queue, then share what you found with Mara.':!s.reviewed?'Trial complete: check the result. Revise or explain it with Mara; a perfect result is not required.':!s.consolidated?'Next: walk to Mara at Juniper’s Kitchen for your learning review.':'Learning review complete. Talk to Mara and choose Finish the shift to collect your agreed practice pay.';
-  if(marketComplete(s))hud.querySelector('#market-objective').textContent='Shift complete. Next: Reception through the west entrance for your next paid gig. Your crew pass is ready at the stage.';
+  if(marketComplete(s))hud.querySelector('#market-objective').textContent='Shift complete. Explore Initiative activities at the market entrance. Your crew pass is ready at the stage.';
   harbour.sync(s);
   changeLabel(maraLabel,s.paid?'MARA · THANK YOU':s.accepted?'MARA · JUNIPER’S KITCHEN':'MARA');
   directions.hidden=true;
