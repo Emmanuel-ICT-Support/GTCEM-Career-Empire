@@ -60,6 +60,38 @@ export function mountLesson(root, library, { lessonId = 'ce.lesson.initiative.fo
   const hint = el('details'); hint.append(el('summary', 'Show a writing scaffold'), el('p', lesson.transfer.scaffold)); transfer.append(hint);
   const status = el('p'); status.setAttribute('role', 'status');
   transfer.append(button('Keep my explanation with these notes', () => { if (!text.value.trim()) { status.textContent = 'Add an explanation first.'; text.focus(); return; } emit({ type: 'transfer-draft', evidenceId: lesson.transfer.id, text: text.value.trim(), teacherReviewRequired: true }); status.textContent = 'Explanation sent with your worksheet. Check the save message above; written responses still need human review.'; }), status);
+  transfer.append(button('Save my completed notes as PDF', () => {
+    const page = root.ownerDocument.defaultView.open('', '_blank');
+    if (!page) { status.textContent = 'Allow the print window to open, then try again.'; return; }
+    page.opener = null;
+    const output = page.document;
+    output.title = 'Career Empire - My Initiative Notes';
+    output.documentElement.lang = 'en-AU';
+    const style = output.createElement('style');
+    style.textContent = '@page{size:A4;margin:18mm}body{font:12pt/1.45 system-ui;color:#173a36;max-width:48rem;margin:auto}h2{font-size:14pt;break-after:avoid}p{white-space:pre-wrap;overflow-wrap:anywhere}@media print{button{display:none}}';
+    output.head.append(style);
+    function line(tag, value) {
+      const element = output.createElement(tag);
+      element.textContent = value;
+      output.body.append(element);
+      return element;
+    }
+    line('h1', 'My Initiative Notes');
+    line('p', 'Year 12 Careers and Employability · Career Empire');
+    for (const block of article.querySelectorAll('.ce-written-block, .ce-notes-check')) {
+      const written = block.querySelector('textarea');
+      line('h2', block.querySelector('label,legend').textContent);
+      line('p', block.querySelector('p').textContent);
+      line('p', (written ? written.value : block.querySelector('[aria-pressed="true"]')?.textContent) || 'No response recorded.');
+    }
+    line('h2', '5. Make it your own');
+    line('p', lesson.transfer.prompt);
+    line('p', text.value || 'No response recorded.');
+    line('button', 'Print or save as PDF').onclick = () => page.print();
+    status.textContent = 'Choose Save as PDF in the print window to keep your notes.';
+    page.focus();
+    page.print();
+  }));
   const rubric = el('details'); rubric.append(el('summary', 'What makes a strong explanation?')); for (const row of lesson.transfer.rubric) rubric.append(el('p', row.criterion)); transfer.append(rubric); article.append(transfer);
   const retrieval = el('section'); retrieval.append(el('h2', 'Recall before you return'), el('p', lesson.retrieval.prompt), el('p', lesson.retrieval.mastery)); article.append(retrieval);
   const sources = el('details'); sources.append(el('summary', 'Sources and review status')); for (const s of library.sources) sources.append(el('p', `${s.title}. ${s.edition}. ${s.pages}. ${s.verification}`)); sources.append(el('p', 'The reading is an attributed adaptation of the supplied Carolan p. 24 extract. Practice uses the shared Initiative library. School teaching-year alignment and classroom acceptance remain separate.')); article.append(sources);
