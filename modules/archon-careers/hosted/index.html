@@ -29,7 +29,7 @@ body.seated #start-film{display:none}
 .mode-links a{color:#18403e;background:#ffdc93;border-radius:8px;padding:10px;font-weight:bold;margin-top:6px}
 
 </style>
-<link rel="stylesheet" href="./viewport.css?v=gif1"><script defer src="./viewport.js?v=gif1"></script>
+<link rel="stylesheet" href="./viewport.css?v=market-12"><script defer src="./viewport.js?v=gif1"></script>
 <style>
 body.choosing:not(.seated) #match-bar{display:none}
 body.choosing:not(.seated) #lobby{flex:1 1 auto;position:relative;background:linear-gradient(155deg,#102e36,#081c26);border:1px solid #486568;color:#fff4db;padding:clamp(12px,2vw,26px)}
@@ -197,7 +197,7 @@ body:not(.choosing,.seated) #match-bar{display:none}
 <li>The adjudicator records the verdict and explains why. After a decisive duel, the winner chooses an available territory effect when prompted. Select a marked square to read its rule.</li>
 <li>Claim four territories to become Market Favourite and win. You also win if only your opponent runs out of legal moves. If neither side can move, the match is drawn.</li>
 <li>Both teams start with the same staff and moves. Territory effects add to or restrict those moves.</li>
-</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" data-src="./preview.html?match&v=move-11" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
+</ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" data-src="./preview.html?match&v=market-12" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
 <script type="module">
 import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=market-win-9';
 
@@ -664,6 +664,7 @@ function render() {
   if(changed)document.querySelector('#match-help').open=false;
   if(changed)document.body.classList.toggle('duel-open',['writing','review','territory','resolved','ended'].includes(phase));
   const onBoard=phase==='board';
+  status.dataset.turn=onBoard?(match.turn===match.role?'own':'other'):'';
   stage.hidden=onBoard;
   const judgeResumes=phase==='resolved' && match.role==='Judge';
   document.querySelector('#verdict-footer').hidden=!judgeResumes;
@@ -716,7 +717,7 @@ function render() {
   if(onBoard) {
     const team=restaurants[match.turn].name;
     status.textContent=match.turn===match.role
-      ? 'Your turn. Select a piece, then a highlighted square.'
+      ? 'Your turn · Select a piece, then a highlighted square.'
       : team+' to move.';
     stage.replaceChildren();
     return;
@@ -1038,6 +1039,7 @@ async function startHostedPolling(current) {
         const signal=typeof AbortSignal.any==='function'?AbortSignal.any([opts.signal,AbortSignal.timeout(10000)]):opts.signal;
         const response=await transport.match(current,action,{...opts,signal});
         if(!signal.aborted && response.unchanged && match?.phase==='board' && status.textContent.startsWith('Move unconfirmed')){
+          status.dataset.turn='own';
           status.textContent='Your turn. Choose a highlighted square to retry.';
           error.textContent='';
           renderBoard();
@@ -1078,6 +1080,7 @@ window.addEventListener('message',event=>{
     const {piece,col,row,round}=event.data;
     if(actionBusy || round!==match.round || match.role!==match.turn)return;
     const before=match;
+    status.dataset.turn='pending';
     status.textContent='Confirming your move…';
     Promise.resolve(update({type:'move',piece,col,row,round})).then(()=>{
       if(match===before){

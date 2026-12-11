@@ -1440,12 +1440,16 @@ function create() {
     pointer.set((event.clientX-bounds.left)/bounds.width*2-1,1-(event.clientY-bounds.top)/bounds.height*2);
     ray.setFromCamera(pointer,camera);
     const selectable=selectablePieces();
-    const hit=ray.intersectObjects([...squares,...selectable.map(piece=>piece.root)],true)[0];
+    const targets=destinations().filter(move=>move.target);
+    const clickable=pieces.filter(piece=>selectable.includes(piece)||targets.some(move=>move.col===piece.col&&move.row===piece.row));
+    const hit=ray.intersectObjects([...squares,...clickable.map(piece=>piece.root)],true)[0];
     if (!hit) return;
     let target=hit.object;
     while(target.parent&&target.parent!==scene)target=target.parent;
     const piece=selectable.find(item=>item.root===target);
     if (piece) {active=piece;updateControls();return;}
+    const opponent=clickable.find(item=>item.root===target);
+    if(opponent){walk(opponent.col,opponent.row);return;}
     const index=squares.indexOf(target);
     if (index>=0) {
       const col=index%8,row=Math.floor(index/8);
@@ -1508,9 +1512,11 @@ function create() {
     });
   }
   pieces=(sharedState?.pieces??startingPieces()).map(boardPiece);
+  let lastWidth=0,lastHeight=0;
   new ResizeObserver(()=>{
     const {clientWidth:w,clientHeight:h}=sceneHost;
-    if(!w||!h)return;
+    if(!w||!h||(w===lastWidth&&h===lastHeight))return;
+    lastWidth=w;lastHeight=h;
     renderer.setSize(w,h);camera.aspect=w/h;camera.zoom=shared?Math.min(boardZoom(camera.aspect),camera.aspect*.49,.86):Math.min(1,camera.aspect/1.12);camera.updateProjectionMatrix();
   }).observe(sceneHost);
 }
@@ -1648,6 +1654,28 @@ function inspectTerritory(tile) {
   const effect=territoryEffects[tile.effect];
   status.textContent=squareName(tile.col,tile.row)+' · Player '+tile.holder+' · '+effect.name+'. '+effect.description.replaceAll('your','the owner’s');
 }
+// Reuse a small pool of markers above the mosaic surface.
+const moveMarkers=[];
+const moveRing=new T.RingGeometry(.135,.205,32);
+const challengeRing=new T.RingGeometry(.405,.47,4,1,Math.PI/4);
+const moveInk=new T.MeshBasicMaterial({color:0x083d3b});
+const challengeInk=new T.MeshBasicMaterial({color:0xffed9b});
+function showDestinations(moves){
+  for(const marker of moveMarkers)marker.visible=false;
+  moves.forEach(({col,row,target},index)=>{
+    let marker=moveMarkers[index];
+    if(!marker){
+      marker=new T.Mesh(moveRing,moveInk);
+      marker.rotation.x=-Math.PI/2;
+      scene.add(marker);
+      moveMarkers.push(marker);
+    }
+    marker.geometry=target?challengeRing:moveRing;
+    marker.material=target?challengeInk:moveInk;
+    marker.position.set(col-3.5,.055,row-3.5);
+    marker.visible=true;
+  });
+}
 function updateControls() {
   const focused=document.activeElement;
   const focusLabel=(controls.contains(focused)||cameraRail.contains(focused))
@@ -1680,6 +1708,7 @@ function updateControls() {
   }
   const moves=destinations();
   if(shared) {
+    showDestinations(moves);
     const look=button(controls,'Orbit board',()=>{if(motion)return;orbitMode=!orbitMode;updateControls();});
     look.setAttribute('aria-pressed',String(orbitMode));look.setAttribute('aria-label','Orbit board');look.title='Toggle orbit mode. Arrow keys look around. Escape returns to free look.';look.disabled=!!motion;
     look.onkeydown=event=>{const keys={ArrowLeft:[32,0],ArrowRight:[-32,0],ArrowUp:[0,-32],ArrowDown:[0,32]};if(keys[event.key]){event.preventDefault();lookBoard(...keys[event.key]);}else if(event.key==='Escape'){event.preventDefault();orbitMode=false;updateControls();}};
@@ -1784,10 +1813,37 @@ document.addEventListener('visibilitychange',()=>{
  if(!document.hidden){lastFrame=0;frame=requestAnimationFrame(draw);}
 });
 let firstBoardFrame=true;
+let activeUntil=0;
+let nextShadowUpdate=0;
+function wakeBoard(){
+  activeUntil=performance.now()+900;
+}
+if(shared){
+  for(const event of ['pointerdown','wheel','keydown','resize','focus']){
+    window.addEventListener(event,wakeBoard,{passive:true});
+  }
+  window.addEventListener('pointermove',event=>{
+    if(event.buttons)wakeBoard();
+  },{passive:true});
+}
 function draw(now) {
   if(shared&&document.hidden)return;
-  if(shared&&now-lastFrame<(sharedState?.phase==='board'||upgradeShot||opening!==null||motion||finale?.visible?32:160)){frame=requestAnimationFrame(draw);return;}
-  const dt=Math.min(.05,Math.max(0,(now-lastFrame)/1000));
+  if(shared){
+    const moving=motion||upgradeShot||opening!==null||finale?.visible;
+    const busy=moving||firstBoardFrame||now<activeUntil;
+    const interval=busy?32:sharedState?.phase==='board'?64:250;
+    if(now-lastFrame<interval){
+      frame=requestAnimationFrame(draw);
+      return;
+    }
+    // Keep shadows in step with moves, reuse the depth map between idle updates.
+    renderer.shadowMap.autoUpdate=false;
+    if(moving||firstBoardFrame||now>=nextShadowUpdate){
+      renderer.shadowMap.needsUpdate=true;
+      nextShadowUpdate=now+250;
+    }
+  }
+  const dt=Math.min(shared ? .1 : .05,Math.max(0,(now-lastFrame)/1000));
   lastFrame=now;
   if(!reduce)for(const piece of pieces)animateRig(piece,motion?.piece===piece,dt);
   let reveal=open?1:0;
@@ -1874,7 +1930,7 @@ function draw(now) {
     label.quaternion.copy(camera.quaternion);
   }
   if(entranceSigns){entranceSigns.parent.visible=!shared||!open;entranceSigns.visible=camera.position.y<4;}
-  if(finale&&!reduce) {
+  if(finale?.visible&&!reduce) {
     const elapsed=(now-finaleStart)/1000;
     finale.visible=elapsed<3.2;
     for(const [i,chip] of finale.children.entries()) {
@@ -2067,6 +2123,8 @@ function renderUpgradeShot(now){
   return true;
 }
 function syncBoard(state) {
+  wakeBoard();
+  nextShadowUpdate=0;
   const previous=sharedState;
   sharedState=state;
   trackBoardUpgrade(state,previous);

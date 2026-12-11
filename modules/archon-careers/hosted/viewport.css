@@ -138,3 +138,9 @@ body.playing #stage-area #stage[data-phase=territory] legend{display:none}
  body.playing #stage-area #stage[data-phase=territory] .territory-card{padding:5px;gap:3px;font-size:13px}
  body.playing #stage-area #stage[data-phase=territory] .verdict-stamp{padding:6px}
 }
+
+body.playing #board-instructions[data-turn="own"]{
+  background:#ffdf99;color:#102b31;border-color:#fff0c7;font-weight:750;
+  box-shadow:0 2px 8px #071d2866;
+}
+body.playing #board-instructions[data-turn="pending"]{background:#17474a;color:#fff4cf}
