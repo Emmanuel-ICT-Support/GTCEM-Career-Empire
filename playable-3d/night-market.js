@@ -845,7 +845,16 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   const choices=initiativeChoices({welcome:showInitiativeEntrance,mara:()=>showInitiativeEntrance('mara')});
   dialog.classList.remove('market-intro','market-arcade','market-teaching','market-packing');dialog.classList.add('market-entrance');delete dialog.dataset.marketTeachingStage;delete dialog.dataset.customerConversation;
   dialog.classList.remove('juniper-talk');
-  const title=mountMarketEntrance(dialog,{routes:choices.byId,onClose:close,portfolioHref:choices.byId.portfolioHref,stage,onBack:()=>showInitiativeEntrance(),onStart:continueToMara});if(!dialog.open)dialog.showModal();dialog.scrollTop=0;title.focus({preventScroll:true});
+  const title=mountMarketEntrance(dialog,{routes:choices.byId,onClose:close,portfolioHref:choices.byId.portfolioHref,stage,onBack:()=>showInitiativeEntrance(),onStart:continueToMara});
+  const archonCard=dialog.querySelector('[data-market-route="archon"]');
+  if(archonCard){
+   const group=document.createElement('div');group.style.cssText='display:grid;gap:.4rem';
+   archonCard.replaceWith(group);group.append(archonCard);
+   const arcade=document.createElement('a');arcade.href=new URL('./noodle-arcade/',import.meta.url).href;
+   arcade.textContent='Play Noodle Bar Arcade';arcade.style.cssText='text-align:center;padding:.6em;background:#174c47;color:white;border-radius:.6em;font-weight:bold';
+   group.append(arcade);
+  }
+  if(!dialog.open)dialog.showModal();dialog.scrollTop=0;title.focus({preventScroll:true});
  }
  function journal(){
   const s=store.state,badges=s.badges.map(b=>BADGES[b].join(': ')).join(' ');
