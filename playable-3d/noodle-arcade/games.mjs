@@ -13,11 +13,24 @@ function reset(){clearInterval(clock);keys=null;board.replaceChildren();board.cl
 function grid(n){board.className='grid';board.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))'}
 function save(){try{localStorage.setItem('ce.noodle.arcade.v1',JSON.stringify(log))}catch{}}
 function credit(i){const key='phrase'+i;log[key]=(log[key]||0)+1;save()}
-function menu(){location.assign('../?marketReturn=1')}
-function start(i){reset();active=i;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles';$('title').textContent=games[i];$('intro').textContent=rules[i];const label=document.createElement('label');label.textContent='Your stall ';const select=document.createElement('select');for(const name of ["Juniper’s Kitchen",'Lantern Noodles'])select.add(new Option(name,name,false,name===stall));select.onchange=()=>{stall=select.value;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles'};label.append(select);ctl.append(label);
+let openingBalance=0;
+function start(i){reset();openingBalance=log.tips||0;active=i;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles';$('title').textContent=games[i];$('intro').textContent=rules[i];const label=document.createElement('label');label.textContent='Your stall ';const select=document.createElement('select');for(const name of ["Juniper’s Kitchen",'Lantern Noodles'])select.add(new Option(name,name,false,name===stall));select.onchange=()=>{stall=select.value;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles'};label.append(select);ctl.append(label);
  const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='My arcade practice';details.append(summary);details.ontoggle=()=>{if(details.open){details.replaceChildren(summary);pairs.forEach((p,i)=>{const line=document.createElement('p');line.textContent=p.join(' ')+' · '+(log['phrase'+i]||0)+' correct matches';details.append(line)})}};ctl.append(details);
- btn(ctl,'Market entrance',menu);[memory,stack,invaders,rush][i]()}
-function finish(result){reset();$('intro').textContent=stall+' · Round complete';msg.textContent=result;btn(ctl,'Play again',()=>start(active));btn(ctl,'Market entrance',menu)}
+ [memory,stack,invaders,rush][i]()}
+function finish(result,bonus=0,keepCards=false){
+ const earnings=(log.tips||0)-openingBalance;
+ if(bonus)tipJar(bonus);
+ clearInterval(clock);keys=null;ctl.replaceChildren();bar.replaceChildren();
+ if(!keepCards){board.replaceChildren();board.className='';}
+ $('title').textContent=games[active]+' complete!';
+ $('intro').textContent=result;
+ const banner=document.createElement('strong');
+ banner.className='payout';banner.textContent='🏮  Round complete  ·  $'+(earnings+bonus)+' earned';
+ bar.append(banner);
+ msg.textContent='$'+earnings+' in correct matches'+(bonus?' + $'+bonus+' completion bonus':'')+' · Arcade tip jar $'+log.tips;
+ btn(ctl,'Play again',()=>start(active));
+ banner.tabIndex=-1;banner.focus();
+}
 function tint(element,i){
  element.style.setProperty('--pair',colours[i]);
  element.classList.add('tinted');
@@ -56,10 +69,8 @@ function memory(){
     }
     celebratePair(i);
     if(++matched===5){
-     tipJar(5);log.bestFlips=Math.min(flips,log.bestFlips||Infinity);save();
-     bar.textContent='🏮 Five lanterns lit · +$5 full-board bonus';
-     msg.textContent+=' · '+flips+' flips · Personal best '+log.bestFlips;
-     btn(ctl,'Shuffle and play again',()=>start(0));
+     log.bestFlips=Math.min(flips,log.bestFlips||Infinity);save();
+     finish('All five pairs matched · '+flips+' flips · Personal best '+log.bestFlips,5,true);
     }
     return;
    }
@@ -88,8 +99,7 @@ function stack(){
   locked=true;crate.classList.add('dropping');celebratePair(i);
   board.querySelectorAll('.wok')[target].classList.add('served');
   if(++round===orders.length){
-   tipJar(5);bar.textContent='Five orders served · +$5 full-service bonus';
-   btn(ctl,'Play another shift',()=>start(1));return;
+   finish('Service complete! All five initiative orders served.',5);return;
   }
   clock=setTimeout(draw,1250);
  }
@@ -97,7 +107,7 @@ function stack(){
   locked=false;board.replaceChildren();grid(3);
   const i=orders[round];
   lanes=shuffled([i,...shuffled(orders.filter(n=>n!==i)).slice(0,2)]);
-  bar.textContent='Order '+(round+1)+' of 5';
+  bar.textContent=round+' of 5 served'+(round===4?' · Final order':'');
   const crate=document.createElement('div');crate.className='order';crate.textContent=symbols[i]+' '+pairs[i][0];tint(crate,i);board.append(crate);
   for(const [column,n] of lanes.entries()){
    const wok=btn(board,symbols[n]+' '+pairs[n][1],()=>serve(column));wok.className='wok';tint(wok,n);
@@ -119,7 +129,7 @@ function invaders(){
  let lives=3,score=0,streak=0,waves=0,tick=0;
  const targets=shuffled([...pairs.keys(),...pairs.keys()]);
  function wave(){
-  if(!lives||waves===targets.length){finish(score+' points · '+waves+' waves played');return}
+  if(!lives||waves===targets.length){finish((lives?'All ten waves cleared! ':'Out of lanterns · ')+score+' points · '+waves+' waves played',lives?5:0);return}
   const i=targets[waves++];tick=0;board.replaceChildren();board.className='lane';
   bar.textContent=pairs[i].join(' ')+' · 🏮 '+lives+' · '+score+' pts';
   const target=actions[i][pick(2)];
@@ -147,7 +157,7 @@ function rush(){
  const sequence=shuffled([...pairs.keys()]);
  btn(board,'Open the counter',round);
  function round(){
-  if(order===sequence.length){finish(stall+' '+ours+' · '+rival+' '+theirs);return}
+  if(order===sequence.length){finish((ours>theirs?'Your stall wins! ':ours===theirs?'Draw! ':'Your rival wins. ')+stall+' '+ours+' · '+rival+' '+theirs,5);return}
   const i=sequence[order++],action=actions[i][pick(2)];let left=8,answered=false;
   board.replaceChildren();grid(2);
   function status(){bar.textContent='Order '+order+'/5 · '+action+' · '+left+'s'}
