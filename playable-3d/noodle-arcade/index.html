@@ -181,4 +181,76 @@ body[data-game="Rivalry"] header{font-size:12px;justify-content:space-between;pa
 #sheet summary{cursor:pointer;color:#ffdb8b;padding:8px}
 #sheet{max-height:88dvh}
 @media(min-width:941px) and (max-height:740px){.sky{height:75px}#deck .gate{height:clamp(103px,15vh,115px)}}
-</style><header><strong>CAREER EMPIRE</strong><a href="../?experience=night-market&amp;marketReturn=1">Market entrance</a></header><main><aside id="stall-scene" hidden><div class="crew-art" role="img" aria-label="The noodle bar crew at their counter"></div><div class="stall-caption"><h2 id="stall-name"></h2><div class="stall-picker" aria-label="Choose your stall"><button type="button" id="choose-juniper">Juniper’s</button><button type="button" id="choose-lantern">Lantern</button></div><p id="crew-line"></p><button type="button" id="market-sound" aria-pressed="false">♫ Sound off</button></div></aside><h1 id="title"></h1><p id="intro"></p><p id="reward"></p><div id="bar" class="bar"></div><p id="msg" role="status"></p><div id="board"></div><nav id="controls"></nav></main><script type="module" src="./games.mjs?v=reputation-1"></script></html>
+/* Five customers, one shared counter */
+[data-game=Rivalry]{--guest:clamp(34px,6.3vh,58px)}
+[data-game=Rivalry] .sky{height:clamp(58px,10vh,102px)}
+[data-game=Rivalry] .sky h1{font-size:clamp(30px,min(5vw,7.7vh),64px)}
+.arena .table{padding:clamp(7px,1.25vh,14px)}
+.arena .score{padding:5px 9px 0;background:linear-gradient(#192e33,#102229)}
+.race{flex:1;min-width:0}
+#mode{font-size:clamp(13px,1.18vw,18px);color:#ffdf98}
+#waiting{display:flex;gap:5px;justify-content:center;padding:4px 0}
+.seat,.arena span.diner{width:var(--guest);height:var(--guest);border-radius:50%;display:block;position:relative}
+.seat{background:#0c171e;box-shadow:inset 0 0 0 1px #ffe0a344}
+.diner{background:linear-gradient(#fff1bf,#eb995b);border:2px solid #ffdb86;box-shadow:0 3px 6px #0006;z-index:4}
+.diner svg{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden}
+#waiting .meal,#waiting .happy,.queue .eyes{display:none}
+.arena .queue{min-height:calc(var(--guest) + 12px);gap:4px}
+.queue .diner{box-shadow:0 0 10px #ffb74a80}
+.queue .meal{animation:handout 1s ease-out}
+.arena #call{background:#102229;min-height:2.5em;font-size:clamp(14px,1.22vw,18px);padding:4px 7px}
+#deck{margin:9px 0;gap:clamp(6px,1.2vh,13px)}
+#deck .gate:not(.face){box-shadow:inset 0 0 0 3px #082526,inset 0 0 0 4px #d4a356,0 4px #32160c,0 6px 7px #240c0980}
+[data-back="0"] #deck .gate:not(.face){
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 86' fill='none' stroke='%23ffda89' stroke-width='2' stroke-linejoin='round'%3E%3Ccircle cx='60' cy='43' r='37' opacity='.5'/%3E%3Ccircle cx='60' cy='43' r='33' opacity='.25'/%3E%3Cpath d='M17 20Q60 34 103 20L95 29Q60 38 25 29Z' fill='%23bf7d36'/%3E%3Cpath d='M38 32L35 66H41L44 33M76 33L79 66H85L82 32M26 39Q60 43 94 39M31 67H89M60 34V40M50 70H70'/%3E%3Cpath fill='%23ffe8a8' d='M60 13L62 17L66 19L62 21L60 25L58 21L54 19L58 17Z M49 51Q60 54 71 51Q60 71 49 51Z'/%3E%3Cpath d='M55 50L55 46M60 50V44M65 50V46M7 40L10 43L7 46L4 43ZM113 40L116 43L113 46L110 43Z'/%3E%3C/svg%3E") center/auto 75% no-repeat,radial-gradient(ellipse at 50% 30%,#1b6964,#093437 70%,#031e26)}
+#deck .gate.face.bowl,#deck .gate.face.tile{color:white;text-shadow:0 2px 4px #000;background:linear-gradient(#210f0766,#210f07bf),var(--gate) center 86%/490%}
+#deck .gate.face.tile{background:linear-gradient(#14102780,#141027aa),var(--tiles) center/210%}
+#deck .gate.face.served{box-shadow:inset 0 0 0 3px #fff8,0 3px #382412}
+.arena aside p{min-height:2.5em}
+.arena #fans{letter-spacing:0;font-size:14px;margin:4px 0}
+#skills{background:transparent;border:0;padding:2px 7px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.reaction{opacity:0;position:absolute;inset:auto 10% 8%;color:#153737;background:#fff1bd;padding:6px;border-radius:15px;font-weight:800}
+.crew-cheer .reaction{animation:yes 1.5s both}
+.tip-coin{position:absolute;pointer-events:none;color:#663613;background:#ffce49;border:2px solid #fff3a4;box-shadow:0 0 12px orange;font:bold 17px/22px Georgia;border-radius:50%;width:26px;height:26px;z-index:15}
+.decider #mode{color:#fff5aa;text-shadow:0 0 9px orange}
+.decider .sky i,.decider #waiting .diner{box-shadow:0 0 17px 4px #ffbe46;animation:pulseGold .7s infinite alternate}
+@keyframes pulseGold{to{filter:brightness(1.32);transform:scale(1.07)}}
+@keyframes yes{0%,100%{opacity:0;transform:translateY(10px)}15%,84%{opacity:1;transform:translateY(-5px)}}
+@media(min-width:941px){
+ #deck .gate{height:clamp(85px,calc((100dvh - 412px)/3),166px)}
+ .arena aside h2{margin:6px 0}
+ .arena .queue .diner{max-width:30%;height:auto;aspect-ratio:1}
+}
+@media(max-width:940px){
+ [data-game=Rivalry]{--guest:34px}
+ .arena .queue{min-height:34px}
+ .arena .sky{height:52px}
+ #deck .gate{height:auto;min-height:90px}
+}
+@media(max-width:580px){
+ [data-game=Rivalry]{--guest:29px}
+ .arena .score{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:12px}
+ .race{grid-area:1/1/2/3;display:flex;align-items:center;justify-content:space-between}
+ #waiting{gap:2px}
+ #deck .gate{font-size:12px;min-height:82px}
+ #deck .gate.served{padding-bottom:20px}
+ #skills{font-size:11px}
+ .arena #call{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.decider .sky i,.decider #waiting .diner,.queue .meal,.crew-cheer .reaction,.winner-lights{animation:none!important}}
+@media(min-width:941px) and (max-height:690px){body[data-game=Rivalry] header{padding:3px 9px}.arena #deck .gate{font-size:12px}.arena #call{font-size:13px}.arena .queue{min-height:34px}[data-game=Rivalry] .sky{height:49px}}
+@media(min-width:941px) and (min-height:840px){#deck .gate{height:clamp(120px,calc((100dvh - 460px)/3),166px)}}
+.arena #deck .gate.face.served{animation:gate-turn .22s ease-out,light .55s .2s}
+.arena .diner{isolation:isolate}
+@media(prefers-reduced-motion:reduce){.arena #deck .gate.face.served{animation:none!important}}
+#sheet.receipt{width:min(94vw,570px);text-align:center;background:radial-gradient(ellipse at top,#22564d,#10232c 75%)}
+#sheet.receipt p{margin:7px 0;line-height:1.3}
+#sheet.receipt .payout{color:#ffdc82;font:700 clamp(21px,3vw,30px) Georgia}
+#sheet.receipt .final-score{font-weight:bold;letter-spacing:.02em}
+#sheet.receipt button{font-size:15px}
+#sheet.receipt details{text-align:left}
+#sheet.receipt summary{text-align:center}
+.decider .seat:empty{display:none}
+.decider .diner{outline:2px solid #ffdc70;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.receipt .payout{animation:payday .5s ease-out}@keyframes payday{from{opacity:.1;transform:scale(.82)}65%{transform:scale(1.07)}}}
+</style><header><strong>CAREER EMPIRE</strong><a href="../?experience=night-market&amp;marketReturn=1">Market entrance</a></header><main><aside id="stall-scene" hidden><div class="crew-art" role="img" aria-label="The noodle bar crew at their counter"></div><div class="stall-caption"><h2 id="stall-name"></h2><div class="stall-picker" aria-label="Choose your stall"><button type="button" id="choose-juniper">Juniper’s</button><button type="button" id="choose-lantern">Lantern</button></div><p id="crew-line"></p><button type="button" id="market-sound" aria-pressed="false">♫ Sound off</button></div></aside><h1 id="title"></h1><p id="intro"></p><p id="reward"></p><div id="bar" class="bar"></div><p id="msg" role="status"></p><div id="board"></div><nav id="controls"></nav></main><script type="module" src="./games.mjs?v=five-customers-1"></script></html>
