@@ -201,7 +201,7 @@ body[data-game="Rivalry"] header{font-size:12px;justify-content:space-between;pa
 .arena #call{background:#102229;min-height:2.5em;font-size:clamp(14px,1.22vw,18px);padding:4px 7px}
 #deck{margin:9px 0;gap:clamp(6px,1.2vh,13px)}
 #deck .gate:not(.face){box-shadow:inset 0 0 0 3px #082526,inset 0 0 0 4px #d4a356,0 4px #32160c,0 6px 7px #240c0980}
-[data-back="0"] #deck .gate:not(.face){
+[data-back="0"] #deck .gate:not(.face),#sheet .deck-0::before{
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 86' fill='none' stroke='%23ffda89' stroke-width='2' stroke-linejoin='round'%3E%3Ccircle cx='60' cy='43' r='37' opacity='.5'/%3E%3Ccircle cx='60' cy='43' r='33' opacity='.25'/%3E%3Cpath d='M17 20Q60 34 103 20L95 29Q60 38 25 29Z' fill='%23bf7d36'/%3E%3Cpath d='M38 32L35 66H41L44 33M76 33L79 66H85L82 32M26 39Q60 43 94 39M31 67H89M60 34V40M50 70H70'/%3E%3Cpath fill='%23ffe8a8' d='M60 13L62 17L66 19L62 21L60 25L58 21L54 19L58 17Z M49 51Q60 54 71 51Q60 71 49 51Z'/%3E%3Cpath d='M55 50L55 46M60 50V44M65 50V46M7 40L10 43L7 46L4 43ZM113 40L116 43L113 46L110 43Z'/%3E%3C/svg%3E") center/auto 75% no-repeat,radial-gradient(ellipse at 50% 30%,#1b6964,#093437 70%,#031e26)}
 #deck .gate.face.bowl,#deck .gate.face.tile{color:white;text-shadow:0 2px 4px #000;background:linear-gradient(#210f0766,#210f07bf),var(--gate) center 86%/490%}
 #deck .gate.face.tile{background:linear-gradient(#14102780,#141027aa),var(--tiles) center/210%}
@@ -251,6 +251,60 @@ body[data-game="Rivalry"] header{font-size:12px;justify-content:space-between;pa
 #sheet.receipt details{text-align:left}
 #sheet.receipt summary{text-align:center}
 .decider .seat:empty{display:none}
-.decider .diner{outline:2px solid #ffdc70;outline-offset:2px}
+.decider #waiting .diner{outline:2px solid #ffdc70;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){.receipt .payout{animation:payday .5s ease-out}@keyframes payday{from{opacity:.1;transform:scale(.82)}65%{transform:scale(1.07)}}}
-</style><header><strong>CAREER EMPIRE</strong><a href="../?experience=night-market&amp;marketReturn=1">Market entrance</a></header><main><aside id="stall-scene" hidden><div class="crew-art" role="img" aria-label="The noodle bar crew at their counter"></div><div class="stall-caption"><h2 id="stall-name"></h2><div class="stall-picker" aria-label="Choose your stall"><button type="button" id="choose-juniper">Juniper’s</button><button type="button" id="choose-lantern">Lantern</button></div><p id="crew-line"></p><button type="button" id="market-sound" aria-pressed="false">♫ Sound off</button></div></aside><h1 id="title"></h1><p id="intro"></p><p id="reward"></p><div id="bar" class="bar"></div><p id="msg" role="status"></p><div id="board"></div><nav id="controls"></nav></main><script type="module" src="./games.mjs?v=five-customers-1"></script></html>
+/* Portraits rendered from the market and school cast */
+body[data-game=Rivalry]{--guest:clamp(42px,7.3vh,66px)}
+.diner{display:block;position:relative;flex:none;width:44px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 44%,#fff2bd,#ec9756 75%);box-shadow:0 2px 5px #0006}
+.diner::before{content:"";position:absolute;inset:0;border-radius:50%;background-size:cover;background-position:center;transform:translateZ(0)}
+.diner:is(.cast0,.cast1,.cast2,.cast4)::before{background-size:116%;background-position:center 48%}
+.diner.cast4::before{background-position:54% 90%}
+.queue .fed::after{content:"";position:absolute;right:-4px;bottom:-2px;width:46%;height:44%;border-radius:50%;border:1px solid #ffda88;background:var(--gate) center 89%/470%;box-shadow:0 2px 4px #0008;animation:handout 1s ease-out}
+#waiting .seat:empty{display:none}
+#waiting{min-height:calc(var(--guest) + 8px)}
+.arena .queue{min-height:calc(var(--guest) + 10px)}
+.enamel{display:block;width:35px;height:35px;flex:none;border-radius:7px;overflow:hidden;box-shadow:0 1px 5px #0006}
+.enamel svg{display:block;width:100%;height:100%}
+.served .enamel{position:absolute;bottom:3px;left:4px;width:22px;height:22px;border-radius:5px}
+#sheet.journal{width:min(94vw,580px);padding:18px 22px;background:linear-gradient(155deg,#173d3c,#10242e 75%);border:1px solid #efc782;box-shadow:inset 0 0 0 4px #112429,inset 0 0 0 5px #e2b66259,0 16px 65px #000b;color:#fff1cf}
+#sheet.journal h2{text-align:center;font-size:28px;margin-bottom:10px}
+.journal-top{display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:14px;padding:12px 14px;background:linear-gradient(95deg,#082a30fa,#0a2024aa 47%,#31191438),var(--gate) left 47%/200% auto;border:1px solid #ffd38588}
+[data-team="1"] .journal-top{background-position:right 47%}
+.journal p{margin:6px 0;font-size:15px}
+.journal-top p.stall-label{color:#ffda8a;text-transform:uppercase;letter-spacing:.1em;font-size:12px;font-weight:800}
+.journal-top p.rank-name{font:700 22px Georgia;text-shadow:0 1px 4px #000}
+.faces,.podium,.metrics{display:flex;align-items:center;justify-content:center}
+.faces .diner+.diner{margin-left:-9px}
+.podium{gap:36px}
+.podium .faces{width:45%}
+.podium .diner{width:49px}
+.journal .next-title{text-align:center;color:#ffe2a5;margin:8px 0 4px;font-size:14px}
+.journal progress{width:100%;height:7px;display:block;border:0;border-radius:10px;overflow:hidden;accent-color:#ffc969}
+.journal progress::-webkit-progress-bar{background:#071c20}
+.journal progress::-webkit-progress-value{background:linear-gradient(90deg,#b98137,#ffe596)}
+.journal .hint{text-align:center;color:#cbe0d8;margin:10px 0 6px}
+.journal details{border-bottom:1px solid #ffdf982e}
+.journal details p{padding:2px 8px 6px;color:#d0ebe2}
+#sheet .skills-list summary{display:flex;align-items:center;gap:10px;font-size:15px;padding:8px 1px;color:#fff6dc;font-weight:650}
+.skills-list summary::-webkit-details-marker{display:none}
+.skills-list summary span:not(.enamel){flex:1}
+.skills-list summary::after{content:'+';color:#f9d293;font-size:20px}
+.skills-list [open] summary::after{content:'−'}
+.skills-list small{display:block;font-weight:400;color:#c7ded7;font-size:13px;margin-top:2px}
+.skills-list b{font-size:12px;color:#bacdc8}
+.skills-list [data-grade="0"] .enamel{filter:grayscale(1);opacity:.64}
+.skills-list [data-grade="1"] b{color:#ffbe8e}
+.skills-list [data-grade="2"] b{color:#d5ecff}
+.skills-list [data-grade="3"] b{color:#ffe07a}
+.metrics{margin:12px 0;justify-content:space-around;text-align:center;font-size:13px;color:#bfd9d4}
+.metrics strong{display:block;color:#ffda85;font:700 23px Georgia}
+#sheet.journal button{font-size:15px;margin-top:10px}
+#sheet .deck-option{width:calc(33.333% - 8px);padding:7px;vertical-align:top;font-size:13px}
+.deck-option::before{content:"";display:block;height:45px;background:var(--gate) 50% 88%/cover;border-radius:5px;margin-bottom:4px}
+.deck-1::before{background:var(--quay) center/cover}
+.deck-2::before{background:var(--tiles) center/cover}
+#sheet .deck-option[aria-pressed=true]{border-color:#ffdb84;background:#ffe4a3;color:#0e3736}
+@media(max-width:940px){body[data-game=Rivalry]{--guest:36px}.served .enamel{width:16px;height:16px}}
+@media(max-width:580px){body[data-game=Rivalry]{--guest:30px}#sheet.journal{padding:15px 12px}.journal-top{padding:6px}.faces .diner{width:32px}.faces .diner+.diner{margin-left:-11px}.journal-top p.rank-name{font-size:17px}#sheet .skills-list summary{gap:5px;font-size:14px}.skills-list small{font-size:11px}.skills-list .enamel{width:26px;height:26px}.served .enamel{width:14px;height:14px}.arena .queue{min-height:32px}}
+@media(prefers-reduced-motion:reduce){.queue .fed::after{animation:none}}
+</style><header><strong>CAREER EMPIRE</strong><a href="../?experience=night-market&amp;marketReturn=1">Market entrance</a></header><main><aside id="stall-scene" hidden><div class="crew-art" role="img" aria-label="The noodle bar crew at their counter"></div><div class="stall-caption"><h2 id="stall-name"></h2><div class="stall-picker" aria-label="Choose your stall"><button type="button" id="choose-juniper">Juniper’s</button><button type="button" id="choose-lantern">Lantern</button></div><p id="crew-line"></p><button type="button" id="market-sound" aria-pressed="false">♫ Sound off</button></div></aside><h1 id="title"></h1><p id="intro"></p><p id="reward"></p><div id="bar" class="bar"></div><p id="msg" role="status"></p><div id="board"></div><nav id="controls"></nav></main><script type="module" src="./games.mjs?v=market-cast-1"></script></html>

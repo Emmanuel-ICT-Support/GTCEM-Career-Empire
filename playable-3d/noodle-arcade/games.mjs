@@ -147,29 +147,50 @@ const visitors=[
  ['👑','Golden customer','Win to collect the golden crown.']
 ];
 const medals=['Grey','Bronze','Silver','Gold'];
-const guests=[
- ['Mia','#ffcfa4','#482036','#e56763'],['Jay','#9d573d','#201a29','#4caca5'],
- ['Ari','#e6a06b','#36253c','#84ace6'],['Nina','#ffddbb','#ab4828','#9968bc'],
- ['Kai','#bc7451','#251d32','#f29e39']
-];
-function portrait(k){
- const [,skin,hair,coat]=guests[k];
- const styles=[
- '<circle cx="32" cy="10" r="10"/><path d="M11 30Q9 6 32 6T53 30L47 47H16Z"/>',
- '<path d="M10 30Q2 23 9 17Q5 9 16 9Q20 0 29 5Q39 -2 45 7Q57 5 55 17Q64 23 53 32Z"/>',
- '<path d="M11 32Q5 5 33 5Q57 5 53 31Z"/>',
- '<circle cx="14" cy="17" r="10"/><circle cx="50" cy="17" r="10"/><circle cx="32" cy="26" r="22"/>',
- '<path d="M11 31Q6 13 17 11L14 5L28 7L38 1L38 6Q57 8 52 32Z"/>'
- ];
- return `<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="${hair}">${styles[k]}</g>
- <path fill="${coat}" d="M6 64Q7 45 32 45T58 64Z"/><path fill="#fff1c7" d="M24 47L32 57L40 47"/>
- <g fill="${skin}"><circle cx="13" cy="32" r="5"/><circle cx="51" cy="32" r="5"/><rect x="13" y="12" width="38" height="37" rx="17"/></g>
- <path fill="${hair}" d="M12 28Q8 8 32 8T52 28Q44 26 40 16Q33 23 12 28"/>
- ${k===2?'<path fill="#139a93" d="M10 22Q10 3 32 3T54 22Z"/><rect x="8" y="17" width="48" height="8" rx="4" fill="#78e2cb"/>':''}
- <g stroke="#281929" stroke-width="3" fill="none" stroke-linecap="round"><path class="eyes" d="M24 31v2m16 -2v2"/><path class="happy" d="M21 33q3 -6 6 0m10 0q3 -6 6 0"/>
- <path stroke-width="2" d="M28 39q4 4 8 0"/></g>
- ${k===1||k===3?'<g stroke="#412231" fill="none" stroke-width="1.7"><circle cx="24" cy="32" r="6"/><circle cx="40" cy="32" r="6"/><path d="M30 32h4"/></g>':''}
- <g class="meal"><path d="M36 54L56 32M42 54L62 36" stroke="#ffcc65" stroke-width="3"/><ellipse cx="32" cy="50" rx="20" ry="5" fill="#ffbc49" stroke="#fff4ba" stroke-width="2"/><path fill="#fff1cf" d="M11 50Q32 56 53 50Q49 64 32 64T11 50"/><path d="M16 55Q32 61 48 55" fill="none" stroke="#c83929" stroke-width="3"/></g></svg>`;
+const guests=['Mia','Che','Ari','Hannah','Kai'];
+let mosaicReady;
+function enamel(parent,i,owner=profile.team){
+
+ const tile=document.createElement('span');tile.className='enamel';
+ mosaicReady.then(mosaic=>{
+  if(mosaic&&tile.isConnected)tile.innerHTML=mosaic.artwork(i%3,owner);
+  else tile.remove();
+ });
+ parent.append(tile);
+}
+function castArt(){
+ const css=document.createElement('link');css.rel='stylesheet';css.href='./market-cast.css?v=1';document.head.append(css);
+ mosaicReady=import('../../modules/archon-careers/hosted/market-mosaic.mjs').catch(()=>null);
+}
+function detail(parent,label){
+ const section=document.createElement('details'),title=document.createElement('summary');
+ title.textContent=label;section.append(title);parent.append(section);return section;
+}
+function hero(box,title){
+ box.className='journal';
+ const strip=document.createElement('div');strip.className='journal-top';
+ const faces=document.createElement('div');faces.className='faces';faces.setAttribute('aria-hidden','true');
+ for(const k of round.customers){
+  const person=document.createElement('span');person.className='diner cast'+k;faces.append(person);
+ }
+ const info=document.createElement('div');
+ line(info,stall).className='stall-label';line(info,title).className='rank-name';
+ strip.append(info,faces);box.append(strip);
+}
+function metrics(box,values){
+ const row=document.createElement('div');row.className='metrics';
+ for(const [v,label] of values){
+  const stat=document.createElement('div'),strong=document.createElement('strong');strong.textContent=v;
+  stat.append(strong,label);row.append(stat);
+ }
+ box.append(row);
+}
+function rankTrack(box){
+ const tier=standing(),next=ranks[tier+1],base=ranks[tier][0];
+ const caption=line(box,next?(next[0]-profile.wins)+' more '+(next[0]-profile.wins===1?'win':'wins')+' to '+next[1]:'Market Legend · All titles earned');
+ caption.className='next-title';
+ const track=document.createElement('progress');track.max=next?next[0]-base:1;track.value=next?profile.wins-base:1;
+ track.setAttribute('aria-label',caption.textContent);box.append(track);
 }
 profile.encounters??=[0,0,0,0,0];
 profile.applied??=[0,0,0,0,0];
@@ -200,8 +221,8 @@ function welcomeCrowd(){
  $('waiting').replaceChildren();
  for(const k of round.customers){
   const seat=document.createElement('div');seat.className='seat';
-  const guest=document.createElement('span');guest.className='diner';guest.innerHTML=portrait(k);
-  guest.title=guests[k][0];guest.setAttribute('role','img');guest.setAttribute('aria-label',guest.title+' waiting');
+  const guest=document.createElement('span');guest.className='diner cast'+k;
+  guest.title=guests[k];guest.setAttribute('role','img');guest.setAttribute('aria-label',guest.title+' waiting');
   seat.append(guest);$('waiting').append(seat);
  }
  document.body.classList.remove('decider');
@@ -211,8 +232,8 @@ function welcomeCrowd(){
  paintStall();
 }
 function guestBook(){
- const box=panel('Market regulars');
- line(box,profile.guests.length+' of 7 collected · Serve a pair to meet tonight’s guest. Finish the race for the next visitor.');
+ const box=panel('Market regulars');hero(box,profile.guests.length+' of 7 collected');
+ line(box,'Serve a pair to meet tonight’s guest. Finish the race for the next visitor.');
  visitors.forEach(([icon,name,hint],i)=>{
   const known=profile.guests.includes(i),here=round.guest===i;
   const item=line(box,(known||here?icon+' '+name:'👤 Undiscovered')+(here?' · Tonight':''));
@@ -223,7 +244,7 @@ function guestBook(){
   profile.encore=!profile.encore;save();box.close();
   if(!soundBus)toggleMusic();
  });
- btn(box,'Back',()=>box.close());
+ btn(box,'My stall',showRecords);btn(box,'Back to game',()=>box.close());
 }
 function rewardVisitor(perfect){
  const r=round;
@@ -252,7 +273,7 @@ function serveCustomer(chef){
  const customer=$('waiting').querySelector('.diner');
  const origin=customer.getBoundingClientRect();
  customer.setAttribute('aria-label',customer.title+' chose '+(chef?rival:stall));
- lineUp.append(customer);
+ lineUp.append(customer);customer.classList.add('fed');
  const end=customer.getBoundingClientRect();
  const side=chef?$('opponent'):$('stall-scene');
  side.querySelector('.reaction').textContent=chef?'Order up!':r.streak===3?'On fire!':'Nice one!';
@@ -275,13 +296,29 @@ function awardSign(i,grade){
  $('cheer').textContent+=' · '+medals[grade]+' sign!';
  save();
 }
-function reputationPage(){
- const box=panel('Your reputation');
- line(box,profile.wins+' wins · '+profile.stars+' reputation');
- for(const [wins,name,perk] of ranks)line(box,(profile.wins>=wins?'✓ ':wins+' wins · ')+name+' — '+perk);
- line(box,'Bronze · Match a phrase or meaning. Silver · Match a workplace example. Gold · Get both workplace checks right first go on your own matches. Previous medals stay yours.');
- pairs.forEach((p,i)=>line(box,p.join(' ')+' · '+medals[profile.signs[i]]+' · Seen '+profile.encounters[i]+' · Matched '+profile.practice[i]+' · Applied '+[0,1,1,2][profile.applied[i]]+'/2'));
- btn(box,'Customer book',guestBook);btn(box,'Back',()=>box.close());
+function reputationPage(back){
+ const box=panel('Initiative progress');
+ hero(box,ranks[standing()][1]);rankTrack(box);
+ line(box,'Select a behaviour for a workplace example.').className='hint';
+ const groups=document.createElement('div');groups.className='skills-list';box.append(groups);
+ pairs.forEach((p,i)=>{
+  const item=detail(groups,p.join(' ')),head=item.children[0],grade=profile.signs[i],checks=profile.applied[i];
+  item.dataset.grade=grade;
+  const title=document.createElement('span');title.textContent=p.join(' ');
+  head.textContent='';enamel(head,i);
+  const badge=document.createElement('b');badge.textContent=['Practise','Bronze','Silver','Gold'][grade];
+  head.append(title,badge);
+  const data=document.createElement('small');
+  data.textContent='Seen '+profile.encounters[i]+'   ·   Matched '+profile.practice[i]+'   ·   Applied '+[0,1,1,2][checks]+'/2';
+  title.append(data);
+  line(item,definitions[i]+' — '+scenarios[i][0].toLowerCase()+'.');
+  line(item,(checks&1?'✓ ':'○ ')+'Head chef    '+(checks&2?'✓ ':'○ ')+'Market champion');
+ });
+ const key=detail(box,'How to earn medals');
+ line(key,'Bronze · Match a phrase or definition. Silver · Match a workplace example. Gold · On your own matches, answer correctly first go in both Head chef and Market champion.');
+ line(key,'Seen counts rounds where a card was revealed. Matched counts your pairs. Applied counts the two different workplace checks. Earlier medals and matches are kept.');
+ btn(box,typeof back==='function'?'Back':'Back to game',typeof back==='function'?back:()=>box.close());
+ btn(box,'My stall',showRecords);
 }
 function lightShow(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -322,7 +359,7 @@ function guestStyles(){
 }
 
 function memory(){
- guestStyles();
+ castArt();guestStyles();
  document.body.dataset.game='Rivalry';
  document.body.innerHTML=`
  <header><a href="../?experience=night-market&amp;marketReturn=1">‹ Market entrance</a>
@@ -357,24 +394,26 @@ function unlock(label){
  if(!profile.badges.includes(label))profile.badges.push(label);
 }
 function showRecords(){
- const box=panel('My stall · $'+log.tips+' in arcade tips');
- line(box,profile.wins+' wins · '+profile.stars+' reputation · Best streak '+profile.streak);
- btn(box,'Reputation & initiative signs',reputationPage);btn(box,'Customer book',guestBook);
- line(box,'Your matches · practice on this device');
+ const box=panel('My stall');
+ hero(box,ranks[standing()][1]);rankTrack(box);
+ metrics(box,[['$'+log.tips,'Tip jar'],[profile.wins,'Wins'],[profile.stars,'Reputation'],[profile.streak,'Best run']]);
+ btn(box,'Initiative progress',()=>reputationPage(showRecords));btn(box,'Customer book',guestBook);
+ const milestones=detail(box,'Market titles & rewards');
+ for(const [wins,name,perk] of ranks)line(milestones,(profile.wins>=wins?'✓ ':wins+' wins · ')+name+' — '+perk);
+ line(milestones,'5 reputation · Gold trim and Quay cards. 15 · Extra crew and Territory cards. 30 · Lucky gold lanterns.');
+ const records=detail(box,'Personal bests & badges');
  for(const [key,record] of Object.entries(profile.records)){
   const [index,rush,daily]=key.split('-');
-  line(box,levels[index]+(key.endsWith('-race')?'':' · Original board')+(rush==='true'?' · Rush':'')+(daily==='true'?' · Daily':'')+' · Best '+record.orders+' orders in '+record.flips+' flips');
+  line(records,levels[index]+(key.endsWith('-race')?'':' · Original board')+(rush==='true'?' · Rush':'')+(daily==='true'?' · Daily':'')+' · Best '+record.orders+' orders in '+record.flips+' flips');
  }
- pairs.forEach((p,i)=>line(box,p.join(' ')+' · '+profile.practice[i]));
- line(box,'Badges · '+(profile.badges.join(' · ')||'Complete a round to earn your first badge.'));
- line(box,'Choose a card back. Earn reputation by serving orders.');
+ line(records,profile.badges.join(' · ')||'Complete a round to earn your first badge.');
+ line(box,'Card backs').className='hint';
  backs.forEach((name,i)=>{
   const cost=[0,5,15][i];
   const b=btn(box,name+(profile.stars<cost?' · '+cost+' reputation':''),()=>{profile.back=i;save();document.body.dataset.back=i;box.close()});
-  b.disabled=profile.stars<cost;
+  b.className='deck-option deck-'+i;b.disabled=profile.stars<cost;b.setAttribute('aria-pressed',String(profile.back===i));
  });
- line(box,'5 reputation · Gold trim and a new customer. 15 · Extra crew and territory cards. 30 · Lucky gold lanterns.');
- btn(box,'Back',()=>box.close());
+ btn(box,'Back to game',()=>box.close());
 }
 function menu(){
  const box=panel('Choose your shift');
@@ -536,7 +575,7 @@ function play(n,chef=false){
  r.taken.add(n);r.taken.add(other);
  for(const position of [other,n]){
   const card=r.cards[position].card;card.classList.add('served');card.style.setProperty('--pair',colours[i]);
-  card.dataset.owner=chef?'Chef':'You';card.textContent=symbols[i]+' '+card.textContent;
+  card.dataset.owner=chef?'Chef':'You';card.textContent=symbols[i]+' '+card.textContent;enamel(card,i,chef?1-profile.team:profile.team);
  }
  $('call').textContent=r.deck[i].join(r.level?' · ':' ');
  if(chef){
@@ -620,12 +659,22 @@ function endRound(timedOut){
  paintStall();
  r.earned+=bonus;tipJar(bonus);score();if(won)celebrateGates(0,true);
  $('call').textContent=won?'★ Market Favourite ★':timedOut?'Rush hour finished':'The chef takes this round';
+ $('taunt').textContent=won?'You won them over!':timedOut?'Time’s up. Fancy another shift?':'Good game! Ready for a rematch?';
  const summary=$('call').textContent;
  const unlocks=['Gold trim and Quay deck','Extra crew and Territory deck','Lucky gold lanterns'];
  const newItems=[5,15,30].flatMap((cost,index)=>profile.stars>=cost&&profile.stars-r.reputation<cost?[unlocks[index]]:[]);
  function showReceipt(){
  const box=panel(summary);
  box.className='receipt';
+ const podium=document.createElement('div');podium.className='podium';
+ for(const id of ['your-queue','chef-queue']){
+  const team=document.createElement('div');team.className='faces';
+  for(const person of $(id).children){
+   const face=document.createElement('span');face.className=person.className;team.append(face);
+  }
+  podium.append(team);
+ }
+ box.append(podium);
  if(won)lightShow();
  line(box,stall+'  '+r.orders+'   ·   '+r.other+'  '+rival).className='final-score';
  line(box,'+$'+r.earned+'   ·   +'+r.reputation+' reputation').className='payout';
@@ -639,7 +688,7 @@ function endRound(timedOut){
  if(standing()>priorTier)line(box,'New title · '+ranks[standing()][1]+' · '+ranks[standing()][2]);
  if(r.newGuest)line(box,'Collected · '+r.newGuest);
  line(box,'You matched '+r.orders+' of 5 behaviours'+(r.level>=3?' · '+r.checks+' first-try checks on your orders':''));
- btn(box,'Initiative progress',()=>{reputationPage();btn(box,'Return to results',showReceipt)});
+ btn(box,'Initiative progress',()=>reputationPage(showReceipt));
  if(r.missed.size){
   const review=document.createElement('details');
   const label=document.createElement('summary');label.textContent='Review '+r.missed.size+' with fresh examples';review.append(label);
