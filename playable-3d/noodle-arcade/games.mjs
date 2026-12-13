@@ -63,7 +63,7 @@ function marketTone(pitch,time,duration,volume,wave='sine'){
 function marketBeat(){
  if(!soundBus||document.hidden||soundContext.state!=='running')return;
  const juniper=stall==='Juniper’s Kitchen';
- const melody=juniper?[62,0,69,66,0,64,69,0,71,69,0,66,64,0,62,0]:[60,67,0,70,67,0,63,0,65,0,68,67,63,0,60,0];
+ const melody=profile.encore?[67,71,74,0,72,71,67,0,64,67,69,72,71,0,67,0]:juniper?[62,0,69,66,0,64,69,0,71,69,0,66,64,0,62,0]:[60,67,0,70,67,0,63,0,65,0,68,67,63,0,60,0];
  const time=soundContext.currentTime+.02,pitch=melody[beat%16];
  if(pitch)marketTone(pitch,time,.36,.07,juniper?'sine':'triangle');
  if(beat%4===0)marketTone((juniper?38:36)+(beat%16>=8?5:0),time,.75,.08);
@@ -127,17 +127,174 @@ const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Perth'}).fo
 const dailyLevel=Array.from(today()).reduce((sum,c)=>sum+c.charCodeAt(0),0)%5;
 const backs=['Gate','Quay','Territory'];
 let round,turnTimer;
+const ranks=[
+ [0,'New on the Block','Opening night'],
+ [1,'Worth a Try','First regular'],
+ [3,'Local Favourite','Five-star reviews'],
+ [5,'Crowd Pleaser','Food blogger'],
+ [8,'Trending','Fan club'],
+ [12,'Five-Star Kitchen','Critic’s choice'],
+ [15,'Market Legend','Golden trophy']
+];
+const visitors=[
+ ['📸','Food influencer','Your first order earns triple reputation.'],
+ ['🧐','Food critic','Find a perfect pair for a five-star review and $3.'],
+ ['🎸','Band member','Serve an order to unlock a new tune.'],
+ ['💰','Big spender','Double tips on your first order.'],
+ ['👵','Market regular','Your first miss gets a second chance.'],
+ ['🥷','Mystery customer','Serve two orders in a row for $3.'],
+ ['👑','Golden customer','Win to collect the golden crown.']
+];
+const medals=['Grey','Bronze','Silver','Gold'];
+const guestFaces=['👩🏽‍🦱','👨🏻‍🦰','👩🏿','👴🏼','🧑🏻‍🎤','👳🏽‍♂️','👩🏼‍🦰','👨🏾‍🦱','👩🏻‍🦳'];
+profile.visits??=0;
+profile.guests??=[];
+profile.signs??=profile.practice.map(count=>count>0?1:0);
+function standing(){
+ return ranks.findLastIndex(([wins])=>profile.wins>=wins);
+}
+function paintStall(){
+ const tier=standing(),next=ranks[tier+1];
+ document.body.dataset.fame=tier;
+ $('fame').textContent=ranks[tier][1];
+ $('next-rank').textContent=next?(next[0]-profile.wins)+' to '+next[1]:'🏆 '+profile.wins+' wins';
+ $('fans').textContent=['','👏','★★★★★','📸  ★★★★★','📸  ♥  ♥  ♥','🧐  ★★★★★','🏆  ★★★★★'][tier];
+ const crowd=guestFaces.slice(0,tier);
+ if(tier>=3)crowd[2]='📸';
+ if(tier>=5)crowd[4]='🧐';
+ if(tier===6)crowd[5]='🧑‍🍳';
+ $('regulars').textContent=crowd.join('');
+ $('signs').replaceChildren();
+ profile.signs.forEach((grade,i)=>{
+  const sign=document.createElement('span');
+  sign.dataset.grade=grade;sign.textContent=symbols[i];
+  sign.title=pairs[i].join(' ')+' · '+medals[grade];
+  sign.setAttribute('aria-label',sign.title);$('signs').append(sign);
+ });
+}
+function welcomeCrowd(){
+ round.guest=profile.visits%visitors.length;
+ round.guestUsed=false;round.reputation=0;
+ round.customers=shuffled(guestFaces).slice(0,5);
+ for(const id of ['your-queue','chef-queue'])$(id).replaceChildren();
+ $('visitor').textContent=visitors[round.guest].join('  ');
+ $('visitor').onclick=guestBook;
+ paintStall();
+}
+function guestBook(){
+ const box=panel('Market regulars');
+ line(box,profile.guests.length+' of 7 collected · Serve a pair to meet tonight’s guest. Finish the board for the next visitor.');
+ visitors.forEach(([icon,name,hint],i)=>{
+  const known=profile.guests.includes(i),here=round.guest===i;
+  const item=line(box,(known||here?icon+' '+name:'👤 Undiscovered')+(here?' · Tonight':''));
+  item.className='guest-entry';
+  if(known||here)line(box,hint);
+ });
+ if(profile.guests.includes(2))btn(box,profile.encore?'Use stall music':'Play the band’s tune',()=>{
+  profile.encore=!profile.encore;save();box.close();
+  if(!soundBus)toggleMusic();
+ });
+ btn(box,'Back',()=>box.close());
+}
+function rewardVisitor(perfect){
+ const r=round;
+ const [icon,name]=visitors[r.guest];
+ if(!profile.guests.includes(r.guest)){
+  profile.guests.push(r.guest);r.newGuest=name;
+ }
+ let cash=0,stars=1;
+ if(!r.guestUsed){
+  switch(r.guest){
+   case 0: stars=3;break;
+   case 1: if(!perfect)return {cash,stars};cash=3;unlock('Five-star review');break;
+   case 2: profile.encore=true;break;
+   case 3: cash=r.baseTip;break;
+   case 5: if(r.streak<2)return {cash,stars};cash=3;break;
+   default:return {cash,stars};
+  }
+  r.guestUsed=true;
+  $('visitor').textContent=icon+' '+name+' · '+(cash?'Bonus +$'+cash:stars===3?'Triple reputation!':'Band tune unlocked!');
+ }
+ return {cash,stars};
+}
+function serveCustomer(chef){
+ const r=round;
+ const lineUp=$(chef?'chef-queue':'your-queue');
+ const customer=document.createElement('span');
+ customer.textContent=r.customers[r.orders+r.other-1];
+ lineUp.append(customer);
+ const end=customer.getBoundingClientRect();
+ const origin=$('trail').getBoundingClientRect();
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const dx=origin.left+origin.width/2-end.left,dy=origin.top-end.top;
+  customer.animate([{transform:'translate('+dx+'px,'+dy+'px) scale(.8)'},{transform:'translate('+dx*.48+'px,'+(dy*.5-22)+'px) rotate(-9deg)'},{transform:'translateY(-8px) scale(1.22)'},{transform:'none'}],{duration:930,easing:'ease-out'});
+ }
+ const bowl=document.createElement('b');bowl.textContent='🍜';customer.append(bowl);
+}
+function awardSign(i,grade){
+ if(profile.signs[i]>=grade)return;
+ profile.signs[i]=grade;paintStall();
+ $('cheer').textContent+=' · '+medals[grade]+' sign!';
+ save();
+}
+function reputationPage(){
+ const box=panel('Your reputation');
+ line(box,profile.wins+' wins · '+profile.stars+' reputation');
+ for(const [wins,name,perk] of ranks)line(box,(profile.wins>=wins?'✓ ':wins+' wins · ')+name+' — '+perk);
+ line(box,'Bronze for a phrase or definition, silver for a workplace example, gold for an unfamiliar workplace or a first-try Head Chef decision on your own pair.');
+ pairs.forEach((p,i)=>line(box,symbols[i]+' '+p.join(' ')+' · '+medals[profile.signs[i]]+' · '+profile.practice[i]+' matches'));
+ btn(box,'Customer book',guestBook);btn(box,'Back',()=>box.close());
+}
+function lightShow(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const box=$('sheet');
+ for(let i=0;i<32;i++){
+  const spark=document.createElement('i');spark.className='festival';
+  spark.style.background=colours[i%5];box.append(spark);
+  const a=i*Math.PI/8;
+  spark.animate([{opacity:1,transform:'scale(.25)'},{opacity:0,transform:'translate('+Math.cos(a)*145+'px,'+Math.sin(a)*95+'px) rotate(220deg)'}],{duration:1150,delay:i<16?0:450,fill:'both'}).onfinish=()=>spark.remove();
+ }
+}
+function guestStyles(){
+ const css=document.createElement('style');
+ css.textContent=`
+ .arena .queue{display:flex;justify-content:center;min-height:44px;align-items:center;padding:4px;gap:2px}
+ .queue span{font-size:clamp(19px,2.3vw,32px);position:relative;z-index:4;line-height:1}
+ .queue b{position:absolute;bottom:-5px;right:-1px;font-size:.55em;animation:handout .98s ease-out}
+ @keyframes handout{0%,72%{opacity:0;transform:translateY(-12px)}}
+ #fame{color:#ffe29a;font:700 19px Georgia;display:block}
+ #fans,#regulars{font-size:18px;letter-spacing:-2px;color:#ffd77f}
+ #next-rank{display:block;font-size:13px}
+ #signs{display:flex;gap:4px;justify-content:center;margin:6px auto}
+ #signs span{border-radius:6px;padding:.2em .35em;background:#314345;color:#abb2b0;box-shadow:inset 0 0 0 1px #ffffff48}
+ #signs [data-grade="1"]{color:#ffbb89;background:#703a20}
+ #signs [data-grade="2"]{color:#f2fbff;background:#466078}
+ #signs [data-grade="3"]{color:#4e2706;background:#ffda74;box-shadow:0 0 9px #ffc343}
+ .arena aside,#stall-scene:not([hidden]){overflow:visible}
+ .arena .crew-art{border-radius:12px 12px 0 0}
+ #visitor{width:100%;font-size:14px;padding:5px;margin-top:6px;background:#301c17}
+ .guest-entry{border-top:1px solid #fff3;padding-top:9px;color:#ffe49a;font-weight:bold}
+ .festival{position:absolute;pointer-events:none;top:26%;left:50%;width:6px;height:9px;border-radius:3px}
+ [data-fame="6"] #fame{animation:kindle 1s ease-out;text-shadow:0 0 10px #ffd540}
+ .arena aside p{margin:6px 0}
+ @media(max-width:940px){.arena .queue{min-height:24px;padding:1px}#fans,#regulars,#next-rank{display:none}#fame{font-size:13px}#signs{margin:2px auto;font-size:10px}#visitor{font-size:12px}.arena #deck .gate{min-height:78px}}
+ @media(prefers-reduced-motion:reduce){.queue b,[data-fame] #fame{animation:none!important}}
+ `;
+ document.head.append(css);
+}
+
 function memory(){
+ guestStyles();
  document.body.dataset.game='Rivalry';
  document.body.innerHTML=`
  <header><a href="../?experience=night-market&amp;marketReturn=1">‹ Market entrance</a>
  <strong>CAREER EMPIRE</strong><button id="records">My stall</button><button id="market-sound" aria-pressed="false">♫ Sound off</button></header>
  <div class="reflections" aria-hidden="true"></div><main><div class="sky"><i></i><i></i><h1>Concentration</h1><i></i><i></i></div>
  <section class="arena">
- <aside id="stall-scene"><div class="crew-art"></div><h2></h2><strong id="ours"></strong><p id="cheer"></p><div id="till"></div></aside>
+ <aside id="stall-scene"><div class="crew-art"></div><h2></h2><strong id="ours"></strong><div id="your-queue" class="queue"></div><span id="fame"></span><small id="next-rank"></small><div id="fans"></div><div id="regulars"></div><div id="signs"></div><p id="cheer"></p><div id="till"></div></aside>
  <section class="table"><div class="score"><button id="choose">Stall & level</button><strong id="mode"></strong><button id="peek">🥢 Peek</button></div>
- <div id="call" role="status"></div><div id="deck"></div><div id="trail"></div></section>
- <aside id="opponent"><div class="crew-art"></div><h2></h2><strong id="theirs"></strong><p id="taunt"></p><div id="streak"></div></aside>
+ <div id="call" role="status"></div><div id="deck"></div><div id="trail"></div><button id="visitor"></button></section>
+ <aside id="opponent"><div class="crew-art"></div><h2></h2><strong id="theirs"></strong><div id="chef-queue" class="queue"></div><p id="taunt"></p><div id="streak"></div></aside>
  </section></main><dialog id="sheet"></dialog>`;
  $('market-sound').onclick=toggleMusic;
  $('choose').onclick=menu;
@@ -163,6 +320,7 @@ function unlock(label){
 function showRecords(){
  const box=panel('My stall · $'+log.tips+' in arcade tips');
  line(box,profile.wins+' wins · '+profile.stars+' reputation · Best streak '+profile.streak);
+ btn(box,'Reputation & initiative signs',reputationPage);btn(box,'Customer book',guestBook);
  line(box,'Your matches · practice on this device');
  for(const [key,record] of Object.entries(profile.records)){
   const [index,rush,daily]=key.split('-');
@@ -214,6 +372,7 @@ function begin(level,rush,daily){
  });
  round={level,rush,daily,deck,seen:new Set(),memory:[],taken:new Set(),missed:new Set(),first:null,
   chef:false,locked:false,ended:false,orders:0,other:0,flips:0,earned:0,streak:0,peek:true,seconds:75,last:performance.now(),started:false};
+ welcomeCrowd();
  round.cards=shuffled(Array.from({length:12},(_,n)=>n)).map((id,index)=>{
   const card=btn($('deck'),'',()=>play(index));card.className='gate';
   card.setAttribute('aria-label','Reveal gate '+(index+1));
@@ -324,7 +483,9 @@ function play(n,chef=false){
  if((prior^1)!==id){
   if(!chef){r.streak=0;r.mystery=false;r.missed.add(id>>1);r.missed.add(prior>>1)}
   $('call').textContent=chef?'Chef missed. Your turn next!':'Remember those spots. Chef plays next.';
-  later(()=>{hide(other);hide(n);nextTurn(!chef)},r.level?2200:1450);return;
+  const retry=!chef&&r.guest===4&&!r.guestUsed;
+  if(retry){r.guestUsed=true;$('call').textContent='Your regular gives you another try!'}
+  later(()=>{hide(other);hide(n);nextTurn(retry?false:!chef)},r.level?2200:1450);return;
  }
  const i=id>>1;
  r.taken.add(n);r.taken.add(other);
@@ -338,12 +499,16 @@ function play(n,chef=false){
   r.missed.add(i);
  }else{
   r.orders++;r.streak++;r.missed.delete(i);
-  const perfect=fresh&&r.fresh,amount=Math.min(3,r.streak)+(perfect?1:0)+(r.mystery?2:0);
+  const perfect=fresh&&r.fresh;
+  r.baseTip=Math.min(3,r.streak)+(perfect?1:0)+(r.mystery?2:0);
   if(r.mystery)unlock('Mystery order');r.mystery=false;
-  profile.practice[i]++;profile.stars++;profile.streak=Math.max(profile.streak,r.streak);
+  const reward=rewardVisitor(perfect);
+  const amount=r.baseTip+reward.cash;
+  profile.practice[i]++;profile.stars+=reward.stars;r.reputation+=reward.stars;profile.streak=Math.max(profile.streak,r.streak);
   if(perfect)unlock('Perfect pair');
   if(r.streak===3){if(soundBus)[72,76,79,84].forEach((pitch,j)=>marketTone(pitch,soundContext.currentTime+j*.1,.35,.1));unlock('Wok on fire');document.body.classList.add('fire')}
   $('cheer').textContent=(r.streak===3?'Wok on fire! ':perfect?'Perfect pair! ':'Order served! ')+'+$'+amount;
+  awardSign(i,r.level===4?3:r.level>=2?2:1);
   r.earned+=amount;credit(i);tipJar(amount);celebrateGates(i,false);
  }
  const side=chef?$('opponent'):$('stall-scene');
@@ -352,22 +517,23 @@ function play(n,chef=false){
   marketTone(88,soundContext.currentTime+.21,.28,.075);
   marketTone(95,soundContext.currentTime+.27,.22,.048);
  }
- const bowl=document.createElement('span');bowl.className='delivery';bowl.textContent=profile.stars>=5?'🍜   🙋🏽':'🍜   🙋';
- side.append(bowl);setTimeout(()=>bowl.remove(),1650);
+ serveCustomer(chef);
  score();
  later(()=>{
   document.body.classList.remove('fire');
   const resume=()=>{if(r.orders+r.other===5)endRound(false);else nextTurn(chef)};
-  if(r.level===3)checkWork(i,resume);else resume();
+  if(r.level===3)checkWork(i,resume,chef);else resume();
  },r.level?2400:1750);
 }
-function checkWork(i,resume){
+function checkWork(i,resume,chef){
  const box=panel('Which action goes beyond the assigned job?');
  const answer=scenarios[i].find(x=>x!==round.deck[i][1]);
+ let firstTry=true;
  box.oncancel=e=>e.preventDefault();
  for(const text of shuffled([answer,routine[i]])){
   const b=btn(box,text,()=>{
-   if(text!==answer){b.disabled=true;round.missed.add(i);line(box,'That’s reliable assigned work. Look for the extra step.');return}
+   if(text!==answer){firstTry=false;b.disabled=true;round.missed.add(i);line(box,'That’s reliable assigned work. Look for the extra step.');return}
+   if(firstTry&&!chef)awardSign(i,3);
    box.oncancel=null;box.close();resume();
   });
   b.className='level';
@@ -381,6 +547,9 @@ function endRound(timedOut){
  const previous=profile.records[key];
  const best=won&&complete&&(!previous||r.orders>previous.orders||r.orders===previous.orders&&r.flips<previous.flips);
  if(best)profile.records[key]={orders:r.orders,flips:r.flips};
+ const priorTier=standing();
+ if(complete)profile.visits++;
+ if(won&&r.guest===6){unlock('Golden crown');$('visitor').textContent='👑 Golden crown collected!'}
  if(won){profile.wins++;unlock('Market Favourite');document.body.classList.add('favourite')}
  if(complete&&r.level===profile.level)profile.level=Math.min(4,profile.level+1);
  if(complete)unlock(levels[r.level]);
@@ -388,6 +557,7 @@ function endRound(timedOut){
  const dailyBonus=complete&&r.daily&&profile.day!==today()?3:0;
  if(dailyBonus)profile.day=today();
  const bonus=(complete?5:0)+dailyBonus;
+ paintStall();
  r.earned+=bonus;tipJar(bonus);score();celebrateGates(0,true);
  $('call').textContent=won?'★ Market Favourite ★':timedOut?'Rush hour finished':'The chef takes this round';
  const summary=$('call').textContent;
@@ -399,6 +569,10 @@ function endRound(timedOut){
   const lights=document.createElement('div');lights.className='winner-lights';lights.setAttribute('aria-hidden','true');
   lights.textContent='✦   ✧   ✦   ✧   ✦';box.append(lights);
  }
+ if(won&&standing()===6)lightShow();
+ if(standing()>priorTier)line(box,'New title · '+ranks[standing()][1]+' · '+ranks[standing()][2]);
+ if(r.newGuest)line(box,'Collected · '+r.newGuest);
+ line(box,'+'+r.reputation+' reputation · '+profile.wins+' wins · '+ranks[standing()][1]);
  line(box,stall+' '+r.orders+' · '+rival+' '+r.other);
  line(box,'$'+r.earned+' earned including $'+bonus+' bonus · '+r.flips+' flips'+(best?' · New personal best!':''));
  if(r.missed.size){
