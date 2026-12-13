@@ -51,12 +51,59 @@ function celebratePair(i){
  }
 }
 let exampleDeck=false;
+let soundContext,soundBus,musicClock,beat=0;
+function marketTone(pitch,time,duration,volume,wave='sine'){
+ const note=soundContext.createOscillator(),gain=soundContext.createGain();
+ note.type=wave;note.frequency.value=440*Math.pow(2,(pitch-69)/12);
+ gain.gain.setValueAtTime(.0001,time);gain.gain.exponentialRampToValueAtTime(volume,time+.02);
+ gain.gain.exponentialRampToValueAtTime(.0001,time+duration);
+ note.connect(gain);gain.connect(soundBus);note.start(time);note.stop(time+duration+.02);
+ note.onended=()=>{note.disconnect();gain.disconnect()};
+}
+function marketBeat(){
+ if(!soundBus||document.hidden||soundContext.state!=='running')return;
+ const juniper=stall==='Juniper’s Kitchen';
+ const melody=juniper?[62,0,69,66,0,64,69,0,71,69,0,66,64,0,62,0]:[60,67,0,70,67,0,63,0,65,0,68,67,63,0,60,0];
+ const time=soundContext.currentTime+.02,pitch=melody[beat%16];
+ if(pitch)marketTone(pitch,time,.36,.07,juniper?'sine':'triangle');
+ if(beat%4===0)marketTone((juniper?38:36)+(beat%16>=8?5:0),time,.75,.08);
+ beat++;
+}
+async function toggleMusic(){
+ const control=$('market-sound');control.disabled=true;
+ try{
+  if(soundBus){clearInterval(musicClock);soundBus.disconnect();soundBus=null;await soundContext.suspend()}
+  else{
+   const Context=window.AudioContext||window.webkitAudioContext;
+   if(!Context)throw Error();
+   soundContext||=new Context();await soundContext.resume();
+   soundBus=soundContext.createGain();soundBus.gain.value=.52;soundBus.connect(soundContext.destination);
+   beat=0;marketBeat();musicClock=setInterval(marketBeat,375);
+  }
+  control.textContent=soundBus?'♫ Sound on':'♫ Sound off';control.setAttribute('aria-pressed',String(Boolean(soundBus)));
+ }catch{control.textContent='Sound unavailable'}finally{control.disabled=false}
+}
+function celebrateGates(i,final){
+ if(soundBus&&!document.hidden){
+  const base=stall==='Juniper’s Kitchen'?74:72;
+  (final?[0,4,7,12,7,12]:[0,7]).forEach((interval,n)=>marketTone(base+interval,soundContext.currentTime+.02+n*.12,.38,.13));
+ }
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const stage=$('stall-scene').querySelector('.crew-art');
+ if(!stage)return;
+ for(let n=0;n<(final?22:7);n++){
+  const spark=document.createElement('i');spark.className='crew-spark';spark.setAttribute('aria-hidden','true');
+  spark.style.left=(8+Math.random()*84)+'%';spark.style.setProperty('--drift',(Math.random()*68-34)+'px');
+  spark.style.background=final?colours[n%5]:colours[i];spark.style.animationDelay=(Math.random()*.22)+'s';
+  stage.append(spark);spark.addEventListener('animationend',()=>spark.remove(),{once:true});setTimeout(()=>spark.remove(),1900);
+ }
+}
 function memory(){
  const deck=exampleDeck?pairs.map((parts,i)=>[parts.join(' '),actions[i][pick(actions[i].length)]]):pairs;
  const bestKey=exampleDeck?'marketFindExampleBest':'marketFindPhraseBest';
  $('intro').textContent=exampleDeck?'Match each behaviour with an action at the stalls. Each pair earns $1, plus $5 for the full board.':rules[0];
  document.body.dataset.encore='';
- const scene=$('stall-scene');scene.hidden=false;
+ const scene=$('stall-scene');scene.hidden=false;$('market-sound').onclick=toggleMusic;
  function selectStall(name){
   stall=name;document.body.dataset.stall=name;$('stall-name').textContent=name;
   $('choose-juniper').setAttribute('aria-pressed',String(name==='Juniper’s Kitchen'));
@@ -114,14 +161,14 @@ function memory(){
     });
     const coin=document.createElement('b');coin.className='earned-coin';coin.textContent='+$1';
     msg.append(phrase,' ',coin);
-    lights[i].classList.add('lit');matched++;updateScore();
+    lights[i].classList.add('lit');matched++;updateScore();celebrateGates(i,false);
     cheer(['✦ First lantern lit!','✦ Two pairs on the board!','✦ Three down. You’ve got this!','✦ One pair left!','✦ Five lanterns for our crew!'][matched-1]);
     if(matched===5){
      log[bestKey]=Math.min(flips,log[bestKey]||Infinity);save();
      locked=true;for(const gate of board.children)gate.disabled=true;clock=setTimeout(()=>{
      document.body.dataset.encore='lit';
      finish('All five pairs matched · '+flips+' flips · Personal best '+log[bestKey],5,true);
-     bar.append(lanterns);
+     bar.append(lanterns);celebrateGates(i,true);
      const review=document.createElement('details'),label=document.createElement('summary');
      label.textContent='See these five behaviours at the stalls';review.append(label);
      pairs.forEach((phrase,n)=>{
