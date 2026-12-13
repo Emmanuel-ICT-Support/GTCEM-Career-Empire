@@ -14,7 +14,7 @@ function grid(n){board.className='grid';board.style.gridTemplateColumns='repeat(
 function save(){try{localStorage.setItem('ce.noodle.arcade.v1',JSON.stringify(log))}catch{}}
 function credit(i){const key='phrase'+i;log[key]=(log[key]||0)+1;save()}
 let openingBalance=0;
-function start(i){reset();openingBalance=log.tips||0;active=i;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles';$('title').textContent=games[i];$('intro').textContent=rules[i];const label=document.createElement('label');label.textContent='Your stall ';const select=document.createElement('select');for(const name of ["Juniper’s Kitchen",'Lantern Noodles'])select.add(new Option(name,name,false,name===stall));select.onchange=()=>{stall=select.value;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles'};label.append(select);ctl.append(label);
+function start(i){reset();document.body.dataset.game=games[i];document.body.dataset.stall=stall;openingBalance=log.tips||0;active=i;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles';$('title').textContent=games[i];$('intro').textContent=rules[i];const label=document.createElement('label');label.textContent='Your stall ';const select=document.createElement('select');for(const name of ["Juniper’s Kitchen",'Lantern Noodles'])select.add(new Option(name,name,false,name===stall));select.onchange=()=>{stall=select.value;document.body.dataset.stall=stall;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles'};label.append(select);ctl.append(label);
  const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='My arcade practice';details.append(summary);details.ontoggle=()=>{if(details.open){details.replaceChildren(summary);pairs.forEach((p,i)=>{const line=document.createElement('p');line.textContent=p.join(' ')+' · '+(log['phrase'+i]||0)+' correct matches';details.append(line)})}};ctl.append(details);
  [memory,stack,invaders,rush][i]()}
 function finish(result,bonus=0,keepCards=false){
@@ -53,13 +53,23 @@ function celebratePair(i){
 function memory(){
  const cards=shuffled(Array.from({length:10},(_,i)=>i));
  let first=null,locked=false,flips=0,matched=0;
+ const lanterns=document.createElement('div');
+ lanterns.className='lantern-string';
+ lanterns.setAttribute('aria-hidden','true');
+ const lights=pairs.map((_,i)=>{
+  const light=document.createElement('span');light.style.setProperty('--glow',colours[i]);
+  lanterns.append(light);return light;
+ });
+ const score=document.createElement('strong');
+ const updateScore=()=>{score.textContent=matched+' / 5 pairs   ·   '+flips+' flips'+(log.bestFlips?'   ·   Best '+log.bestFlips:'')};
+ updateScore();bar.append(lanterns,score);
  grid(5);
  for(const id of cards){
   const i=id>>1;
   const b=btn(board,'',()=>{
    if(locked||b.disabled)return;
    b.disabled=true;b.className='card open';b.textContent=pairs[i][id%2];b.setAttribute('aria-label',b.textContent);
-   bar.textContent=++flips+' flips';
+   flips++;updateScore();
    if(!first){first={id,b};return}
    const last=first;first=null;
    if((last.id>>1)===i){
@@ -68,9 +78,18 @@ function memory(){
      card.textContent=symbols[i]+' '+card.textContent;
     }
     celebratePair(i);
-    if(++matched===5){
+    lights[i].classList.add('lit');matched++;updateScore();
+    if(matched===5){
      log.bestFlips=Math.min(flips,log.bestFlips||Infinity);save();
      finish('All five pairs matched · '+flips+' flips · Personal best '+log.bestFlips,5,true);
+     bar.append(lanterns);
+     const review=document.createElement('details'),label=document.createElement('summary');
+     label.textContent='See these five behaviours at the stalls';review.append(label);
+     pairs.forEach((phrase,n)=>{
+      const row=document.createElement('p');const term=document.createElement('strong');
+      term.textContent=symbols[n]+' '+phrase.join(' ');row.append(term,' — '+actions[n][0]+'.');review.append(row);
+     });
+     ctl.append(review);
     }
     return;
    }
