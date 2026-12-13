@@ -47,4 +47,24 @@ body[data-game][data-stall="Lantern Noodles"]{--stall:#732d32;--trim:#ffd092}
 .ticket small{font:600 14px system-ui;color:#514b40}
 .rush-time{font:700 22px system-ui;color:#ffdc95}
 @media(prefers-reduced-motion:reduce){.lane.hit,.bell.ringing{animation:none}}
+
+[data-game="Concentration"] .card:focus-visible{outline:4px solid white;outline-offset:2px}
+[data-game="Concentration"] .card:not(:disabled):hover{border-color:#fff1bc;box-shadow:0 0 12px #ffdf994d}
+.joined-phrase span,.earned-coin{display:inline-block}
+.joined-phrase span:first-child{animation:join-left .35s ease-out}
+.joined-phrase span:last-child{animation:join-right .35s ease-out}
+.earned-coin{border-radius:1em;background:#ffda79;color:#392911;padding:0 .55em;animation:coin-rise .65s ease-out}
+@keyframes join-left{from{transform:translateX(-12px);opacity:.35}}
+@keyframes join-right{from{transform:translateX(12px);opacity:.35}}
+@keyframes coin-rise{from{transform:translateY(12px) scale(.78)}}
+[data-encore="lit"] .lantern-string{padding:10px 20px;gap:16px;border-color:gold}
+[data-encore="lit"] .lantern-string .lit{background:#a7efcc;box-shadow:0 0 14px #e8c775;animation:kindle .7s ease-out backwards}
+[data-encore="lit"] .lit:nth-child(2){animation-delay:.1s}
+[data-encore="lit"] .lit:nth-child(3){animation-delay:.2s}
+[data-encore="lit"] .lit:nth-child(4){animation-delay:.3s}
+[data-encore="lit"] .lit:nth-child(5){animation-delay:.4s}
+[data-encore="lit"][data-stall="Lantern Noodles"] .lantern-string{background:linear-gradient(#883934,#431d22);border-radius:4px 4px 16px 16px}
+[data-encore="lit"][data-stall="Lantern Noodles"] .lantern-string .lit{background:#ff917b;box-shadow:0 0 15px #ffd16d}
+@keyframes kindle{from{opacity:.35;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.joined-phrase span,.earned-coin,[data-encore="lit"] .lantern-string .lit{animation:none}}
 </style><header><strong>CAREER EMPIRE</strong><a href="../?experience=night-market&amp;marketReturn=1">Market entrance</a></header><main><h1 id="title"></h1><p id="intro"></p><p id="reward"></p><div id="bar" class="bar"></div><p id="msg" role="status"></p><div id="board"></div><nav id="controls"></nav></main><script type="module" src="./games.mjs"></script></html>

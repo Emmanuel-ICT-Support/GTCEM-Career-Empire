@@ -50,7 +50,12 @@ function celebratePair(i){
   msg.animate([{opacity:.4,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:360});
  }
 }
+let exampleDeck=false;
 function memory(){
+ const deck=exampleDeck?pairs.map((parts,i)=>[parts.join(' '),actions[i][pick(actions[i].length)]]):pairs;
+ const bestKey=exampleDeck?'exampleBestFlips':'bestFlips';
+ $('intro').textContent=exampleDeck?'Match each behaviour with an action at the stalls. Each pair earns $1, plus $5 for the full board.':rules[0];
+ document.body.dataset.encore='';
  const cards=shuffled(Array.from({length:10},(_,i)=>i));
  let first=null,locked=false,flips=0,matched=0;
  const lanterns=document.createElement('div');
@@ -61,14 +66,14 @@ function memory(){
   lanterns.append(light);return light;
  });
  const score=document.createElement('strong');
- const updateScore=()=>{score.textContent=matched+' / 5 pairs   ·   '+flips+' flips'+(log.bestFlips?'   ·   Best '+log.bestFlips:'')};
+ const updateScore=()=>{score.textContent=matched+' / 5 pairs   ·   '+flips+' flips'+(log[bestKey]?'   ·   Best '+log[bestKey]:'')};
  updateScore();bar.append(lanterns,score);
  grid(5);
  for(const id of cards){
   const i=id>>1;
   const b=btn(board,'',()=>{
    if(locked||b.disabled)return;
-   b.disabled=true;b.className='card open';b.textContent=pairs[i][id%2];b.setAttribute('aria-label',b.textContent);
+   b.disabled=true;b.className='card open';b.textContent=deck[i][id%2];b.setAttribute('aria-label',b.textContent);
    flips++;updateScore();
    if(!first){first={id,b};return}
    const last=first;first=null;
@@ -78,10 +83,21 @@ function memory(){
      card.textContent=symbols[i]+' '+card.textContent;
     }
     celebratePair(i);
+    msg.replaceChildren();
+    const phrase=document.createElement('strong');phrase.className='joined-phrase';
+    deck[i].forEach((part,index)=>{
+     const half=document.createElement('span');half.textContent=part;
+     if(index)phrase.append(exampleDeck?' — ':' ');
+     phrase.append(half);
+    });
+    const coin=document.createElement('b');coin.className='earned-coin';coin.textContent='+$1';
+    msg.append(phrase,' ',coin);
     lights[i].classList.add('lit');matched++;updateScore();
     if(matched===5){
-     log.bestFlips=Math.min(flips,log.bestFlips||Infinity);save();
-     finish('All five pairs matched · '+flips+' flips · Personal best '+log.bestFlips,5,true);
+     log[bestKey]=Math.min(flips,log[bestKey]||Infinity);save();
+     locked=true;clock=setTimeout(()=>{
+     document.body.dataset.encore='lit';
+     finish('All five pairs matched · '+flips+' flips · Personal best '+log[bestKey],5,true);
      bar.append(lanterns);
      const review=document.createElement('details'),label=document.createElement('summary');
      label.textContent='See these five behaviours at the stalls';review.append(label);
@@ -89,7 +105,10 @@ function memory(){
       const row=document.createElement('p');const term=document.createElement('strong');
       term.textContent=symbols[n]+' '+phrase.join(' ');row.append(term,' — '+actions[n][0]+'.');review.append(row);
      });
+     const replay=ctl.querySelector('button');replay.textContent='Beat my best';
+     btn(ctl,exampleDeck?'Play phrase halves':'Try workplace examples',()=>{exampleDeck=!exampleDeck;start(0)});
      ctl.append(review);
+     },2000);
     }
     return;
    }
@@ -97,7 +116,7 @@ function memory(){
    clock=setTimeout(()=>{
     for(const card of [last.b,b]){card.disabled=false;card.textContent='';card.className='card';card.setAttribute('aria-label',card.dataset.gate)}
     locked=false;
-   },1000);
+   },exampleDeck?2000:1400);
   });
   b.dataset.gate='Reveal gate '+board.children.length;b.setAttribute('aria-label',b.dataset.gate);b.className='card';
  }
