@@ -91,4 +91,94 @@ body[data-game="Concentration"]{max-width:1360px;background:linear-gradient(#121
 @keyframes crew-sparks{0%{opacity:0;transform:translateY(0) scale(.4)}18%{opacity:1}100%{opacity:0;transform:translate(var(--drift),-110px) rotate(145deg)}}
 #market-sound{font-size:14px;padding:.35em .8em;margin-top:.5em}
 @media(prefers-reduced-motion:reduce){.crew-spark{display:none}}
-</style><header><strong>CAREER EMPIRE</strong><a href="../?experience=night-market&amp;marketReturn=1">Market entrance</a></header><main><aside id="stall-scene" hidden><div class="crew-art" role="img" aria-label="The noodle bar crew at their counter"></div><div class="stall-caption"><h2 id="stall-name"></h2><div class="stall-picker" aria-label="Choose your stall"><button type="button" id="choose-juniper">Juniper’s</button><button type="button" id="choose-lantern">Lantern</button></div><p id="crew-line"></p><button type="button" id="market-sound" aria-pressed="false">♫ Sound off</button></div></aside><h1 id="title"></h1><p id="intro"></p><p id="reward"></p><div id="bar" class="bar"></div><p id="msg" role="status"></p><div id="board"></div><nav id="controls"></nav></main><script type="module" src="./games.mjs?v=market-rivalry-music-3"></script></html>
+body[data-game="Rivalry"]{max-width:none;padding:0 2vw 16px;background:linear-gradient(#14172a38,#091c2c44 45%,#081623be),url('../../modules/archon-careers/hosted/art/perth-dusk-panorama.jpg') center/cover fixed #122531;--gate:url('../../modules/archon-careers/hosted/art/rivalry-gate.jpg');--quay:url('../../modules/archon-careers/hosted/art/archon-gameplay-poster.jpg');--tiles:url('../../modules/archon-careers/hosted/art/noodle-rivalry-hd-poster.jpg')}
+body[data-game="Rivalry"] header{padding:8px 12px;max-width:1400px;margin:auto;background:#101c28e8;border:0;border-radius:0 0 16px 16px;font-size:14px;gap:8px}
+body[data-game="Rivalry"] header:before{display:none}
+[data-game="Rivalry"] header strong{margin-right:auto;letter-spacing:.12em}
+[data-game="Rivalry"] main{display:block;max-width:1440px;margin:auto;background:none;padding:0;border:0;box-shadow:none}
+[data-game="Rivalry"] button{padding:.5em .8em;font-weight:650;border:1px solid #d6a258;background:#123337;color:#fff0c8}
+[data-game="Rivalry"] button:hover:enabled{filter:brightness(1.18)}
+.sky{display:flex;align-items:center;justify-content:center;gap:4vw;height:clamp(68px,13vh,145px)}
+[data-game="Rivalry"] .sky h1{font:700 clamp(34px,5vw,72px)/1 Georgia;color:#ffefc2;text-shadow:0 4px #592920,0 6px 14px #100c16;letter-spacing:-.04em}
+.sky i{background:repeating-linear-gradient(0deg,#c5512100 0 5px,#98300d55 6px 7px),radial-gradient(#ffec6d,#ff692a 58%,#aa241a);width:clamp(18px,3vw,44px);aspect-ratio:.79;border-radius:40%;box-shadow:0 0 25px #ffbb47,0 5px #64311a,0 -5px #64311a;position:relative;animation:sway 4s ease-in-out infinite alternate;transform-origin:50% -55px}
+.sky i:nth-child(even){animation-delay:-3s;align-self:flex-start}
+.sky i:before{content:"";position:absolute;height:50px;bottom:100%;left:50%;border-left:2px solid #432822}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(560px,2.9fr) minmax(0,1fr);gap:1.2vw;align-items:start}
+.arena aside,#stall-scene:not([hidden]){display:block;grid-area:auto;position:relative;background:linear-gradient(#166959,#083638);color:#fff4cb;border:2px solid #dca956;border-radius:14px;text-align:center;overflow:hidden;box-shadow:0 8px 20px #06111899;padding-bottom:16px;font-size:clamp(13px,1.18vw,18px)}
+[data-team="0"] #opponent,[data-team="1"] #stall-scene{background:linear-gradient(#a73630,#521722)}
+.arena .crew-art{aspect-ratio:1.5;background:var(--gate) left center/200% 100%;position:relative}
+[data-team="0"] #opponent .crew-art,[data-team="1"] #stall-scene .crew-art{background-position:right center}
+.arena .crew-art:before,.arena .crew-art:after{content:"";position:absolute;bottom:18%;left:32%;width:9px;height:32%;background:#ffefc688;border-radius:60%;filter:blur(3px);animation:steam 2.6s linear infinite}
+.arena .crew-art:after{left:57%;animation-delay:-1.3s}
+.arena aside h2{font:700 clamp(18px,1.9vw,29px) Georgia;margin:12px 0 8px}
+.arena aside strong{font-size:1.3em;letter-spacing:.08em}
+.arena aside p{padding:0 12px;min-height:3em}
+.arena aside>div:last-of-type{color:#ffda85}
+[data-turn=player] #stall-scene,[data-turn=chef] #opponent{box-shadow:0 0 0 3px #fff2a4,0 0 25px #ffc156}
+.arena .table{padding:clamp(9px,1.1vw,18px);background:repeating-linear-gradient(0deg,#210d0a30 0 1px,transparent 2px 5px),linear-gradient(100deg,#522b21,#925333 48%,#472316);border:3px ridge #dea866;box-shadow:0 9px 0 #341c18,0 14px 24px #0008;border-radius:18px}
+.score,#trail,#call{background:#151e24e8;text-align:center}
+.score{display:flex;align-items:center;justify-content:space-between;font-size:clamp(13px,1.2vw,18px);padding:6px;border-radius:10px 10px 0 0}
+#call{display:grid;place-items:center;min-height:3.5em;line-height:1.2;padding:0 .6em;color:#ffe498;border-radius:0 0 10px 10px;font-weight:600}
+#trail{padding:6px;border-radius:9px;font-size:15px}
+#deck{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,.8vw,12px);margin:12px 0}
+#deck .gate{position:relative;min-width:0;height:clamp(105px,16vh,171px);border:2px solid #ffc878;border-radius:11px;background:var(--gate) 50% 89%/470% auto;box-shadow:inset 0 0 0 3px #171c21,0 4px #34140c,0 6px 5px #190d0a88;transition:transform .16s;padding:.25em;font-size:clamp(13px,1.16vw,19px);line-height:1.15;overflow-wrap:anywhere}
+#deck .gate:hover:enabled{transform:translateY(-4px) rotate(-1deg)}
+[data-back="1"] #deck .gate{background:var(--quay) center/cover}
+[data-back="2"] #deck .gate{background:var(--tiles) center/190%}
+#deck .gate.face{background:#fff1cd;color:#1a3333;animation:gate-turn .28s ease-out}
+#deck .gate.served{background:var(--pair);padding-bottom:1.45em;animation:light .55s}
+#deck .served:after{content:attr(data-owner);font-size:11px;position:absolute;bottom:5px;left:0;right:0;letter-spacing:.1em;text-transform:uppercase}
+#deck .bowl,#deck .tile{color:white;text-shadow:0 2px 6px black;background:linear-gradient(#10152488,#101524bb),var(--gate) center 86%/490%}
+#deck .tile{background:linear-gradient(#10152455,#101524aa),var(--tiles) center/210%}
+.delivery{position:absolute;left:10%;bottom:10%;font-size:2rem;animation:serve 1.6s both}
+[data-rank="1"] .table,[data-rank="2"] .table,[data-rank="3"] .table{border-color:#ffe076}
+[data-rank="2"] #ours:before,[data-rank="3"] #ours:before{content:"👩🏽‍🍳 "}
+[data-rank="3"] .sky i{filter:hue-rotate(28deg)}
+.fire .table,.favourite #stall-scene{box-shadow:0 0 35px 10px #ffb11d}
+#sheet{width:min(92vw,480px);border:2px solid #efc890;padding:22px;border-radius:18px;color:#fff4d4;background:linear-gradient(145deg,#154942,#111f28);box-shadow:0 18px 65px #0009}
+#sheet::backdrop{background:#0a101768}
+#sheet h2{font:700 32px Georgia;margin:0 0 12px}
+#sheet button,#sheet select{margin:4px}
+#sheet .level{display:block;width:100%;text-align:left}
+#sheet button:disabled{opacity:.58}
+#sheet label{display:block;margin:10px}
+#sheet button:first-of-type{background:#ffd882;color:#193130}
+@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes steam{from{transform:translateY(0);opacity:0}40%{opacity:.55}to{transform:translate(9px,-36px);opacity:0}}
+@keyframes serve{from{transform:translateX(-50%)}50%{transform:translateX(30%)}to{transform:translateX(85%);opacity:0}}
+@media(max-width:940px){
+.arena{grid-template-columns:1fr 1fr;gap:10px}
+.arena .table{grid-area:2/1/3/3}
+.arena aside,#stall-scene:not([hidden]){padding:0 0 5px;min-height:72px}
+.arena .crew-art{float:left;width:39%;margin-right:4px}
+.arena aside p,.arena aside h2{display:none}
+.arena aside strong{display:block;margin:7px 0;font-size:14px}
+.arena aside>div:last-of-type{font-size:11px}
+#deck .gate{height:clamp(95px,14vh,125px);font-size:14px}
+}
+@media(max-width:580px){
+body[data-game="Rivalry"] header{font-size:12px;justify-content:space-between;padding:5px}
+[data-game="Rivalry"] header strong,.sky i:nth-child(even){display:none}
+.sky{height:55px}
+.arena .crew-art{float:none;width:100%;height:54px;background-size:200% auto;background-position-y:40%}
+#deck{grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0}
+#deck .gate{font-size:13px;height:auto;min-height:92px}
+#call{font-size:14px}
+.score button{padding:6px}
+.arena aside strong{margin:2px 0}
+}
+@media(prefers-reduced-motion:reduce){.arena *, .arena *:before,.arena *:after,.sky i{animation:none!important;transition:none!important}}
+
+.winner-lights{color:#ffdc78;font-size:28px;letter-spacing:.18em;animation:kindle 1s ease-out}
+.favourite #sheet h2{color:#ffe3a0;text-shadow:0 0 17px #ffb13c66}
+@media(max-width:940px){.arena aside h2{display:block;font:700 14px Georgia;margin:3px}.arena aside strong{margin:0}.arena aside>div:last-of-type{line-height:1.1}}
+@media(max-width:580px){.arena .crew-art{height:40px}.arena .table{padding:6px}#deck .gate{min-height:88px}.arena aside h2{margin:1px}}
+@media(prefers-reduced-motion:reduce){.winner-lights{animation:none}}
+
+.reflections{pointer-events:none;position:fixed;inset:82% 0 0;z-index:-1;background:repeating-linear-gradient(177deg,transparent 0 9px,#ffdfa51a 10px,transparent 12px);animation:river 7s linear infinite}
+@keyframes river{to{background-position:55px 24px}}
+@media(prefers-reduced-motion:reduce){.reflections{animation:none}}
+#sheet summary{cursor:pointer;color:#ffdb8b;padding:8px}
+#sheet{max-height:88dvh}
+@media(min-width:941px) and (max-height:740px){.sky{height:75px}#deck .gate{height:clamp(103px,15vh,115px)}}
+</style><header><strong>CAREER EMPIRE</strong><a href="../?experience=night-market&amp;marketReturn=1">Market entrance</a></header><main><aside id="stall-scene" hidden><div class="crew-art" role="img" aria-label="The noodle bar crew at their counter"></div><div class="stall-caption"><h2 id="stall-name"></h2><div class="stall-picker" aria-label="Choose your stall"><button type="button" id="choose-juniper">Juniper’s</button><button type="button" id="choose-lantern">Lantern</button></div><p id="crew-line"></p><button type="button" id="market-sound" aria-pressed="false">♫ Sound off</button></div></aside><h1 id="title"></h1><p id="intro"></p><p id="reward"></p><div id="bar" class="bar"></div><p id="msg" role="status"></p><div id="board"></div><nav id="controls"></nav></main><script type="module" src="./games.mjs?v=shared-deck-1"></script></html>
