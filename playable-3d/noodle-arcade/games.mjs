@@ -14,7 +14,7 @@ function grid(n){board.className='grid';board.style.gridTemplateColumns='repeat(
 function save(){try{localStorage.setItem('ce.noodle.arcade.v1',JSON.stringify(log))}catch{}}
 function credit(i){const key='phrase'+i;log[key]=(log[key]||0)+1;save()}
 let openingBalance=0;
-function start(i){if(i===0)return memory();reset();document.body.dataset.game=games[i];document.body.dataset.stall=stall;openingBalance=log.tips||0;active=i;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles';$('title').textContent=games[i];$('intro').textContent=rules[i];const label=document.createElement('label');label.textContent='Your stall ';const select=document.createElement('select');for(const name of ["Juniper’s Kitchen",'Lantern Noodles'])select.add(new Option(name,name,false,name===stall));select.onchange=()=>{stall=select.value;document.body.dataset.stall=stall;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles'};label.append(select);if(i!==0)ctl.append(label);
+function start(i){if(i===0)return memory();if(i===1)return stack();reset();document.body.dataset.game=games[i];document.body.dataset.stall=stall;openingBalance=log.tips||0;active=i;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles';$('title').textContent=games[i];$('intro').textContent=rules[i];const label=document.createElement('label');label.textContent='Your stall ';const select=document.createElement('select');for(const name of ["Juniper’s Kitchen",'Lantern Noodles'])select.add(new Option(name,name,false,name===stall));select.onchange=()=>{stall=select.value;document.body.dataset.stall=stall;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles'};label.append(select);if(i!==0)ctl.append(label);
  const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='My arcade practice';details.append(summary);details.ontoggle=()=>{if(details.open){details.replaceChildren(summary);pairs.forEach((p,i)=>{const line=document.createElement('p');line.textContent=p.join(' ')+' · '+(log['phrase'+i]||0)+' correct matches';details.append(line)})}};ctl.append(details);
  [memory,stack,invaders,rush][i]()}
 function finish(result,bonus=0,keepCards=false){
@@ -706,38 +706,158 @@ function endRound(timedOut){
  $('peek').onclick=showReceipt;showReceipt();
 }
 function stack(){
- const orders=shuffled([0,1,2,3,4]);
- let round=0,locked=false,lanes;
- function serve(column){
-  if(locked)return;
-  const i=orders[round],target=lanes.indexOf(i);
-  const crate=board.querySelector('.order');
-  crate.style.gridColumn=String(column+1);
-  if(column!==target){
-   msg.textContent='Try the '+symbols[i]+' wok. Read the two halves together.';
-   board.querySelectorAll('.wok')[target].classList.add('guide');
+ castArt();
+ const style=document.createElement('link');style.rel='stylesheet';style.href='./wok.css?v=service-1';document.head.append(style);
+ document.body.dataset.game='Wok Stack';
+ document.body.innerHTML=`
+ <header><a href="../?experience=night-market&amp;marketReturn=1">‹ Market entrance</a>
+ <strong>CAREER EMPIRE</strong><button id="book">My progress</button><button id="market-sound" aria-pressed="false">♫ Sound off</button></header>
+ <div class="reflections"></div>
+ <main id="kitchen">
+ <div class="sky"><i></i><i></i><h1>Wok Stack</h1><i></i><i></i></div>
+ <section class="pass">
+ <div class="crew-art" id="kcrew"></div>
+ <div class="station"><select id="restaurant" aria-label="Your noodle bar"><option>Juniper’s Kitchen</option><option>Lantern Noodles</option></select>
+ <div id="served"></div></div>
+ <div id="lineup"></div>
+ <div class="cash"><b id="earn"></b><small id="bank"></small></div>
+ </section>
+ <section id="counter">
+ <div class="rail"><select id="difficulty" aria-label="Practice mode"><option value="guided">Guided</option><option value="recall">Recall</option></select><strong id="ticket"></strong><button id="hint">Hint</button></div>
+ <div id="prompt" role="status"></div>
+ <div id="explain" aria-live="polite"></div>
+ <div id="pans"></div>
+ </section>
+ <div id="footer">Choose a wok or press 1, 2 or 3.</div>
+ </main><dialog id="sheet"></dialog>`;
+ const stats=log.wokStack??={team:profile.team,guided:[],recall:[],shifts:0,best:0};
+ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let orders,lanes,people,mode,index,locked,helped,attempts,run,first,results,paid,done;
+ $('market-sound').onclick=toggleMusic;
+ $('restaurant').selectedIndex=stats.team;
+ function team(){
+  stats.team=$('restaurant').selectedIndex;stall=crews[stats.team];
+  document.body.dataset.stall=stall;document.body.dataset.team=stats.team;save();
+ }
+ team();$('restaurant').onchange=()=>{team();$('restaurant').blur()};
+ $('book').onclick=()=>{
+  const box=panel('Wok Stack · Initiative');box.className='journal';
+  metrics(box,[[stats.shifts,'Shifts'],[stats.best+'/5','Best recall'],['$'+log.tips,'Tip jar']]);
+  line(box,'Guided counts completed orders. Recall counts first tries without hints.');
+  pairs.forEach((p,i)=>{
+   const d=detail(box,p.join(' '));line(d,'Guided '+(stats.guided[i]||0)+' · Recall '+(stats.recall[i]||0));
+   line(d,definitions[i]+'. '+scenarios[i][0]+'.');
+  });
+  btn(box,'Back to my shift',()=>box.close());
+ };
+ function tune(notes){
+  if(soundBus&&!document.hidden)notes.forEach((n,j)=>marketTone(n+stats.team*3,soundContext.currentTime+j*.09,.32,.095));
+ }
+ function begin(next){
+  clearTimeout(clock);mode=next;index=run=first=paid=0;done=false;results=[];
+  orders=shuffled([0,1,2,3,4]);people=shuffled([0,1,2,3,4]);
+  $('restaurant').disabled=false;$('difficulty').disabled=false;$('difficulty').value=mode;
+  $('lineup').replaceChildren();
+  for(const k of people){
+   const person=document.createElement('span');person.className='diner cast'+k;person.title=guests[k];
+   $('lineup').append(person);
+  }
+  $('footer').textContent='Choose a wok or press 1, 2 or 3.';
+  draw();
+ }
+ function bill(){
+  $('earn').textContent='+$'+paid;
+  $('bank').textContent='Tip jar $'+log.tips;
+  $('served').textContent=index+' / 5 served'+(run>=2?' · '+run+' in a row':'');
+ }
+ function cues(){
+  for(const el of [$('prompt'),...$('pans').children]){
+   const i=Number(el.dataset.pair);
+   el.style.setProperty('--ink',colours[i]);el.dataset.mark=symbols[i];
+  }
+ }
+ function hint(){
+  if(locked||done||helped||mode==='guided')return;
+  helped=true;run=0;cues();$('hint').disabled=true;bill();
+  $('explain').textContent='Follow the matching symbol. '+definitions[orders[index]]+'.';
+ }
+ $('hint').onclick=hint;
+ $('difficulty').onchange=()=>{begin($('difficulty').value);$('difficulty').blur()};
+ function draw(){
+  locked=helped=false;attempts=0;bill();
+  const i=orders[index],prompt=$('prompt');
+  $('ticket').textContent=index===4?'Final order':'Order '+(index+1)+' of 5';
+  $('hint').disabled=mode==='guided';
+  $('explain').textContent=mode==='guided'?'Complete the phrase. Match the colour and symbol.':'Which ending completes this initiative behaviour?';
+  prompt.classList.remove('long');prompt.removeAttribute('data-mark');prompt.style.removeProperty('--ink');prompt.dataset.pair=i;
+  prompt.textContent=pairs[i][0]+' …';
+  $('pans').replaceChildren();
+  lanes=shuffled([i,...shuffled(orders.filter(n=>n!==i)).slice(0,2)]);
+  lanes.forEach((n,j)=>{
+   const pan=btn($('pans'),'',()=>serve(j));pan.dataset.pair=n;
+   pan.innerHTML='<span class="cook" aria-hidden="true"><i></i><i></i><i></i><span class="food"></span><span class="iron"></span></span><span class="ending"><kbd>'+(j+1)+'</kbd>'+pairs[n][1]+'</span>';
+  });
+  if(mode==='guided')cues();
+  keys=Object.fromEntries([1,2,3].map(n=>[n,()=>serve(n-1)]));
+  if(index>0&&keyboard)$('pans').children[0].focus({preventScroll:true});
+ }
+ let keyboard=false;
+ function serve(j){
+  const pan=$('pans').children[j];
+  if(done||locked||$('sheet').open||!pan||pan.disabled)return;
+  keyboard=document.activeElement===pan||$('pans').contains(document.activeElement);
+  $('difficulty').disabled=true;$('restaurant').disabled=true;
+  const i=orders[index],n=lanes[j];
+  if(i!==n){
+   attempts++;run=0;bill();pan.disabled=true;pan.classList.add('miss');
+   $('explain').textContent='“'+pairs[n][1]+'” goes with “'+pairs[n][0]+'”. Try again.';
+   tune([53,50]);
+   if(attempts===2&&mode==='recall')hint();
    return;
   }
-  locked=true;crate.classList.add('dropping');celebratePair(i);
-  board.querySelectorAll('.wok')[target].classList.add('served');
-  if(++round===orders.length){
-   finish('Service complete! All five initiative orders served.',5);return;
+  locked=true;keys=null;$('hint').disabled=true;
+  const clean=!helped&&!attempts;
+  if(clean){first++;run++}
+  if(mode==='guided'||clean)stats[mode][i]=(stats[mode][i]||0)+1;
+  results.push([i,clean]);credit(i);tipJar(1);paid++;
+  const person=$('lineup').children[index];person.classList.add('fed');person.title+=' · Served';
+  index++;bill();
+  pan.classList.add('hot');for(const b of $('pans').children)b.disabled=true;
+  $('prompt').classList.toggle('long',i===1);$('prompt').textContent=pairs[i].join(' ');$('prompt').dataset.mark=symbols[i];$('prompt').style.setProperty('--ink',colours[i]);
+  $('explain').textContent=(run===3?'Wok on fire!':guests[people[index-1]]+' served!')+'  +$1 · '+definitions[i]+'.';
+  tune(run===3?[67,71,74,79,83]:[72,76,79]);
+  if(!reduced()){
+   const a=$('prompt').getBoundingClientRect(),b=pan.getBoundingClientRect();
+   const chip=document.createElement('span');chip.className='ingredient';chip.textContent=symbols[i];chip.style.color=colours[i];
+   chip.style.left=a.left+a.width/2-18+'px';chip.style.top=a.bottom-22+'px';document.body.append(chip);
+   chip.animate([{transform:'scale(.5)'},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height*.32-a.bottom)+'px) rotate(320deg)',opacity:.1}],{duration:470,easing:'ease-in',fill:'forwards'}).onfinish=()=>chip.remove();
   }
-  clock=setTimeout(draw,1250);
+  if(index===5){
+   done=true;stats.shifts++;if(mode==='recall')stats.best=Math.max(stats.best,first);
+   paid+=5;tipJar(5);bill();
+   $('ticket').textContent='5 / 5 · Service complete';
+   $('footer').textContent='All five served · $5 completion bonus!';
+   clock=setTimeout(receipt,1500);
+  }else clock=setTimeout(draw,1750);
  }
- function draw(){
-  locked=false;board.replaceChildren();grid(3);
-  const i=orders[round];
-  lanes=shuffled([i,...shuffled(orders.filter(n=>n!==i)).slice(0,2)]);
-  bar.textContent=round+' of 5 served'+(round===4?' · Final order':'');
-  const crate=document.createElement('div');crate.className='order';crate.textContent=symbols[i]+' '+pairs[i][0];tint(crate,i);board.append(crate);
-  for(const [column,n] of lanes.entries()){
-   const wok=btn(board,symbols[n]+' '+pairs[n][1],()=>serve(column));wok.className='wok';tint(wok,n);
-   wok.style.gridColumn=String(column+1);
-  }
-  keys={'1':()=>serve(0),'2':()=>serve(1),'3':()=>serve(2)};
+ function receipt(){
+  if($('sheet').open){$('sheet').addEventListener('close',receipt,{once:true});return}
+  const box=panel('Service complete!');box.className='receipt';
+  line(box,stall+' · '+(mode==='guided'?'Guided':'Recall'));
+  box.append($('lineup').cloneNode(true));box.lastChild.removeAttribute('id');box.lastChild.className='winners';
+  line(box,'5 served · $'+paid+' earned').className='payout';
+  line(box,'$5 in tips + $5 bonus · $'+log.tips+' in your jar');
+  line(box,mode==='guided'?first+' of 5 first go with clues. Try recall without the colours.':first+' of 5 first go without hints · Best '+stats.best+'/5');
+  const restart=m=>{box.close();begin(m)};
+  btn(box,mode==='guided'?'Try recall':'Play again',()=>restart('recall'));
+  btn(box,mode==='guided'?'Play again':'Guided practice',()=>restart('guided'));
+  const review=detail(box,'Review the five behaviours');
+  for(const [i,clean] of results)line(review,(clean?'✓ ':'Revisit · ')+pairs[i].join(' ')+' — '+scenarios[i][1]+'.');
+  const exit=document.createElement('a');exit.href=document.querySelector('header a').href;exit.textContent='Market entrance';box.append(exit);
+  tune([64,67,71,76,79,83,88]);lightShow();
+  $('footer').replaceChildren();btn($('footer'),'View results',receipt);
  }
- draw();
+ begin('guided');
 }
 const actions=[
  ['Restock before the rush','Check supplies before opening'],
@@ -800,7 +920,7 @@ function rush(){
   clock=setInterval(()=>{if(document.hidden)return;left--;status();if(left===0)resolve(false)},1000);
  }
 }
-document.addEventListener('keydown',e=>{if(keys?.[e.key]){e.preventDefault();keys[e.key]()}});
+document.addEventListener('keydown',e=>{if(keys?.[e.key]&&!(document.body.dataset.game==='Wok Stack'&&(e.repeat||e.target.tagName==='SELECT'||$('sheet').open))){e.preventDefault();keys[e.key]()}});
 tipJar(0);
 const routes=['concentration','wok-stack','market-invaders','counter-rush'];
 start(Math.max(0,routes.indexOf(new URLSearchParams(location.search).get('game'))));

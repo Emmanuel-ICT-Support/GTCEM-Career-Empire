@@ -1,0 +1,89 @@
+body[data-game="Wok Stack"]{--gate:url('../../modules/archon-careers/hosted/art/rivalry-gate.jpg');max-width:none;padding:0 2vw 12px;background:linear-gradient(#15293716,#19111d44 70%,#13172888),url('../../modules/archon-careers/hosted/art/perth-dusk-panorama.jpg') center/cover fixed #122434}
+body[data-game] header{max-width:1220px;margin:auto;border:0;border-radius:0 0 16px 16px;background:#0a202dee;padding:7px 15px;font-size:14px}
+body header strong{margin-right:auto}
+body[data-tier] header::before{display:none}
+#kitchen{background:none;max-width:960px;border:0;padding:0;box-shadow:none;margin:auto;text-align:center}
+#kitchen .sky{height:clamp(64px,12vh,122px)}
+#kitchen h1{font-size:clamp(42px,8vh,80px);letter-spacing:-.035em;text-shadow:0 4px #652c20,0 5px 12px #171524}
+.pass{width:94%;margin:auto;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(110deg,var(--stall) 25%,#0d252a);border:2px solid #eac175;border-radius:18px 18px 0 0;border-bottom:0;overflow:hidden;box-shadow:0 7px 20px #12090470}
+#kcrew{width:23%;height:clamp(92px,15vh,154px);background:var(--gate) left 42%/200% auto}
+[data-team="1"] #kcrew{background-position:right 42%}
+#restaurant{font:700 clamp(16px,2vw,24px) Georgia;color:#ffe4a2;background:transparent;border:none;padding:0;max-width:100%}
+#restaurant:disabled,#difficulty:disabled{opacity:1;-webkit-text-fill-color:currentColor;appearance:none}
+#served{margin-top:4px;font-size:15px}
+#lineup,.winners{display:flex;justify-content:center;gap:4px}
+#lineup .diner,.winners .diner{width:clamp(38px,4.2vw,56px);border:2px solid #eebc68}
+.diner.fed{box-shadow:0 0 12px #ffde87}
+.diner.fed::after{content:"✓";position:absolute;bottom:-4px;right:-2px;background:#106454;color:#ffedac;border:1px solid #ffda82;border-radius:50%;font:bold 15px/20px system-ui;width:20px;animation:handout .6s}
+.cash{padding:0 18px 0 8px}
+.cash b,.cash small{display:block}
+.cash b{font:700 30px Georgia;color:#ffda7b}
+#counter{padding:clamp(10px,2vh,22px) 2%;background:linear-gradient(#061c26e8,#09262aed 47%,#1d1314aa 73%,#23161636),repeating-linear-gradient(0deg,#4c281c 0 2px,#85432a 3px,#ab6841 6px,#8d4f31 9px);border:3px solid #eda956;box-shadow:inset 0 0 0 4px #401c17,0 8px #3e1d15,0 14px 23px #1807127a;border-radius:20px}
+.rail{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;font-size:15px}
+.rail select,.rail button{padding:5px 10px;font-size:14px}
+.rail select{justify-self:start}
+.rail button{justify-self:end}
+#hint:disabled{visibility:hidden}
+#ticket{color:#ffdd93;letter-spacing:.13em;text-transform:uppercase}
+#prompt{display:inline-block;font:700 clamp(22px,3.2vw,38px)/1.17 Georgia;background:linear-gradient(120deg,#fff6d9,var(--ink,#ffeabb));color:#192d33;padding:.4em .95em;margin:8px 0 4px;border-radius:8px;box-shadow:0 4px #b17542,0 8px 22px #0006;transform:rotate(-.7deg)}
+#prompt[data-mark]::before,#pans [data-mark] .ending::before{content:attr(data-mark);margin-right:.38em}
+#pans [data-mark] .ending::before{content:none}
+#explain{font-size:clamp(15px,1.6vw,19px);min-height:2.8em;display:grid;place-items:center;color:#fff1c6}
+#pans{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8%}
+#pans button{min-width:0;position:relative;padding:0;background:none;border:none;color:#152a32;transition:transform .18s}
+#pans button:hover:enabled{transform:translateY(-6px)}
+#pans button.miss{filter:grayscale(.85);opacity:.58}
+#pans button.hot .ending{box-shadow:0 0 18px #ffca52,0 4px #321a12}
+#pans button[data-mark]::after{content:attr(data-mark);background:var(--ink);position:absolute;top:43%;left:50%;transform:translateX(-50%);font:bold 21px/34px system-ui;border:2px solid #513228;border-radius:50%;width:34px;box-shadow:0 2px 6px #14080588}
+.ending{display:flex;align-items:center;justify-content:center;background:var(--ink,#ffedc7);font-weight:750;font-size:clamp(16px,1.8vw,22px);line-height:1.16;min-height:3.45em;padding:6px 12px;border-radius:12px;border:2px solid #fff5c7;box-shadow:0 4px #301911;margin-bottom:5px;gap:10px}
+.ending kbd{flex:none;background:#132933;color:#fff3d4;padding:4px 8px;border-radius:7px;font:700 15px system-ui}
+.cook{display:block;margin:auto;width:94%;position:relative;height:clamp(120px,23vh,236px);background:radial-gradient(ellipse 48% 12% at 47% 86%,#fff580 8%,#ff9025 30%,#e13b15 52%,transparent 75%),radial-gradient(ellipse 53% 14% at 47% 88%,#050e13 65%,#df9460 67%,#1b1918 72%,transparent 76%)}
+.iron,.food{position:absolute;left:6%;width:82%;display:block}
+.iron{top:37%;height:47%;border-radius:10% 10% 48% 48%/15% 15% 95% 95%;background:linear-gradient(95deg,#090e1c,#45525b 17%,#192b37 36%,#091420 60%,#415461 86%,#202431);box-shadow:inset 0 -5px 5px #ff923a,inset 0 -10px 18px #832310}
+.iron::after{content:"";position:absolute;width:32%;height:20%;right:-18%;top:0;transform:rotate(-31deg);background:linear-gradient(#452618,#d77b3c 37%,#632a16 78%,#2e1b17);border-radius:4px 45px 45px 4px;box-shadow:inset 14px 0 #a6a6a2}
+.food{z-index:1;top:20%;height:36%;border-radius:50%;background:var(--gate) center 84%/454% auto;border:4px solid #c9ad89;box-shadow:inset 0 0 0 4px #131c25,inset 0 0 15px 6px #140a08,0 3px 2px #0009}
+.cook i{position:absolute;bottom:60%;left:36%;width:8%;height:30%;border-radius:50%;background:#fff3cd88;filter:blur(6px);z-index:2;animation:vapour 2.4s infinite ease-out}
+.cook i:nth-child(2){left:56%;animation-delay:-1.2s}
+.cook i:nth-child(3){left:46%;animation-delay:-.6s}
+@keyframes vapour{from{opacity:0;transform:scale(.5)}35%{opacity:.8}to{transform:translate(9px,-85%) scale(1.4);opacity:0}}
+.hot .cook{animation:toss .55s .36s}
+@keyframes toss{45%{transform:translateY(-16px) rotate(-7deg);filter:brightness(1.35)}}
+.ingredient{position:fixed;z-index:8;font-size:36px;pointer-events:none}
+#footer{margin:18px auto 0;width:fit-content;padding:6px 18px;background:#102831ed;border-radius:22px;font-size:15px}
+#sheet.receipt a{display:block;margin:12px auto 0}
+.winners{margin:12px auto 18px}
+@media(max-width:760px){
+body[data-game] header{font-size:12px;padding:6px;letter-spacing:0}
+header strong,#kcrew{display:none}
+.pass{flex-wrap:wrap;width:98%;padding:8px;gap:4px}
+#lineup{order:3;width:100%;margin:4px auto}
+.cash b{font-size:20px}
+.cash small,#served{font-size:12px}
+.ending{flex-direction:column;padding:5px 3px;gap:3px;font-size:14px;min-height:7em;overflow-wrap:anywhere}
+.ending kbd{font-size:12px}
+.rail{font-size:12px;grid-template-columns:1fr 1.6fr 1fr}
+.rail select{max-width:95px}
+#explain{min-height:4em;font-size:14px}
+.cook{height:100px}
+#pans button[data-mark]::after{top:30%;font-size:14px;line-height:21px;width:21px}
+.food{border-width:2px}
+#prompt{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){#kitchen *,#kitchen *::after,.diner.fed::after{animation:none!important;transition:none!important}}
+.food{background-position:50% 68%;background-size:635% auto}
+#restaurant:disabled{appearance:auto}
+#prompt{font-size:clamp(20px,3.35vw,36px);padding:.36em .7em}
+#prompt.long{font-size:clamp(18px,2.7vw,31px)}
+@media(min-width:761px) and (max-height:800px){
+ #kitchen .sky{height:9.5vh}
+ #kitchen h1{font-size:7vh}
+ #kcrew{height:13vh}
+ .cook{height:21vh}
+ #counter{padding-block:10px}
+ #footer{margin-top:14px}
+ #prompt{font-size:min(3vw,4.5vh)}
+ #prompt.long{font-size:min(2.6vw,4vh)}
+ .ending{font-size:clamp(16px,1.6vw,20px)}
+}
+@media(max-width:760px){#prompt{font-size:21px}#prompt.long{font-size:18px}}
+@media(max-width:760px){#kitchen .sky{height:65px}#kitchen h1{font-size:39px}#footer{font-size:13px;margin-top:14px}.ending{font-size:clamp(12px,3.4vw,14px)}}
