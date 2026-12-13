@@ -1,6 +1,6 @@
 const pairs=[['Being','proactive'],['Identifying ways to improve','current work practices'],['Vocalising','your opinions'],['Helping','fellow workers'],['Seeking','more responsibilities']];
-const games=['Concentration','Wok Stack'];
-const rules=['Flip two gates to complete a phrase. Each pair earns $1 in arcade tips. Light all five for a $5 bonus.','Drop the crate above the wok that completes its phrase. Match the colour and symbol. Take your time.'];
+const games=['Concentration','Wok Stack','Market Invaders','Counter Rush'];
+const rules=['Flip two gates to complete a phrase. Each pair earns $1 in arcade tips. Light all five for a $5 bonus.','Drop the crate above the wok that completes its phrase. Match the colour and symbol. Take your time.','Tap a drone or press 1, 2 or 3 to fire. Hit the action that fits the phrase. A missed wave costs a lantern. Three consecutive hits earn a wok blast.','Read the order, then ring the bell for the matching behaviour. You have eight seconds per order. Three consecutive wins earn double points.'];
 const colours=['#a1e6b7','#ffc47a','#b5ceff','#e6b8ff','#ffadbb'];
 const symbols=['◆','★','●','▲','✿'];
 const $=id=>document.getElementById(id),board=$('board'),bar=$('bar'),ctl=$('controls'),msg=$('msg');
@@ -14,9 +14,9 @@ function grid(n){board.className='grid';board.style.gridTemplateColumns='repeat(
 function save(){try{localStorage.setItem('ce.noodle.arcade.v1',JSON.stringify(log))}catch{}}
 function credit(i){const key='phrase'+i;log[key]=(log[key]||0)+1;save()}
 function menu(){location.assign('../?marketReturn=1')}
-function start(i){reset();active=i;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles';$('title').textContent=games[i];$('intro').textContent=rules[i];const label=document.createElement('label');label.textContent='Your stall ';const select=document.createElement('select');for(const name of ["Juniper’s Kitchen",'Lantern Noodles'])select.add(new Option(name,name,false,name===stall));select.onchange=()=>stall=select.value;label.append(select);ctl.append(label);
+function start(i){reset();active=i;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles';$('title').textContent=games[i];$('intro').textContent=rules[i];const label=document.createElement('label');label.textContent='Your stall ';const select=document.createElement('select');for(const name of ["Juniper’s Kitchen",'Lantern Noodles'])select.add(new Option(name,name,false,name===stall));select.onchange=()=>{stall=select.value;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles'};label.append(select);ctl.append(label);
  const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='My arcade practice';details.append(summary);details.ontoggle=()=>{if(details.open){details.replaceChildren(summary);pairs.forEach((p,i)=>{const line=document.createElement('p');line.textContent=p.join(' ')+' · '+(log['phrase'+i]||0)+' correct matches';details.append(line)})}};ctl.append(details);
- btn(ctl,'Market entrance',menu);[memory,stack][i]()}
+ btn(ctl,'Market entrance',menu);[memory,stack,invaders,rush][i]()}
 function finish(result){reset();$('intro').textContent=stall+' · Round complete';msg.textContent=result;btn(ctl,'Play again',()=>start(active));btn(ctl,'Market entrance',menu)}
 function tint(element,i){
  element.style.setProperty('--pair',colours[i]);
@@ -107,6 +107,63 @@ function stack(){
  }
  draw();
 }
+const actions=[
+ ['Restock before the rush','Check supplies before opening'],
+ ['Suggest a faster packing layout','Propose separate pickup signs'],
+ ['Voice a concern at briefing','Speak up about a blocked exit'],
+ ['Help Sam pack a backlog','Offer the busy cashier a hand'],
+ ['Ask to lead the next shift','Volunteer to train the next starter']
+];
+const assigned=['Follow the usual recipe','Pack the assigned order','Take the scheduled break','Count stock as instructed'];
+function invaders(){
+ let lives=3,score=0,streak=0,waves=0,tick=0;
+ const targets=shuffled([...pairs.keys(),...pairs.keys()]);
+ function wave(){
+  if(!lives||waves===targets.length){finish(score+' points · '+waves+' waves played');return}
+  const i=targets[waves++];tick=0;board.replaceChildren();board.className='lane';
+  bar.textContent=pairs[i].join(' ')+' · 🏮 '+lives+' · '+score+' pts';
+  const target=actions[i][pick(2)];
+  shuffled([target,...shuffled(assigned).slice(0,2)]).forEach((name,j)=>{
+   const ship=btn(board,'🛸 '+name+' ['+(j+1)+']',()=>{
+    if(name!==target){ship.disabled=true;streak=0;msg.textContent='That was an assigned task. Try another drone.';return}
+    celebratePair(i);streak++;score+=10;
+    if(streak%3===0){score+=20;msg.textContent+=' · 🔥 Wok blast! +20 points'}
+    wave();
+   });
+   ship.className='ship';ship.style.left=(j*33)+'%';
+  });
+  keys=Object.fromEntries([...board.children].map((b,j)=>[String(j+1),()=>b.click()]));
+ }
+ btn(board,'Launch the drones',()=>{
+  wave();clock=setInterval(()=>{
+   if(document.hidden)return;
+   tick++;for(const ship of board.children)ship.style.top=(tick*.8)+'%';
+   if(tick===80){lives--;streak=0;msg.textContent='Drone escaped · one lantern lost';wave()}
+  },100);
+ });
+}
+function rush(){
+ let order=0,ours=0,theirs=0,streak=0;
+ const sequence=shuffled([...pairs.keys()]);
+ btn(board,'Open the counter',round);
+ function round(){
+  if(order===sequence.length){finish(stall+' '+ours+' · '+rival+' '+theirs);return}
+  const i=sequence[order++],action=actions[i][pick(2)];let left=8,answered=false;
+  board.replaceChildren();grid(2);
+  function status(){bar.textContent='Order '+order+'/5 · '+action+' · '+left+'s'}
+  function resolve(ok){
+   if(answered)return;
+   answered=true;clearInterval(clock);
+   for(const bell of board.children)bell.disabled=true;
+   if(ok){celebratePair(i);ours+=++streak>=3?2:1;if(streak>=3)msg.textContent+=' · Rush hour! Double points'}
+   else{theirs++;streak=0;msg.textContent=rival+' takes the order · '+pairs[i].join(' ')}
+   clock=setTimeout(round,1500);
+  }
+  status();shuffled([...pairs.keys()]).forEach(j=>btn(board,'🔔 '+pairs[j].join(' '),()=>resolve(i===j)));
+  clock=setInterval(()=>{if(document.hidden)return;left--;status();if(left===0)resolve(false)},1000);
+ }
+}
 document.addEventListener('keydown',e=>{if(keys?.[e.key]){e.preventDefault();keys[e.key]()}});
 tipJar(0);
-start(new URLSearchParams(location.search).get('game')==='wok-stack'?1:0);
+const routes=['concentration','wok-stack','market-invaders','counter-rush'];
+start(Math.max(0,routes.indexOf(new URLSearchParams(location.search).get('game'))));

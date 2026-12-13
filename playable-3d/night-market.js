@@ -848,13 +848,15 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   const openGames=()=>show('Games','Choose a market game.',[
    ['Careers Archon',()=>choices.byId.archon(openGames)],
    ['Concentration',()=>location.assign(new URL('./noodle-arcade/?game=concentration',import.meta.url))],
-   ['Wok Stack',()=>location.assign(new URL('./noodle-arcade/?game=wok-stack',import.meta.url))]
+   ['Wok Stack',()=>location.assign(new URL('./noodle-arcade/?game=wok-stack',import.meta.url))],
+   ['Market Invaders',()=>location.assign(new URL('./noodle-arcade/?game=market-invaders',import.meta.url))],
+   ['Counter Rush',()=>location.assign(new URL('./noodle-arcade/?game=counter-rush',import.meta.url))]
   ]);
   const title=mountMarketEntrance(dialog,{routes:{...choices.byId,archon:openGames},onClose:close,portfolioHref:choices.byId.portfolioHref,stage,onBack:()=>showInitiativeEntrance(),onStart:continueToMara});
   const gates=dialog.querySelector('[data-market-route="archon"]');
   if(gates){
    gates.querySelector('strong').textContent='Games';
-   gates.querySelector('span').textContent='Careers Archon, Concentration and Wok Stack';
+   gates.querySelector('span').textContent='Careers Archon, Concentration, Wok Stack, Market Invaders and Counter Rush';
   }
   if(!dialog.open)dialog.showModal();dialog.scrollTop=0;title.focus({preventScroll:true});
  }
