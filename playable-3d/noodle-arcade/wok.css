@@ -87,3 +87,38 @@ header strong,#kcrew{display:none}
 }
 @media(max-width:760px){#prompt{font-size:21px}#prompt.long{font-size:18px}}
 @media(max-width:760px){#kitchen .sky{height:65px}#kitchen h1{font-size:39px}#footer{font-size:13px;margin-top:14px}.ending{font-size:clamp(12px,3.4vw,14px)}}
+/* The selected wok fills, then the customer keeps the completed bowl. */
+.food{background:#312820;overflow:hidden}
+.food::before,.portion::before{content:"";position:absolute;inset:0;background:var(--gate) 50% 68%/635% auto;border-radius:50%;transform:translateY(105%);transition:transform .54s .26s ease-out}
+.hot .food::before,.fed .portion::before{transform:translateY(0)}
+.cook i{visibility:hidden}
+.hot .cook i{visibility:visible}
+.portion{position:absolute;width:74%;height:43%;bottom:-15%;left:13%;border-radius:10% 10% 48% 48%/22% 22% 85% 85%;background:linear-gradient(100deg,#b08b58,#fff6dc 30%,#ffdb8a 60%,#a76033);box-shadow:0 2px 4px #180b05aa;overflow:hidden}
+.portion::after{content:"";position:absolute;inset:0 1px 42%;border-radius:50%;background:#442b22;border:1px solid #ffedb7}
+.portion::before{inset:1px 2px 45%;z-index:1;transition-delay:.8s}
+.fed .portion{background:linear-gradient(90deg,#0c3338,#22a591,#0a4a4b);outline:1px solid #ffda75}
+[data-team="1"] .fed .portion{background:linear-gradient(90deg,#902438,#fa6644,#8f2432)}
+.diner.fed::after{z-index:2;right:-7px;bottom:-7px;font-size:12px;line-height:16px;width:16px;animation-duration:1.45s}
+#difficulty{max-width:100%}
+#kitchen:is([data-shift=benefits],[data-shift=transfer]) #prompt{display:block;max-width:850px;margin:8px auto 4px;transform:none;font:500 clamp(15px,1.5vw,18px)/1.22 system-ui}
+#prompt span{display:block;font:700 clamp(18px,2vw,25px)/1.15 Georgia;margin-top:4px}
+#kitchen:is([data-shift=benefits],[data-shift=transfer]) .ending{font-size:clamp(15px,1.4vw,18px);min-height:5.65em}
+#kitchen:is([data-shift=benefits],[data-shift=transfer]) .cook{height:clamp(100px,17vh,174px)}
+#kitchen:is([data-shift=benefits],[data-shift=transfer]) #pans button[data-mark]::after{top:32%}
+#kitchen:is([data-shift=benefits],[data-shift=transfer]) #explain{font-size:16px;min-height:3em}
+@media(max-width:760px){
+ #lineup{padding-bottom:6px}
+ .rail{grid-template-columns:1.15fr 1fr .55fr}
+ .rail select{padding:4px;font-size:12px}
+ #kitchen:is([data-shift=benefits],[data-shift=transfer]) #pans{grid-template-columns:1fr;gap:6px}
+ #kitchen:is([data-shift=benefits],[data-shift=transfer]) #pans button{display:flex;align-items:center}
+ #kitchen:is([data-shift=benefits],[data-shift=transfer]) .cook{width:22%;height:62px}
+ #kitchen:is([data-shift=benefits],[data-shift=transfer]) .ending{flex-direction:row;flex:1;min-height:4.5em;font-size:13px;gap:6px;text-align:left;justify-content:flex-start}
+ #kitchen:is([data-shift=benefits],[data-shift=transfer]) #pans button[data-mark]::after{left:10%;top:50%}
+ #kitchen:is([data-shift=benefits],[data-shift=transfer]) #explain{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.portion::before,.food::before{transition:none!important}.winners *::after{animation:none!important}}
+.portion::before{transform:scaleY(0);transform-origin:center bottom}
+.fed .portion::before{transform:scaleY(1)}
+#sheet.journal button:last-child{position:sticky;bottom:0;background:#ffe0a0;color:#112f30}
+@media(max-width:760px){#kitchen .sky{height:51px}#kitchen h1{font-size:34px}#footer{margin-top:11px;padding:3px 9px}.rail select{font-size:11px}}
