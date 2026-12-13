@@ -5,17 +5,17 @@
 [data-tier="lantern"] header:before{content:"🏮　🏮　🏮　🏮　🏮";text-align:center;width:100%}
 #reward{color:#ffdc93}.tinted,.tinted:hover{background:var(--pair);color:#192e32}.paired{animation:light .65s ease-out}.order,.wok{padding:1em .55em;border-radius:.6em;text-align:center;font-weight:700}.order{grid-column:2;grid-row:1;border:3px solid #fff}.wok{grid-row:2;margin-top:3rem;border:0;border-bottom:10px solid #091d24;border-radius:.6em .6em 45% 45%}.guide{outline:4px dashed white}.served{box-shadow:0 0 20px var(--pair)}.dropping{animation:drop .55s ease-in-out}@keyframes drop{50%{transform:translateY(2.8rem)}}@keyframes light{50%{box-shadow:0 0 24px var(--pair);transform:scale(1.04)}}nav{margin-top:1em}@media(max-width:600px){.card{aspect-ratio:auto;min-height:6em;font-size:13px;padding:.25em}.grid:has(.card){grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
 .payout{display:block;width:100%;text-align:center;padding:.85em;border:3px solid #f7cf71;border-radius:14px;background:#563811;color:#fff0b8;font:bold clamp(24px,5vw,40px) Georgia;box-shadow:0 0 24px #f7cf7140;animation:light .7s ease-out}@media(prefers-reduced-motion:reduce){.payout{animation:none}}
-body[data-game="Concentration"]{
+body[data-game]{
  --stall:#164d49;--trim:#a7e0c5;max-width:1080px;padding:clamp(12px,3vw,30px);
  background:linear-gradient(180deg,#101b2590,#0d1924ed 78%),url('../../modules/archon-careers/hosted/art/perth-dusk-panorama.jpg') center top/cover fixed,#172632
 }
-body[data-game="Concentration"][data-stall="Lantern Noodles"]{--stall:#732d32;--trim:#ffd092}
-[data-game="Concentration"] main{border:1px solid #c79c58;border-top:9px solid var(--trim);border-radius:12px;padding:clamp(14px,2.8vw,30px);background:linear-gradient(135deg,var(--stall),#111f2a 78%);box-shadow:0 16px 55px #06101899}
-[data-game="Concentration"] header{padding-bottom:12px;letter-spacing:.07em}
-[data-game="Concentration"] h1{font-family:Georgia,serif;font-size:clamp(32px,5vw,60px);line-height:1.04;margin:0;color:#fff0ca}
-[data-game="Concentration"] #intro{max-width:68ch;margin:.65em 0}
-[data-game="Concentration"] #reward{font-variant-numeric:tabular-nums;margin:.6em 0}
-[data-game="Concentration"] #bar{border-block:1px solid #e3c38055;padding:8px 0;justify-content:flex-start;gap:20px}
+body[data-game][data-stall="Lantern Noodles"]{--stall:#732d32;--trim:#ffd092}
+[data-game] main{border:1px solid #c79c58;border-top:9px solid var(--trim);border-radius:12px;padding:clamp(14px,2.8vw,30px);background:linear-gradient(135deg,var(--stall),#111f2a 78%);box-shadow:0 16px 55px #06101899}
+[data-game] header{padding-bottom:12px;letter-spacing:.07em}
+[data-game] h1{font-family:Georgia,serif;font-size:clamp(32px,5vw,60px);line-height:1.04;margin:0;color:#fff0ca}
+[data-game] #intro{max-width:68ch;margin:.65em 0}
+[data-game] #reward{font-variant-numeric:tabular-nums;margin:.6em 0}
+[data-game] #bar{border-block:1px solid #e3c38055;padding:8px 0;justify-content:flex-start;gap:20px}
 .lantern-string{display:flex;align-items:center;gap:10px;border-top:1px solid #b89766;padding:4px 6px 0}
 .lantern-string span{background:#344344;border:1px solid #92a09b;width:15px;height:18px;border-radius:45%;box-shadow:0 -3px 0 -1px #ac956b}
 .lantern-string .lit{background:var(--glow);box-shadow:0 0 11px var(--glow),0 -3px 0 -1px #f6d28a}
@@ -23,10 +23,28 @@ body[data-game="Concentration"][data-stall="Lantern Noodles"]{--stall:#732d32;--
 [data-game="Concentration"] .card{border:2px solid #ceac6d;color:#193431;aspect-ratio:1.48;min-width:0;overflow-wrap:anywhere;border-radius:9px;box-shadow:inset 0 0 0 3px #182c32,0 3px 0 #071518;font-size:clamp(14px,1.8vw,21px);line-height:1.18}
 [data-game="Concentration"] .card.open{animation:gate-turn .25s ease-out;background:#fff3d8}
 [data-game="Concentration"] .card.paired{animation:light .65s ease-out;background:var(--pair);box-shadow:inset 0 0 0 3px #233a36}
-[data-game="Concentration"] #msg{margin:.45em 0;font-weight:650}
-[data-game="Concentration"] nav{align-items:flex-start}
-[data-game="Concentration"] nav details{background:#11242d;padding:.5em .8em;border-radius:8px}
+[data-game] #msg{margin:.45em 0;font-weight:650}
+[data-game] nav{align-items:flex-start}
+[data-game] nav details{background:#11242d;padding:.5em .8em;border-radius:8px}
 @keyframes gate-turn{from{transform:perspective(550px) rotateY(55deg)}to{transform:none}}
 @media(max-width:600px){[data-game="Concentration"] .card{min-height:64px;aspect-ratio:auto}}
 @media(prefers-reduced-motion:reduce){[data-game="Concentration"] .card{animation:none}}
+
+[data-game="Wok Stack"] #board{padding:clamp(10px,2vw,20px);border:1px solid #d5ab6d;border-radius:12px;background:linear-gradient(#10232bdd,#30231bd9),url('../../modules/archon-careers/hosted/art/incidents/six-bowls-still.jpg') center/cover}
+.order{position:relative;box-shadow:inset 0 0 0 2px #48341b,0 5px 0 #100f10;border-radius:4px;overflow-wrap:anywhere}
+.wok{position:relative;min-height:78px;border:3px solid #ddbd82;border-bottom:12px solid #172328;border-radius:12% 12% 43% 43%;box-shadow:0 5px 0 #b06433;font-size:clamp(14px,2.4vw,22px);overflow-wrap:anywhere}
+.wok::before{content:"";position:absolute;top:-9px;left:8%;width:84%;height:10px;border-radius:50%;background:#23363c;border:2px solid #d2b782}
+[data-game="Market Invaders"] .lane{border:1px solid #efc272;border-bottom:6px solid #fec96d;border-radius:12px;background:linear-gradient(#0b142955,#10283bd6),url('../../modules/archon-careers/hosted/art/perth-dusk-panorama.jpg') center/cover}
+.ship{min-height:44px;line-height:1.15;border-radius:16px 16px 8px 8px;background:linear-gradient(#284c58,#14252f);box-shadow:0 4px 0 #ac9364,0 8px 12px #5be7f030}
+.ship:disabled{opacity:.48}
+.lane.hit{animation:drone-hit .32s ease-out}
+@keyframes drone-hit{from{box-shadow:inset 0 0 46px #ffde8f}to{box-shadow:inset 0 0 0 transparent}}
+[data-game="Counter Rush"] #board.grid{padding:clamp(8px,2vw,20px);background:repeating-linear-gradient(0deg,#3b2b25 0 18px,#33261f 19px 21px);border:2px solid #b79461;border-radius:12px;gap:10px}
+.bell{display:flex;align-items:center;text-align:left;gap:.6em;min-height:60px;line-height:1.2;background:var(--stall);border-color:#d1ae73}
+.bell::before{content:"🔔";font-size:1.4em}.bell.ringing{background:#f6cf7b;color:#233630;animation:bell-ring .35s ease-out}
+@keyframes bell-ring{25%{transform:rotate(-2deg)}70%{transform:rotate(1deg)}}
+.ticket{display:grid;flex:1;gap:.2em;font-size:clamp(18px,3vw,27px);color:#2a312c;background:#f7e7c7;padding:.5em .8em;border-left:5px solid var(--trim)}
+.ticket small{font:600 14px system-ui;color:#514b40}
+.rush-time{font:700 22px system-ui;color:#ffdc95}
+@media(prefers-reduced-motion:reduce){.lane.hit,.bell.ringing{animation:none}}
 </style><header><strong>CAREER EMPIRE</strong><a href="../?experience=night-market&amp;marketReturn=1">Market entrance</a></header><main><h1 id="title"></h1><p id="intro"></p><p id="reward"></p><div id="bar" class="bar"></div><p id="msg" role="status"></p><div id="board"></div><nav id="controls"></nav></main><script type="module" src="./games.mjs"></script></html>

@@ -155,7 +155,7 @@ function invaders(){
   shuffled([target,...shuffled(assigned).slice(0,2)]).forEach((name,j)=>{
    const ship=btn(board,'🛸 '+name+' ['+(j+1)+']',()=>{
     if(name!==target){ship.disabled=true;streak=0;msg.textContent='That was an assigned task. Try another drone.';return}
-    celebratePair(i);streak++;score+=10;
+    celebratePair(i);board.classList.remove('hit');void board.offsetWidth;board.classList.add('hit');streak++;score+=10;
     if(streak%3===0){score+=20;msg.textContent+=' · 🔥 Wok blast! +20 points'}
     wave();
    });
@@ -179,16 +179,21 @@ function rush(){
   if(order===sequence.length){finish((ours>theirs?'Your stall wins! ':ours===theirs?'Draw! ':'Your rival wins. ')+stall+' '+ours+' · '+rival+' '+theirs,5);return}
   const i=sequence[order++],action=actions[i][pick(2)];let left=8,answered=false;
   board.replaceChildren();grid(2);
-  function status(){bar.textContent='Order '+order+'/5 · '+action+' · '+left+'s'}
+  bar.replaceChildren();
+  const ticket=document.createElement('div');ticket.className='ticket';
+  const number=document.createElement('small');number.textContent=stall+' · Order '+order+' of 5';
+  ticket.append(number,action);
+  const countdown=document.createElement('span');countdown.className='rush-time';bar.append(ticket,countdown);
+  function status(){countdown.textContent=left+'s'}
   function resolve(ok){
    if(answered)return;
    answered=true;clearInterval(clock);
-   for(const bell of board.children)bell.disabled=true;
+   for(const bell of board.children){bell.disabled=true;if(bell.textContent===pairs[i].join(' '))bell.classList.add('ringing')}
    if(ok){celebratePair(i);ours+=++streak>=3?2:1;if(streak>=3)msg.textContent+=' · Rush hour! Double points'}
    else{theirs++;streak=0;msg.textContent=rival+' takes the order · '+pairs[i].join(' ')}
    clock=setTimeout(round,1500);
   }
-  status();shuffled([...pairs.keys()]).forEach(j=>btn(board,'🔔 '+pairs[j].join(' '),()=>resolve(i===j)));
+  status();shuffled([...pairs.keys()]).forEach(j=>{const bell=btn(board,pairs[j].join(' '),()=>resolve(i===j));bell.className='bell'});
   clock=setInterval(()=>{if(document.hidden)return;left--;status();if(left===0)resolve(false)},1000);
  }
 }
