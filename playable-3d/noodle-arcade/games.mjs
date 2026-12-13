@@ -16,6 +16,7 @@ function credit(i){const key='phrase'+i;log[key]=(log[key]||0)+1;save()}
 let openingBalance=0;
 function start(i){if(i===0)return memory();if(i===1)return stack();reset();document.body.dataset.game=games[i];document.body.dataset.stall=stall;openingBalance=log.tips||0;active=i;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles';$('title').textContent=games[i];$('intro').textContent=rules[i];const label=document.createElement('label');label.textContent='Your stall ';const select=document.createElement('select');for(const name of ["Juniper’s Kitchen",'Lantern Noodles'])select.add(new Option(name,name,false,name===stall));select.onchange=()=>{stall=select.value;document.body.dataset.stall=stall;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles'};label.append(select);if(i!==0)ctl.append(label);
  const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='My arcade practice';details.append(summary);details.ontoggle=()=>{if(details.open){details.replaceChildren(summary);pairs.forEach((p,i)=>{const line=document.createElement('p');line.textContent=p.join(' ')+' · '+(log['phrase'+i]||0)+' correct matches';details.append(line)})}};ctl.append(details);
+ const sound=$('market-sound');document.querySelector('header').append(sound);sound.onclick=toggleMusic;
  [memory,stack,invaders,rush][i]()}
 function benefitLink(parent){
  const link=document.createElement('a');link.href='./?game=wok-stack&shift=benefits';link.textContent='Practise benefits in Wok Stack';parent.append(link);
@@ -32,7 +33,7 @@ function finish(result,bonus=0,keepCards=false){
  bar.append(banner);
  msg.textContent='$'+earnings+' in correct matches'+(bonus?' + $'+bonus+' completion bonus':'')+' · Arcade tip jar $'+log.tips;
  btn(ctl,'Play again',()=>start(active));benefitLink(ctl);
- banner.tabIndex=-1;banner.focus();
+ banner.tabIndex=-1;banner.focus();popAt(banner);burstAt(banner,28);accent(bonus?[60,64,67,72,76,79,84]:[67,64,60]);
 }
 function tint(element,i){
  element.style.setProperty('--pair',colours[i]);
@@ -55,6 +56,52 @@ function celebratePair(i){
 }
 
 let soundContext,soundBus,musicClock,beat=0;
+// Short, event-driven effects. No animation loop runs while waiting for an answer.
+const motionOK=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function accent(notes,step=.085){
+ if(!soundBus||document.hidden)return;
+ notes.forEach((n,j)=>marketTone(n,soundContext.currentTime+j*step,.28,.092,'triangle'));
+}
+function sizzle(){
+ if(!soundBus||document.hidden)return;
+ const c=soundContext,t=c.currentTime,src=c.createBufferSource(),buf=c.createBuffer(1,Math.floor(c.sampleRate*.26),c.sampleRate);
+ const samples=buf.getChannelData(0);
+ for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*(.6+.4*Math.sin(i*.04));
+ src.buffer=buf;const filter=c.createBiquadFilter(),gain=c.createGain();
+ filter.type='highpass';filter.frequency.value=3600;gain.gain.setValueAtTime(.115,t);gain.gain.exponentialRampToValueAtTime(.001,t+.25);
+ src.connect(filter);filter.connect(gain);gain.connect(soundBus);src.start(t);
+ src.onended=()=>{src.disconnect();filter.disconnect();gain.disconnect()};
+}
+function popAt(node,miss=false,delay=0){
+ if(!motionOK()||!node?.animate)return;
+ node.animate((miss?['none','translateX(-5px)','translateX(4px)','none']:['none','scale(1.1) translateY(-3px)','none']).map(transform=>({transform})),{duration:miss?260:390,delay});
+}
+function flight(from,to,kind,delay=0){
+ if(!motionOK()||!from||!to)return;
+ const centre=node=>{const r=node.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]};
+ const [x,y]=centre(from),[u,v]=centre(to);
+ const bowl=kind===3,dx=u-x,dy=v-y;
+ const art=[
+ '<path fill="#67c850" d="M8 5Q52 2 38 38Q5 46 8 5"/><path stroke="#d6ff79" stroke-width="4" d="M17 16L42 41"/><path fill="#fa7028" d="M31 2L45 8L39 28Z"/>',
+ '<path fill="none" stroke="#ffcf62" stroke-width="5" stroke-linecap="round" d="M6 13Q21 26 41 10M6 22Q21 37 41 19M6 31Q21 46 41 28"/>',
+ '<path fill="#f34716" stroke="#ffc255" stroke-width="2" d="M25 2Q55 40 25 45Q-5 40 25 2"/><path stroke="white" stroke-width="3" d="M18 21Q12 30 18 35"/>',
+ '<path stroke="#c77d30" stroke-width="3" d="M26 23L41 1M30 24L47 6"/><ellipse cx="24" cy="21" rx="21" ry="8" fill="#ffbe50" stroke="#fff6d3" stroke-width="3"/><path stroke="#228554" stroke-width="4" d="M10 20L18 16M24 17L30 21"/><path fill="#fff3d2" d="M1 21Q24 32 47 21Q44 45 24 45Q4 45 1 21"/><path stroke="#d45223" stroke-width="4" fill="none" d="M5 30Q24 40 43 30"/>'];
+ const icon=document.createElement('span');
+ icon.style.cssText='position:fixed;pointer-events:none;z-index:40;filter:drop-shadow(0 3px 3px #30110588);width:46px;height:46px;left:'+(x-23)+'px;top:'+(y-23)+'px';
+ icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 48 48">'+art[kind]+'</svg>';document.body.append(icon);
+ icon.animate([{opacity:0,transform:'scale(.25)'},{opacity:1,offset:.15},{transform:'translate('+dx*.48+'px,'+(dy*.5-(bowl?45:76))+'px) rotate('+(bowl?-10:45)+'deg) scale(1.15)',offset:.5},{opacity:1,offset:.82},{transform:'translate('+dx+'px,'+dy+'px) scale(.38)',opacity:0}],{duration:bowl?500:390,delay,fill:'both'}).onfinish=()=>icon.remove();
+}
+function burstAt(node,count=12,delay=0){
+ if(!node?.getBoundingClientRect||!motionOK())return;
+ const r=node.getBoundingClientRect(),box=node.closest('dialog'),bounds=box?.getBoundingClientRect();
+ for(let j=0;j<count;j++){
+  const spark=document.createElement('i'),a=j*6.283/count,d=(count>16?110:54)*(1+j%3*.23);
+  spark.style.cssText='pointer-events:none;position:'+(box?'absolute':'fixed')+';z-index:42;width:6px;height:10px;border-radius:3px;left:'+(r.left+r.width/2-(bounds?.left||0))+'px;top:'+(r.top+r.height/2-(bounds?.top||0))+'px;background:'+['#ffb338','#ffec8f','#fff6d3','#61f7c1'][j%4];
+  (box||document.body).append(spark);
+  spark.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,offset:.16},{opacity:0,transform:'translate('+Math.cos(a)*d+'px,'+(Math.sin(a)*d+22)+'px) rotate(275deg)'}],{duration:750,delay,fill:'both',easing:'ease-out'}).onfinish=()=>spark.remove();
+ }
+}
+
 function marketTone(pitch,time,duration,volume,wave='sine'){
  const note=soundContext.createOscillator(),gain=soundContext.createGain();
  note.type=wave;note.frequency.value=440*Math.pow(2,(pitch-69)/12);
@@ -70,6 +117,7 @@ function marketBeat(){
  const time=soundContext.currentTime+.02,pitch=melody[beat%16];
  if(pitch)marketTone(pitch,time,.36,.07,juniper?'sine':'triangle');
  if(beat%4===0)marketTone((juniper?38:36)+(beat%16>=8?5:0),time,.75,.08);
+ if(document.querySelector('.battle.encore')&&!$('sheet').open)marketTone(beat%2?74:62,time+.18,.13,.07,'triangle');
  if(round?.orders===2&&round.other===2&&!round.ended)marketTone(beat%2?69:57,time+.18,.16,.055,'triangle');
  beat++;
 }
@@ -326,6 +374,7 @@ function reputationPage(back){
 function lightShow(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const box=$('sheet');
+ if($('kitchen')){popAt(box.querySelector('h2'));burstAt(box.querySelector('h2'),26);burstAt(box.querySelector('.payout'),24,350);return}
  for(let i=0;i<32;i++){
   const spark=document.createElement('i');spark.className='festival';
   spark.style.background=colours[i%5];box.append(spark);
@@ -599,6 +648,7 @@ function play(n,chef=false){
   r.earned+=amount;credit(i);tipJar(amount);celebrateGates(i,false);
  }
  const side=chef?$('opponent'):$('stall-scene');
+ burstAt(side.querySelector('.crew-art'),chef?7:r.streak===3?22:12);
  side.classList.remove('crew-cheer');void side.offsetWidth;side.classList.add('crew-cheer');
  if(soundBus&&!chef){
   marketTone(88,soundContext.currentTime+.21,.28,.075);
@@ -755,9 +805,251 @@ const benefitsBank=[
   'You are offered an ongoing induction role.']
 ];
 const shifts={recall:'Recall',benefits:'Benefits',transfer:'Beyond the market',guided:'Guided'};
+// A ten-ticket cycle covers four phrases, three benefits and three applications.
+function dinnerDeck(){
+ const ways=shuffled([0,1,2,3,4]),cases=shuffled([0,1,2,3,4]);
+ const phrase=i=>({type:'Recall',prompt:pairs[i][0]+' …',ask:'Complete the initiative phrase',answer:pairs[i][1],options:shuffled([i,...shuffled([0,1,2,3,4].filter(n=>n!==i)).slice(0,2)]).map(n=>pairs[n][1]),why:pairs[i].join(' '),i});
+ const benefit=i=>{
+  const row=benefitsBank[cases[i]];
+  return {type:'Benefits',prompt:row[0]+' '+row[i+1],ask:'Which benefit is shown?',answer:benefits[i],options:shuffled(benefits),why:benefits[i],i};
+ };
+ const apply=i=>{
+  const opts=shuffled([i,...shuffled([0,1,2,3,4].filter(n=>n!==i)).slice(0,2)]);
+  return {type:'Application',prompt:outside[i][pick(2)],ask:'Which behaviour does this show?',answer:pairs[i].join(' '),options:opts.map(n=>pairs[n].join(' ')),why:definitions[i],i};
+ };
+ const a=shuffled([0,1,2]);
+ return [phrase(ways[0]),benefit(a[0]),apply(ways[4]),phrase(ways[1]),apply(ways[1]),benefit(a[1]),phrase(ways[2]),benefit(a[2]),apply(ways[3]),phrase(ways[3])];
+}
+function dinnerRush(){
+ const practice='./?game=wok-stack';
+ const stats=log.dinner??={best:[0,0,0],wins:0,team:log.wokStack?.team??profile.team,pace:1,reputation:0,checks:{}};
+ const speeds=[7400,5500,3900],paceNames=['Easy','Standard','Expert'];
+ let game,frame,previous;
+ const kitchen=$('kitchen');
+ $('book').remove();
+ const top=document.querySelector('header strong');
+ top.insertAdjacentHTML('afterend','<a href="'+practice+'">Practice</a><button id="pause" hidden>Pause</button>');
+ kitchen.className='battle';
+ kitchen.innerHTML=`<div class="sky"><i></i><h1>Dinner Rush</h1><i></i></div>
+ <section class="duel"><article id="home"></article>
+ <div id="centre"><div id="seconds">1:30</div><div id="rushLine"></div><strong id="special"></strong><div id="forecast"></div></div>
+ <article id="away"></article></section><section id="docket"></section>`;
+ const el=id=>$(id);
+ function teamCard(side,team){
+  el(side).dataset.bar=team;
+  el(side).innerHTML=`<div class="bannerArt"></div><h2>${crews[team]}</h2><div class="totals"><span>${side==='home'?'You':'Chef'}</span> <b>0</b> <span class="servedFace"></span></div>
+  <div class="cook" data-step="0" aria-hidden="true"><i></i><i></i><i></i><span class="food"></span><span class="iron"></span></div>
+  <div class="step"></div><div class="dots"><i></i><i></i><i></i></div>`;
+ }
+ function tone(notes){
+  if(!soundBus||document.hidden)return;
+  notes.forEach((note,j)=>marketTone(note+stats.team*2,soundContext.currentTime+.085*j,.27,.095));
+ }
+ function stage(side,count,label){
+  const card=el(side);
+  card.querySelector('.cook').dataset.step=count;
+  card.querySelector('.step').textContent=label||['Ready to cook','Vegetables in','Noodles in','Sauce · Served!'][count];
+  [...card.querySelectorAll('.dots i')].forEach((dot,i)=>dot.classList.toggle('lit',i<count));
+ }
+ function cast(k){
+  const face=document.createElement('span');face.className='diner cast'+k;face.title=guests[k];return face;
+ }
+ function fillQueue(){
+  const g=game;const amount=g.bus?6:4;
+  while(g.queue.length<amount){
+   const available=[0,1,2,3,4].filter(n=>!g.queue.slice(-3).includes(n));
+   const k=available[pick(available.length)];g.queue.push(k);el('rushLine').append(cast(k));
+  }
+ }
+ function paint(){
+  const g=game,seconds=Math.ceil(g.left/1000);
+  el('seconds').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+  kitchen.classList.toggle('encore',g.left<=15000&&!g.ended);
+  el('special').textContent=g.ended?'Service closed':g.gold?'★ Golden bowl · 2 points':g.bus?'Tour bus · double tips':g.critic?'Food critic · +2 reputation':'Next customer';
+  el('forecast').textContent=g.ended?'Final score':g.read>0?'Reading · clock paused':g.gold?'Final 15 seconds':g.bus?'Bonus ends at 0:30':'First wok ready takes the order';
+  if(el('wallet'))el('wallet').textContent='$'+g.cash+' tips · '+g.rep+' rep';
+  if(el('combo'))el('combo').textContent=g.streak>=5?'Wok on fire · 2× tips':g.streak+' / 5 streak';
+ }
+ function setup(){
+  cancelAnimationFrame(frame);keys=null;el('pause').hidden=true;
+  kitchen.classList.remove('encore');el('rushLine').replaceChildren();
+  game={queue:[],left:90000,read:0,points:[0,0],cooks:[0,0],cool:[0,0],deck:[],cash:0,rep:0,streak:0,record:0,correct:0,misses:0,help:1,review:[],active:false};
+  fillQueue();paint();
+  el('docket').innerHTML=`<div class="welcome"><strong>Race the rival chef</strong>
+  <p>Three correct answers serve one bowl. Score the most points in 90 seconds. Each bowl earns one point, doubled in the last 15 seconds. Get five right in a row for double tips.</p>
+  <div class="choices"><label>Your stall <select id="barPick"><option>Juniper’s Kitchen</option><option>Lantern Noodles</option></select></label>
+  <label>Rival speed <select id="pace"><option>Easy</option><option>Standard</option><option>Expert</option></select></label></div>
+  <button id="go">Start Dinner Rush</button><div id="best"></div></div>`;
+  const choose=()=>{
+   stats.team=el('barPick').selectedIndex;stats.pace=el('pace').selectedIndex;stall=crews[stats.team];
+   teamCard('home',stats.team);teamCard('away',1-stats.team);
+   stage('home',0);stage('away',0);
+   el('best').textContent='Best on '+paceNames[stats.pace]+' · '+stats.best[stats.pace]+' pts   ✦   '+stats.wins+' wins   ✦   '+stats.reputation+' reputation';
+  };
+  el('barPick').selectedIndex=stats.team;el('pace').selectedIndex=stats.pace;
+  el('barPick').onchange=el('pace').onchange=choose;choose();
+  el('go').onclick=startService;
+ }
+ function startService(){
+  const g=game;if(g.active)return;
+  save();g.active=true;g.next=speeds[stats.pace];g.chefTurns=0;
+  el('pause').hidden=false;
+  el('docket').innerHTML=`<div id="strip"><span id="combo"></span><b id="category"></b><span id="wallet"></span></div>
+  <div id="question" role="status"></div><div id="ask"></div><div id="answers"></div>
+  <div id="feedback" aria-live="polite"></div><button id="sticks" title="Remove one incorrect option">🥢 Golden chopsticks · Remove one wrong answer</button>`;
+  el('sticks').onclick=assist;
+  keys={'1':()=>answer(0),'2':()=>answer(1),'3':()=>answer(2)};
+  ticket();previous=performance.now();frame=requestAnimationFrame(tick);tone([60,67,72]);
+ }
+ function ticket(){
+  const g=game;
+  if(!g.deck.length)g.deck=dinnerDeck();
+  g.q=g.deck.shift();g.used=false;g.failed=false;g.lock=0;
+  g.read=g.q.type==='Recall'?0:2200;
+  g.critic=g.q.type==='Application'&&!g.criticMet;
+  if(g.critic)g.criticMet=true;
+  el('category').textContent=g.q.type;
+  el('question').textContent=g.q.prompt;el('ask').textContent=g.q.ask;
+  el('answers').replaceChildren();
+  g.q.options.forEach((o,i)=>{
+   const b=btn(el('answers'),'',()=>answer(i));
+   const num=document.createElement('kbd');num.textContent=i+1;b.append(num,o);
+  });
+  el('feedback').textContent=g.critic?'Impress the critic on your first try.':'Choose an answer or press 1, 2 or 3.';
+  el('sticks').disabled=!g.help;paint();
+ }
+ function assist(){
+  const g=game;
+  if(!g.active||g.paused||g.lock||!g.help)return;
+  const options=[...el('answers').children].filter((b,j)=>!b.disabled&&g.q.options[j]!==g.q.answer);
+  if(!options.length)return;
+  options[pick(options.length)].disabled=true;g.help=0;g.used=true;
+  el('sticks').disabled=true;el('feedback').textContent='One wrong answer removed. This counts as assisted practice.';
+ }
+ function answer(index){
+  const g=game;
+  if(!g.active||g.paused||g.lock||document.hidden)return;
+  advance(performance.now());if(!g.active||g.lock)return;
+  const b=el('answers').children[index];if(!b||b.disabled)return;
+  const q=g.q;
+  if(q.options[index]!==q.answer){
+   g.read=0;g.failed=true;g.misses++;g.streak=0;g.lock=1000;g.retry=true;b.disabled=true;
+   el('feedback').textContent='One second to regroup · ingredients saved. '+(q.type==='Benefits'?clues[q.i]:definitions[q.i]+'.');
+   popAt(b,true);tone([57,51]);paint();return;
+  }
+  const clean=!g.used&&!g.failed;
+  if(clean){
+   g.streak++;g.record=Math.max(g.record,g.streak);
+   const key=q.type+'-'+q.i;stats.checks[key]=(stats.checks[key]||0)+1;
+   if(q.type!=='Benefits')credit(q.i);
+  }else g.streak=0;
+  g.review.push({q,clean});g.correct++;
+  const extra=g.critic&&clean?2:0;g.rep+=extra;
+  g.lock=1120;g.retry=false;g.read=0;
+  for(const a of el('answers').children)a.disabled=true;
+  b.classList.add('right');el('sticks').disabled=true;
+  const message=cook(0,b);
+  if(clean&&g.streak===5){burstAt(el('combo'),22);tone([74,78,81,86])}
+  el('feedback').textContent=message+(extra?' · Critic +2 rep':'')+' · '+q.why;
+  paint();
+ }
+ function cook(who,source){
+  const side=who?'away':'home',g=game;
+  const n=++g.cooks[who];stage(side,n);
+  const wok=el(side).querySelector('.cook');
+  flight(source||el(side).querySelector('.bannerArt'),wok,n-1);
+  if(n<3)popAt(wok,false,270);
+  if(!who)sizzle();
+  if(n<3){if(!who)tone(n===1?[62,66]:[67,71]);return n===1?'Vegetables added':'Noodles added'}
+  g.cooks[who]=0;g.cool[who]=1050;
+  const points=g.gold?2:1;
+  g.points[who]+=points;const card=el(side);
+  card.querySelector('b').textContent=g.points[who];
+  const name=guests[g.queue.shift()];
+  const person=el('rushLine').firstElementChild,from=person.getBoundingClientRect();
+  card.querySelector('.servedFace').replaceChildren(person);fillQueue();
+  flight(wok,person,3,400);popAt(card.querySelector('b'),false,430);
+  burstAt(person,g.gold?24:12,610);
+  if(motionOK())for(const face of el('rushLine').children)face.animate([{transform:'translateX(26px)'},{transform:'none'}],{duration:370,easing:'ease-out'});
+  const dest=person.getBoundingClientRect();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const flyer=person.cloneNode(true);flyer.style.cssText='position:fixed;pointer-events:none;z-index:30;left:'+dest.left+'px;top:'+dest.top+'px;width:'+dest.width+'px;height:'+dest.height+'px';document.body.append(flyer);person.animate([{opacity:0},{opacity:1}],{delay:680,duration:60,fill:'backwards'});flyer.animate([{transform:'translate('+(from.left-dest.left)+'px,'+(from.top-dest.top)+'px)'},{transform:'translateY(-12px) scale(1.15)',offset:.8},{transform:'none'}],{duration:720,easing:'ease-out'}).onfinish=()=>flyer.remove();
+  }
+  if(who){tone([53,57]);return}
+  const tip=2*(g.streak>=5?2:1)*(g.bus?2:1);g.cash+=tip;g.rep++;tipJar(tip);
+  tone([72,76,79,84]);
+  return name+' served! +$'+tip+' · +'+points+' pt';
+ }
+ function advance(now){
+  const g=game;if(!g.active||g.paused)return;
+  let dt=Math.max(0,now-previous);previous=now;
+  if(g.read){const t=Math.min(dt,g.read);g.read-=t;dt-=t}
+  dt=Math.min(dt,g.left);g.left-=dt;
+  if(!g.left){finishRush();return}
+  if(g.left<=15000&&!g.gold){g.gold=true;burstAt(el("seconds"),24);tone([62,69,74,78,81])}
+  if(g.left<=45000&&g.left>30000&&!g.bus){g.bus=true;fillQueue();popAt(el('rushLine'));tone([67,71,74])}
+  if(g.left<=30000)g.bus=false;
+  for(const i of [0,1])if(g.cool[i]>0&&(g.cool[i]-=dt)<=0)stage(i?'away':'home',0);
+  g.next-=dt;
+  if(g.next<=0){
+   g.chefTurns++;
+   if(g.chefTurns%7===0){stage('away',g.cooks[1],'Chef missed!');g.next+=1900}
+   else{cook(1);g.next+=speeds[stats.pace]*(.9+Math.random()*.2)}
+  }
+  if(g.lock>0&&(g.lock-=dt)<=0){
+   g.lock=0;if(g.retry){g.retry=false;el('feedback').textContent='Try again. Your wok is still hot.'}else ticket();
+  }
+  const stamp=[Math.ceil(g.left/1000),g.read>0,g.bus,g.gold].join('/');
+  if(g.stamp!==stamp){g.stamp=stamp;paint()}
+ }
+ function tick(now){
+  if(!game.active||game.paused)return;
+  advance(now);if(game.active)frame=requestAnimationFrame(tick);
+ }
+ function pause(){
+  const g=game;if(!g.active||g.paused)return;
+  g.paused=true;cancelAnimationFrame(frame);
+  const box=panel('Kitchen paused');line(box,'Both chefs are on break. Your ingredients are safe.');
+  box.oncancel=e=>e.preventDefault();
+  btn(box,'Resume',()=>{box.close();g.paused=false;previous=performance.now();frame=requestAnimationFrame(tick)});
+  btn(box,'End this race',()=>{box.close();finishRush(true)});
+ }
+ function finishRush(early=false){
+  const g=game;if(!g.active)return;
+  g.active=false;g.ended=true;keys=null;cancelAnimationFrame(frame);el('pause').hidden=true;paint();
+  const [mine,theirs]=g.points,won=!early&&mine>theirs;
+  const best=!early&&mine>stats.best[stats.pace];
+  if(best)stats.best[stats.pace]=mine;
+  if(won){stats.wins++;g.cash+=5;tipJar(5)}
+  stats.reputation+=g.rep;save();
+  el('docket').replaceChildren();
+  const box=panel(early?'Race ended':won?'★ Market Favourite ★':mine===theirs?'A dead heat!':crews[1-stats.team]+' wins');
+  box.className='receipt';
+  box.oncancel=e=>e.preventDefault();
+  line(box,stall+'  '+mine+'  ·  '+theirs+'  '+crews[1-stats.team]).className='final-score';
+  line(box,'+$'+g.cash+' · +'+g.rep+' reputation').className='payout';
+  line(box,(won?'Includes $5 win bonus · ':'')+'Tip jar $'+log.tips+(best?' · New personal best!':''));
+  line(box,g.correct+' correct · '+g.misses+' misses · Best streak '+g.record);
+  btn(box,'Rematch',()=>{box.close();setup();startService()});
+  btn(box,'Change speed or stall',()=>{box.close();setup()});
+  const replay=detail(box,'Review your initiative practice');
+  for(const type of ['Recall','Benefits','Application']){
+   const list=g.review.filter(x=>x.q.type===type);
+   line(replay,type+' · '+list.filter(x=>x.clean).length+' / '+list.length+' first go without help');
+  }
+  for(const x of [...g.review.filter(x=>!x.clean),...(!g.lock||g.retry?[{q:g.q}]:[])])line(replay,x.q.prompt+' — '+x.q.answer);
+  const link=document.createElement('a');link.href=practice;link.textContent='Untimed practice';box.append(link);
+  if(won){lightShow();tone([67,71,74,79,83,86])}
+  else if(!early){popAt(box.querySelector('.payout'));tone([60,64,67,72]);if(best)lightShow()}
+ }
+ el('pause').onclick=pause;
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ setup();
+}
+
 function stack(){
  castArt();
- const style=document.createElement('link');style.rel='stylesheet';style.href='./wok.css?v=bowls-1';document.head.append(style);
+ const style=document.createElement('link');style.rel='stylesheet';style.href='./wok.css?v=dinner-1';document.head.append(style);
  document.body.dataset.game='Wok Stack';
  document.body.innerHTML=`
  <header><a href="../?experience=night-market&amp;marketReturn=1">‹ Market entrance</a>
@@ -780,6 +1072,10 @@ function stack(){
  </section>
  <div id="footer">Choose a wok or press 1, 2 or 3.</div>
  </main><dialog id="sheet"></dialog>`;
+ if(new URLSearchParams(location.search).get('mode')==='dinner-rush'){
+  $('market-sound').onclick=toggleMusic;return dinnerRush();
+ }
+ $('book').insertAdjacentHTML('beforebegin','<a class="rushLink" href="./?game=wok-stack&amp;mode=dinner-rush">Dinner Rush</a>');
  const stats=log.wokStack??={team:profile.team,guided:[],recall:[],shifts:0,best:0};
  stats.benefits??=[];stats.transfer??=[];
  stats.records??={recall:stats.best,benefits:0,transfer:0};
@@ -896,6 +1192,7 @@ function stack(){
   results.push([i,clean,scene]);if(!context)credit(i);tipJar(1);paid++;
   const person=$('lineup').children[index];person.classList.add('fed');person.title+=' · Served';
   index++;bill();
+  sizzle();flight(pan.querySelector('.cook'),person,3,530);popAt(person,false,940);burstAt(person,run===3?24:10,950);
   pan.classList.add('hot');for(const b of $('pans').children)b.disabled=true;
   if(!context){
   $('prompt').classList.toggle('long',i===1);$('prompt').textContent=pairs[i].join(' ');$('prompt').dataset.mark=symbols[i];$('prompt').style.setProperty('--ink',colours[i]);
@@ -959,8 +1256,8 @@ function invaders(){
   const target=actions[i][pick(2)];
   shuffled([target,...shuffled(assigned).slice(0,2)]).forEach((name,j)=>{
    const ship=btn(board,'🛸 '+name+' ['+(j+1)+']',()=>{
-    if(name!==target){ship.disabled=true;streak=0;msg.textContent='That was an assigned task. Try another drone.';return}
-    celebratePair(i);board.classList.remove('hit');void board.offsetWidth;board.classList.add('hit');streak++;score+=10;
+    if(name!==target){popAt(ship,true);accent([55,48]);ship.disabled=true;streak=0;msg.textContent='That was an assigned task. Try another drone.';return}
+    burstAt(ship,streak%3===2?26:12);accent(streak%3===2?[69,74,79,86]:[74,81],.055);celebratePair(i);board.classList.remove('hit');void board.offsetWidth;board.classList.add('hit');streak++;score+=10;
     if(streak%3===0){score+=20;msg.textContent+=' · 🔥 Wok blast! +20 points'}
     wave();
    });
@@ -994,8 +1291,8 @@ function rush(){
    if(answered)return;
    answered=true;clearInterval(clock);
    for(const bell of board.children){bell.disabled=true;if(bell.textContent===pairs[i].join(' '))bell.classList.add('ringing')}
-   if(ok){celebratePair(i);ours+=++streak>=3?2:1;if(streak>=3)msg.textContent+=' · Rush hour! Double points'}
-   else{theirs++;streak=0;msg.textContent=rival+' takes the order · '+pairs[i].join(' ')}
+   const bell=board.querySelector('.ringing');popAt(bell);if(ok){burstAt(bell);accent([76,83,88]);celebratePair(i);ours+=++streak>=3?2:1;if(streak>=3)msg.textContent+=' · Rush hour! Double points'}
+   else{accent([57,52]);theirs++;streak=0;msg.textContent=rival+' takes the order · '+pairs[i].join(' ')}
    clock=setTimeout(round,1500);
   }
   status();shuffled([...pairs.keys()]).forEach(j=>{const bell=btn(board,pairs[j].join(' '),()=>resolve(i===j));bell.className='bell'});
