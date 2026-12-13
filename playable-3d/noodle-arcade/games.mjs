@@ -14,7 +14,7 @@ function grid(n){board.className='grid';board.style.gridTemplateColumns='repeat(
 function save(){try{localStorage.setItem('ce.noodle.arcade.v1',JSON.stringify(log))}catch{}}
 function credit(i){const key='phrase'+i;log[key]=(log[key]||0)+1;save()}
 let openingBalance=0;
-function start(i){reset();document.body.dataset.game=games[i];document.body.dataset.stall=stall;openingBalance=log.tips||0;active=i;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles';$('title').textContent=games[i];$('intro').textContent=rules[i];const label=document.createElement('label');label.textContent='Your stall ';const select=document.createElement('select');for(const name of ["Juniper’s Kitchen",'Lantern Noodles'])select.add(new Option(name,name,false,name===stall));select.onchange=()=>{stall=select.value;document.body.dataset.stall=stall;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles'};label.append(select);ctl.append(label);
+function start(i){reset();document.body.dataset.game=games[i];document.body.dataset.stall=stall;openingBalance=log.tips||0;active=i;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles';$('title').textContent=games[i];$('intro').textContent=rules[i];const label=document.createElement('label');label.textContent='Your stall ';const select=document.createElement('select');for(const name of ["Juniper’s Kitchen",'Lantern Noodles'])select.add(new Option(name,name,false,name===stall));select.onchange=()=>{stall=select.value;document.body.dataset.stall=stall;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles'};label.append(select);if(i!==0)ctl.append(label);
  const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='My arcade practice';details.append(summary);details.ontoggle=()=>{if(details.open){details.replaceChildren(summary);pairs.forEach((p,i)=>{const line=document.createElement('p');line.textContent=p.join(' ')+' · '+(log['phrase'+i]||0)+' correct matches';details.append(line)})}};ctl.append(details);
  [memory,stack,invaders,rush][i]()}
 function finish(result,bonus=0,keepCards=false){
@@ -53,10 +53,23 @@ function celebratePair(i){
 let exampleDeck=false;
 function memory(){
  const deck=exampleDeck?pairs.map((parts,i)=>[parts.join(' '),actions[i][pick(actions[i].length)]]):pairs;
- const bestKey=exampleDeck?'exampleBestFlips':'bestFlips';
+ const bestKey=exampleDeck?'marketFindExampleBest':'marketFindPhraseBest';
  $('intro').textContent=exampleDeck?'Match each behaviour with an action at the stalls. Each pair earns $1, plus $5 for the full board.':rules[0];
  document.body.dataset.encore='';
- const cards=shuffled(Array.from({length:10},(_,i)=>i));
+ const scene=$('stall-scene');scene.hidden=false;
+ function selectStall(name){
+  stall=name;document.body.dataset.stall=name;$('stall-name').textContent=name;
+  $('choose-juniper').setAttribute('aria-pressed',String(name==='Juniper’s Kitchen'));
+  $('choose-lantern').setAttribute('aria-pressed',String(name==='Lantern Noodles'));
+ }
+ $('choose-juniper').onclick=()=>selectStall('Juniper’s Kitchen');
+ $('choose-lantern').onclick=()=>selectStall('Lantern Noodles');
+ selectStall(stall);
+ $('crew-line').textContent='Two picture cards are market finds. They stay face up and have no partner.';
+ function cheer(text){
+  $('crew-line').textContent=text;scene.classList.remove('crew-cheer');void scene.offsetWidth;scene.classList.add('crew-cheer');
+ }
+ const cards=shuffled(Array.from({length:12},(_,i)=>i));
  let first=null,locked=false,flips=0,matched=0;
  const lanterns=document.createElement('div');
  lanterns.className='lantern-string';
@@ -73,6 +86,15 @@ function memory(){
   const i=id>>1;
   const b=btn(board,'',()=>{
    if(locked||b.disabled)return;
+   if(id>=10){
+    flips++;updateScore();b.disabled=true;
+    const name=id===10?'Noodle bowl':'Territory tile';
+    b.className='card market-find '+(id===10?'noodle-find':'tile-find');
+    const caption=document.createElement('span');caption.textContent=name;b.replaceChildren(caption);
+    b.setAttribute('aria-label',name+' · no partner');
+    if(first){first.b.disabled=false;first.b.className='card';first.b.textContent='';first.b.setAttribute('aria-label',first.b.dataset.gate);first=null}
+    msg.textContent=name+' uncovered · no partner';cheer('Keep looking. You can rule this spot out now.');return;
+   }
    b.disabled=true;b.className='card open';b.textContent=deck[i][id%2];b.setAttribute('aria-label',b.textContent);
    flips++;updateScore();
    if(!first){first={id,b};return}
@@ -93,9 +115,10 @@ function memory(){
     const coin=document.createElement('b');coin.className='earned-coin';coin.textContent='+$1';
     msg.append(phrase,' ',coin);
     lights[i].classList.add('lit');matched++;updateScore();
+    cheer(['✦ First lantern lit!','✦ Two pairs on the board!','✦ Three down. You’ve got this!','✦ One pair left!','✦ Five lanterns for our crew!'][matched-1]);
     if(matched===5){
      log[bestKey]=Math.min(flips,log[bestKey]||Infinity);save();
-     locked=true;clock=setTimeout(()=>{
+     locked=true;for(const gate of board.children)gate.disabled=true;clock=setTimeout(()=>{
      document.body.dataset.encore='lit';
      finish('All five pairs matched · '+flips+' flips · Personal best '+log[bestKey],5,true);
      bar.append(lanterns);

@@ -67,4 +67,24 @@ body[data-game][data-stall="Lantern Noodles"]{--stall:#732d32;--trim:#ffd092}
 [data-encore="lit"][data-stall="Lantern Noodles"] .lantern-string .lit{background:#ff917b;box-shadow:0 0 15px #ffd16d}
 @keyframes kindle{from{opacity:.35;transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.joined-phrase span,.earned-coin,[data-encore="lit"] .lantern-string .lit{animation:none}}
-</style><header><strong>CAREER EMPIRE</strong><a href="../?experience=night-market&amp;marketReturn=1">Market entrance</a></header><main><h1 id="title"></h1><p id="intro"></p><p id="reward"></p><div id="bar" class="bar"></div><p id="msg" role="status"></p><div id="board"></div><nav id="controls"></nav></main><script type="module" src="./games.mjs?v=concentration-encore-1"></script></html>
+
+body[data-game="Concentration"]{max-width:1360px;background:linear-gradient(#12162645,#101822ad),url('../../modules/archon-careers/hosted/art/archon-gameplay-poster.jpg') center/cover fixed}
+[data-game="Concentration"] main{display:grid;grid-template-columns:minmax(240px,.72fr) minmax(0,1.5fr);column-gap:24px;background:linear-gradient(125deg,#13282bee,#0d1b26ed);padding:18px;border:1px solid #bb985b}
+[data-game="Concentration"] main>:not(#stall-scene){grid-column:2}
+#stall-scene:not([hidden]){grid-column:1;grid-row:1 / span 8;align-self:start;border:2px solid #c79e56;border-radius:12px;overflow:hidden;background:var(--stall);box-shadow:0 6px 18px #0006}
+.crew-art{aspect-ratio:1.5;background:url('../../modules/archon-careers/hosted/art/rivalry-gate.jpg') left center/200% 100% no-repeat}
+[data-stall="Lantern Noodles"] .crew-art{background-position:right center}
+.stall-caption{padding:14px 16px;color:#fff4d5;border-top:3px double #d7b975}
+.stall-caption h2{font:700 clamp(23px,2.4vw,38px)/1.1 Georgia;margin:0 0 .45em}
+.stall-picker{display:flex;gap:5px}.stall-picker button{font-size:14px;padding:.35em .8em;background:transparent}.stall-picker [aria-pressed="true"]{background:#ffe4a5;color:#202c2c}
+#crew-line{font-size:16px;margin:.8em 0 0;min-height:2.6em}
+[data-game="Concentration"] #board{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}
+[data-game="Concentration"] .card{min-height:75px;aspect-ratio:1.75}
+[data-game="Concentration"] .market-find{color:white;text-shadow:0 1px 3px black;display:flex;align-items:flex-end;justify-content:center;font-size:14px;background-color:#342620}
+.market-find span{background:#142326eb;border-radius:4px;padding:2px 6px}
+[data-game="Concentration"] .noodle-find{background-image:url('../../modules/archon-careers/hosted/art/rivalry-gate.jpg');background-size:540% auto;background-position:50% 87%}
+[data-game="Concentration"] .tile-find{background-image:url('../../modules/archon-careers/hosted/art/noodle-rivalry-hd-poster.jpg');background-size:240% auto;background-position:49% 53%}
+.crew-cheer .crew-art{animation:crew-glow .65s ease-out}@keyframes crew-glow{40%{filter:brightness(1.24) saturate(1.22)}}
+@media(max-width:760px){[data-game="Concentration"] main{display:block;padding:12px}#stall-scene:not([hidden]){display:grid;grid-template-columns:minmax(100px,.85fr) 1fr;margin-bottom:10px}.crew-art{align-self:center}.stall-caption{padding:8px;border-top:0}.stall-caption h2{font-size:22px}.stall-picker button{padding:.25em .45em}#crew-line{font-size:13px;min-height:0}[data-game="Concentration"] #board{grid-template-columns:repeat(3,minmax(0,1fr))!important}[data-game="Concentration"] .card{aspect-ratio:auto;font-size:14px;min-height:78px}}
+@media(prefers-reduced-motion:reduce){.crew-cheer .crew-art{animation:none}}
+</style><header><strong>CAREER EMPIRE</strong><a href="../?experience=night-market&amp;marketReturn=1">Market entrance</a></header><main><aside id="stall-scene" hidden><div class="crew-art" role="img" aria-label="The noodle bar crew at their counter"></div><div class="stall-caption"><h2 id="stall-name"></h2><div class="stall-picker" aria-label="Choose your stall"><button type="button" id="choose-juniper">Juniper’s</button><button type="button" id="choose-lantern">Lantern</button></div><p id="crew-line"></p></div></aside><h1 id="title"></h1><p id="intro"></p><p id="reward"></p><div id="bar" class="bar"></div><p id="msg" role="status"></p><div id="board"></div><nav id="controls"></nav></main><script type="module" src="./games.mjs?v=market-rivalry-2"></script></html>
