@@ -669,12 +669,24 @@
     return false;
   }
 
-  function init() {
+  async function verifiedTeacher() {
+    if (!windowObj.location.pathname.endsWith("/dashboards/teacher.html")) return false;
+    try {
+      const client = await getSupabaseClientOrNull();
+      const { data, error } = await client.auth.getUser();
+      if (error || !data?.user?.email) return false;
+      const result = await client.from("teachers").select("id").eq("email", data.user.email).maybeSingle();
+      return !result.error && Boolean(result.data?.id);
+    } catch (_) { return false; }
+  }
+
+  async function init() {
     // Embedded activities use the campus form, keeping one consistent launcher.
     try { if (windowObj.parent !== windowObj && windowObj.parent.document.body.dataset.feedbackMode === "development") return; } catch (_) {}
 
-    ensureStyles();
     initSessionBannerFallback();
+    if (!(await verifiedTeacher())) return;
+    ensureStyles();
     const launcher = documentObj.createElement("button");
     launcher.className = "ce-feedback-launcher";
     launcher.type = "button";
@@ -726,6 +738,7 @@
       submitButton.disabled = true;
       statusEl.textContent = "Sending...";
       try {
+        if (!(await verifiedTeacher())) { statusEl.textContent = "Please sign in as a teacher."; return; }
         const reviewPayload = buildTeacherFeedbackMessage((development ? "suggestion" : typeInput.value), message, identity);
         const delivered = await submitFeedback({
           page_path: windowObj.location.pathname,

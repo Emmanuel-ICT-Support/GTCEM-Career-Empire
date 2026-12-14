@@ -66,7 +66,6 @@ function getCategoryArtworkSrc(category) {
 
 let activeCategory = "all";
 let currentShopContext = null;
-let pendingStoreImage = null;
 let approvedStoreItems = [];
 
 function readState() {
@@ -720,11 +719,6 @@ function createStoreRequestModal() {
           </div>
           <textarea id="shop-request-message" placeholder="Describe the item, why students would want it, and how it fits the shop."></textarea>
         </div>
-        <div>
-          <label for="shop-request-image">Optional photo</label>
-          <input id="shop-request-image" type="file" accept="image/*">
-          <p class="shop-request-note">Optional: upload a photo that represents the item. Keep it under 1 MB for now.</p>
-        </div>
       </div>
       <div class="shop-request-actions">
         <button type="button" class="shop-request-primary" id="shop-request-submit">Send request</button>
@@ -749,7 +743,6 @@ function openStoreRequestModal() {
   const nameInput = document.getElementById("shop-request-name");
   const categoryInput = document.getElementById("shop-request-category");
   const messageInput = document.getElementById("shop-request-message");
-  const imageInput = document.getElementById("shop-request-image");
   const statusEl = document.getElementById("shop-request-status");
 
   if (studentInput) {
@@ -758,9 +751,7 @@ function openStoreRequestModal() {
   if (nameInput) nameInput.value = "";
   if (categoryInput) categoryInput.value = "cars";
   if (messageInput) messageInput.value = "";
-  if (imageInput) imageInput.value = "";
   if (statusEl) statusEl.textContent = "";
-  pendingStoreImage = null;
   modal.classList.add("open");
 }
 
@@ -772,38 +763,12 @@ function closeStoreRequestModal() {
 function bindStoreRequestActions() {
   const cancelButton = document.getElementById("shop-request-cancel");
   const submitButton = document.getElementById("shop-request-submit");
-  const imageInput = document.getElementById("shop-request-image");
 
   document.querySelectorAll("[data-open-store-request]").forEach(button => {
     button.addEventListener("click", openStoreRequestModal);
   });
   if (cancelButton) {
     cancelButton.addEventListener("click", closeStoreRequestModal);
-  }
-  if (imageInput) {
-    imageInput.addEventListener("change", async event => {
-      const file = event.target.files?.[0];
-      const statusEl = document.getElementById("shop-request-status");
-      pendingStoreImage = null;
-      if (!file) return;
-      if (file.size > 1024 * 1024) {
-        if (statusEl) statusEl.textContent = "Please choose an image under 1 MB.";
-        event.target.value = "";
-        return;
-      }
-      const dataUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-      pendingStoreImage = {
-        name: file.name,
-        type: file.type,
-        dataUrl
-      };
-      if (statusEl) statusEl.textContent = `Attached image: ${file.name}`;
-    });
   }
   if (submitButton) {
     submitButton.addEventListener("click", submitStoreRequest);
@@ -847,7 +812,6 @@ async function submitStoreRequest() {
     category,
     category_label: getCategoryMeta(category).label,
     reason,
-    image: pendingStoreImage,
     flags: flagged.flags || [],
     flag_notes: flagged.flagNotes || "",
     submitted_at: new Date().toISOString()
@@ -887,7 +851,6 @@ function renderShopPage(context) {
 
 async function initShop() {
   if (PRESENTATION_DEMO) {
-    document.body.dataset.feedbackMode = "development";
     document.getElementById("shop-hero-title").textContent = "Try the shop with $100,000.";
     document.getElementById("shop-hero-subtitle").textContent = "Explore the store with practice money. Purchases last until you reset or reopen this demo.";
     document.querySelector(".shop-info-disclosure").remove();

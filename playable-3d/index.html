@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="./intro-taster.css?v=default-exploration-20261011">
   <link rel="stylesheet" href="./exploration-tools.css?v=cadence-audit-20261018">
 </head>
-<body data-feedback-mode="development">
+<body>
 <style>#market-load-panel{position:fixed;z-index:45;top:92px;right:16px;max-width:min(340px,calc(100vw - 32px));padding:16px;border:1px solid #8aa79b;border-radius:12px;background:#fffaf0;color:#183b36;font:15px/1.45 system-ui;box-shadow:0 8px 28px #183b3626}#market-load-panel[hidden]{display:none}#market-load-panel p{margin:0 0 10px}#market-load-panel button{min-height:44px;padding:9px 14px;margin:2px;border:1px solid #8aa79b;border-radius:8px;background:#fff;color:#183b36;font:inherit;cursor:pointer}</style>
 <section id="market-load-panel" role="status" aria-live="polite" hidden><p id="market-load-message"></p><button id="market-load-retry" type="button" hidden>Retry Market entry</button><button id="market-load-cancel" type="button">Keep exploring</button><a id="market-load-fallback" data-market-fallback href="./?experience=sunday-markets&amp;marketAccess=2d" target="_blank" rel="noopener" hidden>Open Markets without 3D</a></section>
 
@@ -35,7 +35,6 @@
        <details id="destination-menu" class="header-menu"><summary id="places-toggle">Places <span aria-hidden="true">⌄</span></summary><div class="destination-bar" id="destination-bar" aria-label="Destinations"><button id="town-view" class="active" aria-pressed="true" aria-label="Town" title="Town"><i data-lucide="map"></i><span>Town</span></button><button id="studio-view" aria-pressed="false" aria-label="Avatar Studio" title="Avatar Studio"><i data-lucide="user-round-pen"></i><span>Avatar Studio</span></button><button id="home-destination" title="Return to the ECC welcome sign"><i data-lucide="house"></i><span>Home Base</span></button><button id="est-destination"><i data-lucide="landmark"></i><span>Enter EST Prep</span></button><button id="careers-destination"><i data-lucide="briefcase-business"></i><span>Careers Centre</span></button><button id="chapel-destination"><i data-lucide="church"></i><span>Chapel</span></button><button id="resources-destination" title="Careers and Employability Course Documents">Course Documents</button><button id="market-destination">Markets</button><button id="oval-destination">Oval</button><button id="media-destination">English &amp; Media</button><button id="space-destination">SPACE</button><a class="blueprint-link" href="../dashboards/teacher-portfolio-demo.html" target="_blank" rel="noopener">Teacher view (demo with sample data only)</a><a id="blueprint-link" class="blueprint-link" href="https://taniab1975.github.io/career-empire-blueprint/#overview" target="_blank" rel="noopener noreferrer" aria-label="Blueprint (opens in a new tab)">Blueprint <span aria-hidden="true">↗</span></a>       </div></details>
 
        <details class="header-menu" id="world-tools"><summary>View <span aria-hidden="true">⌄</span></summary><div id="settings-details"><button type="button" id="replay-taster-intro" hidden>Replay intro</button><div class="tool-row"><button class="icon-button" id="aerial" aria-label="Aerial view" aria-pressed="false" title="Aerial view"><i data-lucide="scan-eye"></i></button><button class="icon-button" id="recenter" aria-label="Recenter camera" title="Recenter camera"><i data-lucide="focus"></i></button><label class="quality-control" title="Render quality"><i data-lucide="monitor"></i><select id="quality" aria-label="Render quality"><option value="auto">Auto</option><option value="low">Low</option><option value="high">High</option></select></label></div></div></details>
-       <span data-feedback-slot></span>
        <a class="legacy-link" href="https://emmanuel-ict-support.github.io/GTCEM-Career-Empire/" target="_blank" rel="noopener noreferrer" aria-label="Open Original Career Empire in a new tab">Original Career Empire ↗</a>
       </div>
     </header>
@@ -71,6 +70,6 @@
 <script src="../config/supabase-config.js"></script>
 <script src="../src/services/supabase-browser.js"></script>
 <script src="../src/services/response-moderation.js?v=teacher-written-filter-v1"></script>
-<script src="../src/services/feedback-widget.js?v=compact-banner-20260924"></script>
+<script src="../src/services/session-banner.js?v=20260507-session-banner"></script>
 </body>
 </html>
