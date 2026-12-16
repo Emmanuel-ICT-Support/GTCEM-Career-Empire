@@ -953,6 +953,28 @@ function initTeacherLogin() {
       });
 
       feedback.className = "feedback good";
+      if(new URLSearchParams(location.search).get('lesson')==='markets'){
+        const verified=await supabase.auth.getUser();
+        if(verified.error || !verified.data?.user?.email || verified.data.user.email.toLowerCase()!==email || !teacher?.id || teacher.email?.toLowerCase()!==email){
+          throw new Error('A verified teacher profile is required. Please contact your school administrator.');
+        }
+        const shell=document.querySelector('main.auth-shell');
+        if(!shell)throw new Error('Open Teacher Resources from the Markets again.');
+        document.title='Teacher Resources · Night Markets';
+        shell.innerHTML=`<section class="form-card" style="max-width:820px;margin:4vh auto">
+          <span class="eyebrow">Teacher Resources · Night Markets</span>
+          <h1 tabindex="-1">The Unclaimed Challenge</h1>
+          <p>Set up before sharing your screen. Have cardboard, tape, paper and markers ready. Agree on a safe area and a seated option. Leave roles open.</p>
+          <a href="https://taniab1975.github.io/career-empire-blueprint/production/day.jpg" target="_blank" rel="noopener"><img style="display:block;width:100%;max-height:40vh;object-fit:contain" src="https://taniab1975.github.io/career-empire-blueprint/production/day.jpg" alt="Open the full activity poster with materials, observation cues and debrief questions"></a>
+          <p>Project only the slides. Start the timer when students are ready. Ask what changed before revealing the skill. Use the Market after the examples and save Make a Difference for the end.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="workflow-link active" href="https://taniab1975.github.io/career-empire-blueprint/?view=challenge" target="_blank" rel="noopener">Launch projector slides ↗</a>
+          <a class="workflow-link" href="https://taniab1975.github.io/career-empire-blueprint/?view=teacher&phase=1" target="_blank" rel="noopener">Teaching guide ↗</a>
+          <a class="workflow-link" href="../dashboards/teacher.html">Dashboard</a></div>
+          <p>The slides and planning examples are public. Keep your signed-in account on your own device.</p>
+        </section>`;
+        shell.querySelector('h1').focus();return;
+      }
       const nextPath = "../dashboards/teacher.html";
       feedback.textContent = `Teacher login accepted for ${email}. Redirecting you to the teacher dashboard.`;
       initAuthContext();

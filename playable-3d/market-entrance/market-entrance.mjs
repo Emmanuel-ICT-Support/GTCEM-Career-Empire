@@ -138,7 +138,12 @@ export function mountMarketEntrance(container, { routes, onClose, portfolioHref,
     pick.classList.add('ce-hub');
     const top = document.createElement('div');
     top.className='ce-top';
-    top.append(pick.querySelector('h2'),pick.querySelector('.ce-market-leave'));
+    const staff=document.createElement('a');
+    staff.href=new URL('../../auth/teacher-login.html?lesson=markets',import.meta.url).href;
+    staff.textContent='🔒 Teacher Resources';
+    staff.target='_blank';staff.rel='noopener';
+    staff.style.cssText='margin-left:auto;display:inline-flex;align-items:center;background:#102343;color:#fff5d4;padding:8px 12px;font:600 15px/1.3 system-ui;border-radius:12px;text-decoration:underline;text-underline-offset:3px';
+    top.append(pick.querySelector('h2'),staff,pick.querySelector('.ce-market-leave'));
     pick.prepend(top);
     pick.querySelector('h3').textContent='Initiative means spotting a need and taking a useful first step. Where will you start?';
     const art = {
