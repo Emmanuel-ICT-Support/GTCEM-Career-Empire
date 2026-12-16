@@ -11,14 +11,12 @@ export function setupCards(dialog,selects,rows,form,preview,run,refresh){
   ['Sam greets arrivals',{helper:'greet'}],
   ['Move pickup to the front',{collection:'front'}]
  ];
- if(selects.helper.value!=='packing')ideas.push(['Sam returns to packing',{helper:'packing'}]);
- if(selects.collection.value==='front')ideas.push(['Return pickup to the side',{collection:'side'}]);
+ ideas.push(['Sam packs orders',{helper:'packing'}],['Pickup at the side',{collection:'side'}]);
  const buttons=[];
- const initial=Object.fromEntries(Object.entries(selects).map(([k,v])=>[k,v.value]));
  for(const [label,change] of ideas){
   const b=button(deck,label,()=>{
-   for(const [k,v] of Object.entries({...initial,...change}))selects[k].value=v;
-   refresh();buttons.forEach(item=>item.setAttribute('aria-pressed',String(item===b)));
+   for(const [k,v] of Object.entries(change))selects[k].value=v;
+   refresh();
   });buttons.push(b);
  }
  form.before(deck);

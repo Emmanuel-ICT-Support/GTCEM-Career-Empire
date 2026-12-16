@@ -106,3 +106,57 @@ body:has(#market-dialog[open]) #experience.in-market #interact{display:none!impo
 #market-dialog:has(.quay-learning,.quay-receipt) .market-choices button{margin:0;font:600 14px/1.25 system-ui;min-height:44px;padding:8px}
 #market-dialog :is(button,summary):focus-visible{outline:3px solid #bc7020;outline-offset:2px}
 @media(max-width:480px){#market-dialog:has(.quay-learning,.quay-receipt) .market-choices{grid-template-columns:1fr}.quay-receipt>div{font-size:12px}}
+/* Night Markets · initiative collection */
+.juniper-log{display:block;width:100%;color:#fff7da;font:14px/1.35 system-ui}
+.juniper-log summary{display:block;cursor:pointer;background:linear-gradient(115deg,#0c2831,#103e3f);border:1px solid #ffdc8866;border-radius:14px;padding:7px}
+.juniper-log summary::-webkit-details-marker{display:none}
+.jk-head,.jk-five{display:flex;justify-content:space-between;align-items:center;gap:3px}
+.jk-head{color:#fff7db;font-weight:700;font-size:13px;padding:0 4px 6px}.jk-head b,.jk-level{color:#ffda82}
+.jk-five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center}
+.jk-slot{position:relative;display:grid;justify-items:center;gap:4px;color:#c5d3d7}
+.jk-slot img,.jk-biscuit img{box-sizing:border-box;display:block;width:100%;max-width:43px;aspect-ratio:1;object-fit:contain;padding:2px;border-radius:50%;background:#b4c0c3;border:2px solid #c1cecf}
+.jk-slot:not(.earned) img,.jk-slot.jk-pending img{filter:grayscale(1);opacity:.58}
+.jk-slot.earned{color:#ffe9a2}
+.jk-slot.earned:not(.jk-pending) img{background:#fff8dc;border-color:#ffc855;box-shadow:0 0 12px #ffd45180}
+.jk-slot.earned:not(.jk-pending):after{content:'✓';position:absolute;top:-3px;right:0;background:#ffda65;color:#132d32;font:900 11px/15px system-ui;width:15px;border-radius:50%}
+.jk-slot small{font:600 clamp(9px,.78vw,11px)/1 system-ui}
+.jk-level{display:block;text-align:center;margin-top:7px;font:600 11px/1.1 system-ui}
+#market-hud .jk-audio{background:none;color:#ffde98;font:600 12px system-ui;padding:4px 10px;margin:2px 0;border:0;min-height:28px}
+#market-dialog.juniper-talk .juniper-log{width:min(100%,300px);margin-top:5px}
+#market-dialog.juniper-talk .jk-slot img{width:29px}#market-dialog.juniper-talk .jk-level{display:none}
+#market-dialog.juniper-talk .jk-slot small{font-size:10px}
+.jk-praise{pointer-events:none;position:fixed;inset:78px 18px auto auto;margin:0;width:min(394px,calc(100vw - 36px));padding:0;border:0;background:transparent;overflow:visible;z-index:2147483646}
+.jk-praise:empty{display:none}.jk-praise::backdrop{background:none;pointer-events:none}
+.jk-ribbon{display:flex;align-items:center;gap:14px;background:linear-gradient(125deg,#103942,#112334 75%);border:2px solid #f6c762;border-radius:23px 7px 23px 7px;box-shadow:0 10px 32px #05162870,0 0 18px #ffcc5538;color:#fffaeb;padding:15px}
+.jk-token{object-fit:contain;background:#fff5ce;border:3px solid #ffcd59;width:72px;height:72px;border-radius:50%;box-shadow:0 0 22px #ffbb6680;flex:none}
+.jk-star{display:grid;place-items:center;color:#cc692d;font:42px Georgia}
+.jk-copy{display:grid;gap:4px;font:14px/1.3 system-ui}
+.jk-copy strong{font:700 19px/1.12 Georgia;color:#fff2bc}
+.jk-copy small{font:bold 10px/1.1 system-ui;letter-spacing:1px;color:#6ff1d5}.jk-copy b{font-size:12px;color:#ffd069}
+.jk-praise i{position:absolute;left:45%;top:45%;width:6px;height:10px;border-radius:1px;opacity:0}
+.jk-praise.jk-side{width:min(316px,calc(50vw - 310px))}
+.jk-side .jk-token{width:48px;height:48px}.jk-side .jk-copy{font-size:13px}
+@media(max-width:1140px){.jk-praise.jk-side{width:min(370px,94vw);top:9px;right:3vw}.jk-praise.jk-side .jk-ribbon{padding:8px}.jk-praise.jk-side .jk-copy strong{font-size:16px}}
+@media(max-width:620px){.jk-praise{top:8px}.jk-token{width:46px;height:46px}.jk-ribbon{padding:8px}.jk-copy{font-size:12px}.jk-copy strong{font-size:16px}#market-hud .jk-slot img{width:30px}#market-hud .jk-level{display:none}}
+#market-dialog>.jk-five{padding:8px 12px;background:#133737;border-radius:12px;margin:8px auto;max-width:360px}
+#market-dialog>.jk-five img{width:37px}
+#market-dialog .jk-next{background:#ffcf69;color:#143b3b;grid-column:1/-1}
+#market-dialog .jk-art{display:block;max-height:31vh;max-width:96%;margin:12px auto;border:7px solid #fff;box-shadow:0 5px 12px #29163333;transform:rotate(-1deg)}
+#market-dialog .jk-shelf,#market-dialog .jk-tray{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin:14px auto}
+#market-dialog .jk-shelf span{padding:10px;background:#e0dac8;color:#4c483d;border-radius:10px}
+#market-dialog .jk-shelf span.lit{background:#194d49;color:#ffdc8b}
+#market-dialog .jk-tray button{display:grid;justify-items:center;gap:7px;background:transparent;color:#542e26;padding:5px;min-width:73px;font:600 13px system-ui}
+#market-dialog .jk-biscuit img,#market-dialog .jk-cookie{border:5px solid #c9843d;border-radius:50%;background:#fff4cf;box-shadow:0 4px 0 #915328,0 7px 9px #512b1f35;max-width:68px;width:61px;aspect-ratio:1;object-fit:contain;transition:transform .25s}
+#market-dialog .jk-cookie{display:block;max-width:100px;width:88px;margin:16px auto}
+@media(prefers-reduced-motion:no-preference){#market-dialog .jk-biscuit:hover img{transform:rotate(-12deg) translateY(-6px)}}
+#market-dialog .jk-receipt{background:white;border:2px dashed #967248;padding:10px;text-align:center;letter-spacing:1px;font:bold 16px monospace!important;color:#224140}
+#market-dialog:has(.quay-learning) .shift-award{animation:none;opacity:1}
+#market-dialog:has(.shift-deck){width:min(580px,96vw);box-sizing:border-box;padding:16px}
+#market-dialog:has(.shift-deck) .market-form{margin:3px 0}
+#market-dialog:has(.shift-deck) :is(h2,p){margin:8px 0}
+@media(min-width:720px){#market-dialog .shift-deck{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#market-dialog.juniper-talk{max-height:65dvh!important}
+#market-dialog.juniper-talk .juniper-log:not([open]){position:relative}
+#market-dialog.juniper-talk .juniper-log summary{padding:5px 9px}
+#market-dialog.juniper-talk .jk-head{font-size:12px}
+#market-dialog .market-choices button:focus-visible{outline:3px solid #bd6510}

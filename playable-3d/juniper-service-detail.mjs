@@ -157,9 +157,66 @@ export function serviceDetails(scene,collection,guests){
    }else p.head.rotation.y+=.38*f;
   }
  }
- return {restore,update,sync(state){
+ // Five physical upgrades. Each group uses instancing, never a new light per bulb.
+ const tiers=Array.from({length:5},(_,i)=>{const g=new T.Group();g.name='Juniper upgrade '+(i+1);g.visible=false;set.add(g);return g;});
+ const honey=0xffd363,mint=0x50ffcf,rose=0xff6950,ivory=0xfff7c0;
+ const line=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
+ batch(tiers[0],cube,[[0,2.99,-3.53,4.65,.036,.045,honey],[0,2.47,-3.53,4.65,.025,.04,honey],[0,.13,-4.57,4,.065,.035,mint]],lit);
+ batch(tiers[0],round,line(25,i=>[(i-12)*.186,3.046,-3.53,.069,.069,.069,i%2?honey:ivory]),lit);
+ const lanterns=[],caps=[],silk=[];
+ for(const side of [-1,1]){
+  for(let i=0;i<3;i++){
+   const x=side*(2.2+i*.275),y=2.26+.21*i;
+   lanterns.push([x,y,-3.73,.255,.36,.255,[rose,honey,mint][i]]);
+   caps.push([x,(3+y)/2,-3.73,.02,3-y,.02,brass],[x,y-.22,-3.73,.034,.16,.034,red]);
+   for(let k=-2;k<=2;k++)caps.push([x,y+k*.075,-3.73,.27-.025*k*k,.014,.27-.025*k*k,brass]);
+  }
+  silk.push([side*2.46,3,-3.73,1.04,.066,.09,teal]);
+ }
+ batch(tiers[1],round,lanterns,lit);batch(tiers[1],tube,caps);batch(tiers[1],cube,silk);
+ const roof=[];
+ for(let i=0;i<14;i++){
+  const x=(i-6.5)*.335;
+  roof.push([x,3.20-.119*Math.abs(x),-5,.336,.068,2.86,i%2?0x0f8274:0xffc46b,-Math.sign(x)*.12]);
+ }
+ batch(tiers[2],cube,roof);
+ batch(tiers[2],cube,[-1,1].flatMap(side=>[[side*1.92,1.32,-4.19,.036,2.35,.04,mint],[side*2.32,2.74,-3.52,.065,.52,.04,honey]]),lit);
+ const vine=[],leaves=[];
+ for(const side of [-1,1]){
+  vine.push([side*2.12,.34,-4.62,.38,.68,.38,teal],[side*2.12,.66,-4.62,.4,.06,.4,brass]);
+  for(let i=0;i<12;i++)leaves.push([side*2.12+.14*Math.cos(i*2.4),.74+.023*i,-4.62+.14*Math.sin(i*2.4),.125,.43,.1,i%2?0x35b67d:0x137858,Math.cos(i*2.4)*.76,0,Math.sin(i*2.4)*.7]);
+ }
+ batch(tiers[3],tube,vine);batch(tiers[3],round,leaves);
+ batch(tiers[3],round,line(23,i=>[(i-11)*.216,3.24+.0026*(i-11)**2,-4.05,.11,.13,.11,[mint,honey,rose,ivory][i%4]]),lit);
+ batch(tiers[3],cube,[-1,1].map(side=>[side*2.39,3.26,-4.05,.035,.68,.035,brass]));
+ // A lit bowl and chopsticks above the roof, with curling steam.
+ const crest=[[0,3.53,-3.88,1.27,.6,.12,rose],[0,3.83,-3.88,1.35,.074,.13,honey],[0,3.255,-3.88,.55,.08,.14,honey]];
+ batch(tiers[4],new T.CylinderGeometry(.5,.19,1,24),crest,lit);
+ batch(tiers[4],cube,[.35,.48].map(x=>[x,4,-3.94,.04,.86,.04,ivory,-.57]),lit);
+ const steam=batch(tiers[4],round,line(27,i=>[-.37+Math.floor(i/9)*.20+.047*Math.sin((i%9)*.78),3.91+(i%9)*.058,-3.88,.052,.08,.05,ivory]),lit);
+ const flash=new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});
+ const sparks=batch(set,cube,line(42,i=>[0,0,0,.04,.09,.015,[rose,honey,ivory,mint][i%4]]),flash);
+ sparks.visible=false;sparks.frustumCulled=false;
+ let elapsed=4;
+ function levelUp(level,burst){
+  tiers.forEach((g,i)=>{g.visible=i<level});
+  if(burst)elapsed=0;
+ }
+ function festival(dt,t,reduced){
+  elapsed+=dt;steam.position.y=reduced?0:.034*Math.sin(2.6*t);
+  sparks.visible=!reduced&&elapsed<2;
+  if(!sparks.visible)return;
+  flash.opacity=Math.min(1,(2-elapsed)*2);
+  for(let i=0;i<42;i++){
+   const a=i*2.4,u=elapsed;
+   temp.position.set((i%2?1:-1)*1.68+Math.sin(a)*u*1.23,2.85+u*(2.5+1.5*Math.cos(a))-2.2*u*u,-3.38+u*Math.cos(a)*.76);
+   temp.rotation.set(u*4+a,u*5,u*3+a);temp.scale.set(.043,.097,.022);temp.updateMatrix();sparks.setMatrixAt(i,temp.matrix);
+  }
+  sparks.instanceMatrix.needsUpdate=true;
+ }
+ return {restore,update,festival,levelUp,sync(state){
   const has=k=>state.events.includes('gig:'+k);
-  const left=has('stock')?3:has('two')?1:has('one')?2:3;
-  bundles.forEach((b,i)=>b.visible=i<left);
+  const left=state.practice?.duty==='supplies'?1:state.practice?.stock||state.initiativeEvidence?.some(e=>e.action==='stock')||has('stock')?3:has('two')?1:has('one')?2:3;
+  bundles.forEach((b,i)=>{b.visible=i<left;b.scale.y=(has('help')||state.practice?.team)?1+i*.06:1;b.position.y=1-b.scale.y;});
  }};
 }

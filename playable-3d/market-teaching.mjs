@@ -25,23 +25,52 @@ export const TRANSFER_CASE=Object.freeze({
   {id:'unsure',text:'I’m not sure yet — help me reason it through',feedback:'Start with what you notice, then ask what support is needed. Check your priorities and involve someone trained in a safe method. Initiative can mean seeking support before acting; it does not require having every answer immediately.'}
  ]
 });
+// Shared by the live tracker, Mara, the case note and the certificate.
+export function practiceEvidence(s){
+ const rows=Array.from({length:5},()=>[]);
+ const has=k=>s.events?.includes('gig:'+k),add=(i,text,hint=false)=>rows[i].push({text,hint});
+ if(has('ask'))add(0,'You checked what a waiting customer needed before they came to you.');
+ if(has('stock'))add(0,'You spotted two bags for six orders and alerted Mara before Sam ran out.');
+ if(has('report'))add(2,'You told Mara that people who had already paid were queuing.',has('hint'));
+ if(has('help'))add(3,'You sorted bags so Sam could keep packing.');
+ if(has('training'))add(4,'You asked Mara to teach you a new duty under supervision.');
+ const changed=s.trials?.filter(t=>t.plan.sign!=='none'||t.plan.helper!=='packing'||t.plan.collection!=='side')||[];
+ if(changed.length){
+  const t=changed.at(-1),r=t.outcome;
+  add(1,'You tested a different setup. '+r.pickup+' of 4 found pickup and '+r.packed+' of 6 bags were ready.',has('hint'));
+ }
+ for(const e of s.initiativeEvidence||[]){
+  const a=INITIATIVE_ACTIONS[e.action];if(!a)continue;
+  add(e.action==='sign'?2:a.behaviour,a.action,e.support==='with-hint');
+ }
+ const p=s.practice||{};
+ if(p.stock)add(0,'You checked supplies before the next group arrived.');
+ if(p.team)add(3,'You sorted the spare bags and kept Sam on the packing bench.');
+ if(p.lead)add(4,'You took responsibility for coordinating a new rush with Mara.');
+ if(p.plan)add(2,'You explained the new arrangement to the crew.');
+ if(p.test)add(1,'You ran the new arrangement and checked all three results.');
+ return rows;
+}
 export function recordedTrial(state){
- const trial=state.trials?.at(-1);
- if(!trial)return null;
- return {number:state.trials.length,plan:describePlan(trial.plan),facts:[...trial.outcome.facts],inspected:trial.inspected===true,information:[['Customer conversation',state.listened],['Queue observation',state.observed],['Sam’s workflow',state.learned]].map(([label,used])=>label+': '+(used?'opened':'not opened')),actions:(state.initiativeEvidence||[]).filter(e=>Object.hasOwn(INITIATIVE_ACTIONS,e.action)).map(e=>({action:e.action,text:INITIATIVE_ACTIONS[e.action].action,support:e.support}))};
+ const trial=state.trials?.at(-1),has=k=>state.events?.includes('gig:'+k);
+ if(!trial&&!state.paid)return null;
+ const actions=practiceEvidence(state).flat().map(e=>({text:e.text,support:e.hint?'with-hint':'learner-choice'}));
+ if(has('customerAnswer'))actions.push({text:'You returned to table one and showed the customer where to collect.',support:'follow-through'});
+ return {number:state.trials.length,plan:trial?describePlan(trial.plan):'Dining area',facts:trial?[...trial.outcome.facts]:['All three tables ready.'],inspected:!!trial?.inspected,information:[['Customer',state.listened||has('ask')||has('customerAnswer')],['Queue',state.observed||has('watch')],['Sam',state.learned||has('sam')]].map(([label,used])=>label+(used?' · checked':' · still to explore')),actions};
 }
 export function behaviourConnection(state,index){
- const actions=(state.initiativeEvidence||[]).filter(e=>INITIATIVE_ACTIONS[e.action]?.behaviour===index);
- if(!actions.length)return {status:'Example · you haven’t tried this action yet',detail:'This is an example. Which of your own actions could show this way of taking initiative?'};
- return {status:'You tried this in the game',detail:actions.map(e=>INITIATIVE_ACTIONS[e.action].action+' '+(e.support==='with-hint'?'This action followed a hint.':'You selected this opportunity in the simulation.')).join(' ')};
+ const examples=practiceEvidence(state)[index];
+ if(examples.length)return {status:examples.every(x=>x.hint)?'With a clue from Mara':'From your shift',detail:examples.map(x=>x.text+(x.hint?' Mara gave you a clue.':'')).join(' ')};
+ if(index===1&&state.events?.includes('gig:proposal'))return {status:'Idea proposed',detail:'You suggested a change. How would you test whether it helped?'};
+ return {status:'Try this next',detail:MARKET_BEHAVIOUR_EXAMPLES[index]};
 }
 export function transferFeedback(id){return TRANSFER_CASE.choices.find(c=>c.id===id)?.feedback||null;}
 
 
 // Read-only display of existing game milestones; no new saved event or assessment outcome.
 export function marketShiftProgress(s={}){
- const trial=Boolean(s.tested||s.trials?.length||s.reviewed||s.consolidated||s.paid),review=Boolean(s.consolidated||s.paid),paid=Boolean(s.paid);
- return [{id:'trial',label:'Trial complete',complete:trial,current:!trial},{id:'review',label:'Learning review with Mara',complete:review,current:trial&&!review},{id:'finish',label:'Finish shift',complete:paid,current:review&&!paid}];
+ const trial=Boolean(s.trials?.length),review=!!s.practice?.review,paid=Boolean(s.paid);
+ return [{id:'trial',label:trial?'Trial complete':'Tables ready',complete:trial||paid,current:!trial&&!paid},{id:'review',label:'Learning review',complete:review,current:(trial||paid)&&!review},{id:'finish',label:'Practice pay',complete:paid,current:review&&!paid}];
 }
 export function appendMarketShiftProgress(dialog,s){
  const document=dialog.ownerDocument,list=document.createElement('ol');list.className='market-shift-progress';list.setAttribute('aria-label','Your Market shift progress');
@@ -63,10 +92,10 @@ export function createMarketTeaching({show,dialog,state,complete,onMissingTrial,
  dialog.addEventListener('keydown',event=>{if(!dialog.classList.contains('market-teaching')||event.key!=='Tab')return;const items=[...dialog.querySelectorAll('button,a,input,summary,[tabindex]')].filter(e=>!e.disabled&&e.tabIndex>=0&&e.getClientRects().length);if(!items.length)return;const first=items[0],last=items.at(-1);if(event.shiftKey&&(document.activeElement===first||document.activeElement===dialog.querySelector('h2'))){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}});
  function next(){step++;render();}
  function render(){
-  const s=state(),record=recordedTrial(s);if(!record?.inspected)return onMissingTrial();
+  const s=state(),record=recordedTrial(s);if(!record?.inspected&&!s.paid)return onMissingTrial();
   if(step===0){
-   const result=s.trials.at(-1).outcome;
-   show('Mara · What made the difference?',result.pickup===4?'“All four phone customers found pickup. How did your idea help?”':'“Some people still had to wait. What would you change next?”', [['Explore the five ways',next]]);
+   const result=s.trials.at(-1)?.outcome;
+   show('Mara · What made the difference?',!result?'“You finished the tables. What did you choose to do for someone else?”':result.pickup===4?'“All four phone customers found pickup. How did your idea help?”':'“Some people still had to wait. What would you change next?”', [['Explore the five ways',next]]);
    const recap=document.createElement('details');
    recap.innerHTML='<summary>Look back at my shift</summary>';
    recap.append(card('My setup',record.plan),card('What changed',record.facts.join(' ')),card('What I checked',record.information.join(' · ')));
@@ -75,15 +104,15 @@ export function createMarketTeaching({show,dialog,state,complete,onMissingTrial,
    decorate('record');return;
   }
   if(step>=1&&step<=5){
-   const index=[1,2,0,3,4][step-1],b=INITIATIVE_BEHAVIOURS[index],connection=behaviourConnection(s,index);
+   const index=[1,2,0,3,4].sort((a,b)=>Number(!!practiceEvidence(s)[b].length)-Number(!!practiceEvidence(s)[a].length))[step-1],b=INITIATIVE_BEHAVIOURS[index],connection=behaviourConnection(s,index);
    const check=checks[index]||{choice:null,reviewed:false},question=MARKET_BEHAVIOUR_CHECKS[index];
    show(b.term[0].toUpperCase()+b.term.slice(1),b.meaning,[[check.reviewed?(step<5?'Next behaviour':'See a worked example'):'Check this example',check.reviewed?next:()=>{if(check.choice){check.reviewed=true;checks[index]=check;render();}},!check.reviewed&&!check.choice]],`Example ${step} of 5 · Think about what you did and why.`);
    const advice=document.createElement('details');
    advice.innerHTML='<summary>My shift and role boundaries</summary>';
-   advice.append(card(connection.status,connection.detail,'market-evidence-status'),card('Keep in mind',b.boundary));
-   insert(card('At the stall',MARKET_BEHAVIOUR_EXAMPLES[index]));
+   advice.append(card('Another example',MARKET_BEHAVIOUR_EXAMPLES[index]),card('Keep in mind',b.boundary));
+   insert(card(connection.status,connection.detail));
    if(check.reviewed){const feedback=card('Let’s compare',behaviourCheckFeedback(index,check.choice));feedback.setAttribute('role','status');insert(feedback);}
-   else {const field=document.createElement('fieldset');field.className='market-transfer-options';const legend=document.createElement('legend');legend.textContent=question.prompt;field.append(legend);for(const [value,text]of [['reason',question.reason],['other',question.other],['unsure','I’m not sure yet — show an explanation']]){const label=document.createElement('label'),input=document.createElement('input'),copy=document.createElement('span');input.type='radio';input.name='market-behaviour-check';input.value=value;input.checked=check.choice===value;input.onchange=()=>{check.choice=value;checks[index]=check;dialog.querySelector('[data-teaching-primary]').disabled=false;};copy.textContent=text;label.append(input,copy);field.append(label);}insert(field);}
+   else {const field=document.createElement('fieldset');field.className='market-transfer-options';const legend=document.createElement('legend');legend.textContent=question.prompt;field.append(legend);const options=[['reason',question.reason],['other',question.other]];if((index+record.number+Math.floor(index/2))%2)options.reverse();options.push(['unsure','I’m not sure yet — show an explanation']);for(const [value,text]of options){const label=document.createElement('label'),input=document.createElement('input'),copy=document.createElement('span');input.type='radio';input.name='market-behaviour-check';input.value=value;input.checked=check.choice===value;input.onchange=()=>{check.choice=value;checks[index]=check;dialog.querySelector('[data-teaching-primary]').disabled=false;};copy.textContent=text;label.append(input,copy);field.append(label);}insert(field);}
    insert(advice);decorate('behaviour-'+step,{previous:true});return;
   }
   if(step===6){
@@ -99,6 +128,6 @@ export function createMarketTeaching({show,dialog,state,complete,onMissingTrial,
   }
   show('Let’s compare',transferFeedback(answer),[['Finish my review',complete]],'Initiative can start with a small, useful step. Check what’s needed, agree what you can do, and ask for support.');decorate('feedback',{previous:true});
  }
- function debrief({restart=false}={}){const r=recordedTrial(state());const key=JSON.stringify(r);if(restart||key!==signature){signature=key;step=0;answer=null;checks={};}render();}
+ function debrief({restart=false}={}){const r=recordedTrial(state());const key=JSON.stringify(r);if(restart||step>=8||key!==signature){signature=key;step=0;answer=null;checks={};}render();}
  return {debrief,snapshot:()=>({stage:dialog.dataset.marketTeachingStage||null,step,answer,answerSaved:false})};
 }
