@@ -86,3 +86,23 @@
 body:has(#experience.in-market) #campus-minimap,
 #experience.in-market :is(.legacy-link,#exploration-map-toggle),
 body:has(#market-dialog[open]) #experience.in-market #interact{display:none!important}
+
+/* Dinner service and shift review */
+#market-dialog .quay-receipt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:#dad7be;border:1px solid #dad7be;border-radius:12px;overflow:hidden;margin:12px 0}
+.quay-receipt>div{display:grid;gap:5px;text-align:center;background:#fffdf4;color:#19443d;font:600 13px/1.25 system-ui;padding:12px 5px}
+.quay-receipt strong{font:700 22px/1.2 system-ui;font-variant-numeric:tabular-nums}
+.quay-receipt small{font:12px/1.25 system-ui}
+.quay-receipt>div>div{display:flex;gap:3px;margin:2px 10%}
+.quay-receipt i{flex:1;height:6px;border-radius:2px;background:#e3d9bd}
+.quay-receipt i.ready{background:#137460}
+#market-dialog .quay-learning{margin:10px 0;color:#173d39;background:#efe7d4;border-radius:8px;padding:0 12px}
+.quay-learning summary{cursor:pointer;font:600 14px/1.3 system-ui;padding:10px 0}
+.quay-learning details{border-top:1px solid #cec5ab}
+#market-dialog:has(.quay-learning,.quay-receipt){box-sizing:border-box;width:min(570px,96vw);padding:clamp(12px,2vh,22px)}
+#market-dialog:has(.quay-learning,.quay-receipt) h2{font-size:clamp(21px,3.4vh,28px);margin:8px 0}
+#market-dialog:has(.quay-learning,.quay-receipt) .market-body{line-height:1.38;font-size:16px;margin:10px 0}
+#market-dialog:has(.quay-learning) .shift-award{padding:10px;gap:2px}
+#market-dialog:has(.quay-learning,.quay-receipt) .market-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#market-dialog:has(.quay-learning,.quay-receipt) .market-choices button{margin:0;font:600 14px/1.25 system-ui;min-height:44px;padding:8px}
+#market-dialog :is(button,summary):focus-visible{outline:3px solid #bc7020;outline-offset:2px}
+@media(max-width:480px){#market-dialog:has(.quay-learning,.quay-receipt) .market-choices{grid-template-columns:1fr}.quay-receipt>div{font-size:12px}}

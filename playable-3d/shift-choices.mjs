@@ -6,11 +6,13 @@ export function setupCards(dialog,selects,rows,form,preview,run,refresh){
   const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;parent.append(b);return b;
  };
  const ideas=[
-  ['↗  Sign on the path',{sign:'pickup',position:'approach'}],
-  ['▤  Sign on the counter',{sign:'pickup',position:'counter'}],
-  ['☞  Sam greets arrivals',{helper:'greet'}],
-  ['▣  Move pickup to the front',{collection:'front'}]
+  ['Sign on the path',{sign:'pickup',position:'approach'}],
+  ['Sign on the counter',{sign:'pickup',position:'counter'}],
+  ['Sam greets arrivals',{helper:'greet'}],
+  ['Move pickup to the front',{collection:'front'}]
  ];
+ if(selects.helper.value!=='packing')ideas.push(['Sam returns to packing',{helper:'packing'}]);
+ if(selects.collection.value==='front')ideas.push(['Return pickup to the side',{collection:'side'}]);
  const buttons=[];
  const initial=Object.fromEntries(Object.entries(selects).map(([k,v])=>[k,v.value]));
  for(const [label,change] of ideas){
@@ -36,6 +38,7 @@ export function setupCards(dialog,selects,rows,form,preview,run,refresh){
  form.after(advanced);
  const redraw=()=>{
   refresh();
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(Object.entries(ideas[i][1]).every(([k,v])=>selects[k].value===v))));
   for(const [key,row] of Object.entries(rows))for(const b of row.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.value===selects[key].value));
  };
  deck.addEventListener('click',redraw);advanced.addEventListener('click',redraw);
