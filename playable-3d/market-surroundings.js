@@ -9,8 +9,13 @@ export function marketSurroundings(scene,obstacles,campusPalette,campusGrass){
  const canvas=new THREE.MeshStandardMaterial({color:'#eee5cf',roughness:1,side:THREE.DoubleSide});
  const green=new THREE.MeshStandardMaterial({color:'#315b50',roughness:.94});
  function plaque(text,x,y,z,w=3,h=.5){
-  const c=document.createElement('canvas');c.width=1024;c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#294640';ctx.fillRect(0,0,1024,256);ctx.strokeStyle='#c6b68f';ctx.lineWidth=8;ctx.strokeRect(9,9,1006,238);ctx.fillStyle='#fff4d8';ctx.font='bold 66px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,512,132,950);
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.85}));m.position.set(x,y,z);architecture.add(m);
+  const c=document.createElement('canvas');c.width=2048;c.height=Math.round(c.width*h/w);
+  const ctx=c.getContext('2d'),H=c.height;
+  ctx.fillStyle='#103b35';ctx.fillRect(0,0,c.width,H);
+  ctx.strokeStyle='#e3ba72';ctx.lineWidth=H*.033;ctx.strokeRect(5,5,c.width-10,H-10);
+  ctx.fillStyle='#fff4d8';ctx.font='bold '+Math.floor(H*.64)+'px Georgia';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,1024,H*.54,1940);
+  const t=new THREE.CanvasTexture(c);t.anisotropy=4;t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,roughness:.85}));m.position.set(x,y,z);architecture.add(m);
  }
  // Broad, continuous campus paving retains the original trial/navigation space.
  box(0,-.08,2,25,.14,34,p.paving);
@@ -31,7 +36,7 @@ export function marketSurroundings(scene,obstacles,campusPalette,campusGrass){
   for(let k=-1.8;k<=1.8;k+=.18)box(x+k,(top-.14)/2,z+(depth-.16)/2+.015,.07,top-.28,.035,p.timber);
   for(const dx of [-1.92,1.92])for(const dz of [-.74,.74]){box(x+dx,1.46,z+dz,.095,2.92,.095,p.blue);if(serving)obstacles.push({x:x+dx,z:z+dz,w:.095,d:.095});}
   for(const dx of [-1,1]){const roof=box(x+dx*1.14,2.96,z,2.38,.07,2.8,canvas);roof.rotation.z=-dx*.12;}
-  box(x,2.74,z+1.4,4.6,.28,.055,green);plaque(name,x,2.73,z+1.44,3.6,.37);
+  box(x,2.74,z+1.4,4.6,.28,.055,green);plaque(name,x,2.73,z+1.44,4.35,.46);
   // Back worktop behind staff, leaving their body positions unobstructed.
   box(x,.84,z-1.62,3.8,.1,.48,p.timber);box(x,.4,z-1.65,3.7,.8,.4,p.blue);
   for(const dx of [-1.2,1.2])box(x+dx,.93,z-1.62,.48,.08,.32,p.plaster);

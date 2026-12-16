@@ -81,3 +81,8 @@
 .queue-bubble:after{content:'';position:absolute;left:calc(50% + var(--tail,0px) - 9px);bottom:-11px;border:10px solid transparent;border-top:13px solid #fff9e8;border-bottom:0}
 #market-hud:has(.queue-bubble:not([hidden])){background:transparent;border:none;box-shadow:none}
 #market-hud:has(.queue-bubble:not([hidden]))>:not(.queue-bubble){display:none}
+
+/* Campus navigation describes another space. Keep market and accessibility controls. */
+body:has(#experience.in-market) #campus-minimap,
+#experience.in-market :is(.legacy-link,#exploration-map-toggle),
+body:has(#market-dialog[open]) #experience.in-market #interact{display:none!important}
