@@ -4,7 +4,7 @@ import {setupCards,celebrate} from './shift-choices.mjs?v=festival19';
 import {mountMarketEntrance} from './market-entrance/market-entrance.mjs?v=juniper-walk-20261207';
 import {createMarketLearningRoutes} from './market-learning-routes.mjs?v=notes-worksheet-20261112';
 import {createMarketWelcome} from './market-welcome.mjs?v=juniper-walk-20261207';
-import {createMarketTeaching,appendMarketShiftProgress,practiceEvidence} from './market-teaching.mjs?v=festival19';
+import {createMarketTeaching,appendMarketShiftProgress,practiceEvidence} from './market-teaching.mjs?v=badge20';
 import {initiativeProgress} from './initiative-progress.mjs?v=initiative-arcade-20261014';
 import {createInitiativeLearning,INITIATIVE_BEHAVIOURS,INITIATIVE_ACTIONS,RECALL_CASES} from './market-initiative.mjs?v=festival19';
 import {administrationAvailable} from './admin-preview.mjs?v=admin-preview-20261013';
@@ -271,6 +271,30 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   detail.append(summary,list);return detail;
  }
  const tracker=createTracker();hud.append(tracker);
+ const explore=make('button','shift-next','What’s left to try?');
+ explore.hidden=true;explore.onclick=badgeGuide;hud.append(explore);
+ const leads=['Packing bench · Will the supplies last the next rush?','Workbench · What changes for the next group?','Crew briefing · What have you noticed?','Sam · Two jobs need doing at once.','Mara · What could you learn to do next?'];
+ function badgeGuide(){
+  const s=experienceState(),rows=practiceEvidence(s);
+  const missing=rows.flatMap((r,i)=>r.length?[]:[i]);
+  if(!missing.length)return s.paid?shiftComplete():agencyMara();
+  const choices=[];
+  if(s.paid){
+   const next=progress.trusted?'Shift 3 · Rush supervisor':'Shift 2 · Trusted crew';
+   choices.push([progress.duty?'Resume my shift':next,()=>beginDuty(!!progress.trusted)]);
+  }else{
+   const routes=[learning.stock,s.trials.length<12?agencySetup:null,learning.opportunities,learning.helpCrew,learning.train];
+   for(const i of missing)if(routes[i])choices.push([shortNames[i]+' · '+leads[i],routes[i]]);
+  }
+  choices.push([s.paid?'My shift summary':'Return to my results',s.paid?shiftComplete:agencyMara]);
+  const list=missing.map(i=>shortNames[i]).join(' · ');
+  const hint=s.paid?(progress.duty?stations[progress.duty][3]:!progress.trusted?'Shift 2 covers supplies and teamwork. Shift 3 lets you lead, brief the crew and test a change. Your badges and pay carry over.':'Lead the next rush, brief the crew and test a change. Your badges and pay carry over.'):
+   'Choose a situation and decide what to do. You can finish with any badge count and keep your full practice pay.'+(missing.includes(1)&&s.trials.length>=12?' Try another setup in Shift 3.':'');
+  show('What’s left to try?',list,choices,hint);
+ }
+ function guideReady(s){
+  return s.revision===3&&!publicAdminReview&&!activeDistrict&&(s.tested||s.paid)&&practiceEvidence(s).some(r=>!r.length);
+ }
  const sound=make('button','jk-audio');sound.type='button';
  let audio=null,enabled=false;
  function tone(big=false){
@@ -301,6 +325,7 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
    dot.append(logo(i),make('small','',shortNames[i]));grid.append(dot);
    const li=make('li',earned?'earned':'');li.append(make('strong','',titleFor(i)));
    const note=evidence[i].at(-1);
+   if(!note)li.append(make('small','',leads[i]));
    if(note)li.append(make('small','',(note.hint?'With a clue · ':'')+note.text));
    li.append(make('small','','All shifts · '+applied+' actions · Recall '+correct+'/'+attempts));list.append(li);
   });
@@ -359,7 +384,7 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   const now=practiceEvidence(experienceState()),old=practiceEvidence(before);
   const i=now.findIndex((r,k)=>r.length>old[k].length);
   if(i>=0){const e=now[i].at(-1);celebrateMoment(titleFor(i),e.text,i,!old[i].length,e.hint);return}
-  if(type==='gig:customerAnswer')celebrateMoment('You followed through','You came back with the answer and saved a customer a long wait.');
+  if(type==='gig:customerAnswer')celebrateMoment('You followed through','You kept your promise. Checking with Mara counted towards Proactive. Returning with the answer completed the job.');
   if(type==='gig:proposal')celebrateMoment('Mara agreed to a trial','Try the change and check its effect to earn the improvement badge.');
   if(type==='gig:breakBand'||type==='gig:breakPhone')celebrateMoment('Your crew has cover','You checked with Mara before you stepped away.');
   if(type==='run-trial'&&store.state.trials.length>1&&queueCleared(store.state))celebrateMoment('Comeback!','All six orders are ready. Your change worked.');
@@ -704,6 +729,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   const inspect=()=>t.inspected||commit('inspect-trial','Trial checked.');
   const cause=t.outcome.facts.slice(3).join(' ').replaceAll('; ','. ');
   show('Dinner rush · group '+s.trials.length,response,[
+   ...(guideReady(experienceState())?[['What’s left to try?',badgeGuide]]:[]),
    ...(s.trials.length<12?[['Adjust the setup',()=>{if(inspect())agencySetup();else journal();}]]:[]),
    ['Talk it through and hand over',()=>{if(inspect())consolidation();else journal();}],
    ...(!publicAdminReview?[['Finish shift · review later',finishQueueShift]]:[])
@@ -912,6 +938,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   if(progress.supervised)line='You led the rush. Four found pickup, two could order and all six orders were ready.';
   if(count===5&&!progress.supervised)line='All five behaviours practised. Mara has a place for you on the next crew.';
   show('Juniper’s Kitchen · shift complete',line,[
+   ...(guideReady(state)?[['What’s left to try?',badgeGuide]]:[]),
    [progress.review?'Replay the five behaviours':'Review the five behaviours',()=>teaching.debrief({restart:!!progress.review})],
    ['Initiative notes',openInitiativeNotes],['Choose my next challenge',options]
   ]);
@@ -1260,6 +1287,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
  hud.querySelector('#market-reception').onclick=()=>visitDistrict(2);hud.querySelector('#market-notes').onclick=openInitiativeNotes;hud.querySelector('#market-replay').onclick=revisitShift;hud.querySelector('#market-journal').onclick=journal;hud.querySelector('#market-exit').onclick=onExit;
  function sync(){
   drawTracker(tracker);
+  explore.hidden=!guideReady(experienceState())||testing>0||watching>0||!!progress.duty;
   const filled=tableKeys.filter(did).length;
   dining.forEach((d,i)=>{
    if(!d.napkins.visible)d.napkins.scale.y=.02;d.napkins.visible=did(tableKeys[i]);
@@ -1285,6 +1313,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   hud.querySelector('#market-replay').textContent=s.paid?'My shift summary':s.consolidated?'Finish handover':'Resume learning review';
   if(s.paid&&returnReady)hud.querySelector('#market-objective').textContent=s.encore?'Your concert ticket is in your collection.':'Your crew pass is ready at the stage.';
   if(s.paid&&returnReady&&stations[progress.duty])hud.querySelector('#market-objective').textContent=stations[progress.duty][3];
+  if(!explore.hidden)hud.querySelector('#market-objective').textContent=s.paid?'Keep your badges and pay. Try another shift or explore the market.':'Return to Mara for your results or try another crew challenge below.';
   if(reviewMode)hud.querySelector('.market-kicker').textContent=publicAdminReview?'PUBLIC ADMIN PREVIEW / NOT SAVED':'FRESH REVIEW / NOT SAVED';
   hud.querySelector('#market-balance').textContent=`Wallet ${money(s.wallet)} · Saved ${money(s.savings)} · ${s.badges.length} game badges`;
   sign.visible=signText.visible=s.placed==='place-counter'||s.placed==='place-path'||s.attempted||s.solution==='sign';const good=s.placed==='place-path'||s.solution==='sign';sign.position.set(good?2.4:0,good?0:1,good?-1.8:-5);

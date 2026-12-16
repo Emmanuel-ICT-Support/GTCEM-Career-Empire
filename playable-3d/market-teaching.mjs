@@ -30,6 +30,7 @@ export function practiceEvidence(s){
  const rows=Array.from({length:5},()=>[]);
  const has=k=>s.events?.includes('gig:'+k),add=(i,text,hint=false)=>rows[i].push({text,hint});
  if(has('ask'))add(0,'You checked what a waiting customer needed before they came to you.');
+ else if(has('customerChecked'))add(0,'You offered to find out where to collect and checked with Mara instead of guessing.');
  if(has('stock'))add(0,'You spotted two bags for six orders and alerted Mara before Sam ran out.');
  if(has('report'))add(2,'You told Mara that people who had already paid were queuing.',has('hint'));
  if(has('help'))add(3,'You sorted bags so Sam could keep packing.');
