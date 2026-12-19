@@ -1,12 +1,12 @@
 import {serviceDetails} from './juniper-service-detail.mjs?v=festival19';
 import {waterfront,customerBubbles} from './waterfront-shift.mjs?v=festival19';
 import {setupCards,celebrate} from './shift-choices.mjs?v=festival19';
-import {mountMarketEntrance} from './market-entrance/market-entrance.mjs?v=juniper-walk-20261207';
+import {mountMarketEntrance} from './market-entrance/market-entrance.mjs?v=terms21';
 import {createMarketLearningRoutes} from './market-learning-routes.mjs?v=notes-worksheet-20261112';
 import {createMarketWelcome} from './market-welcome.mjs?v=juniper-walk-20261207';
-import {createMarketTeaching,appendMarketShiftProgress,practiceEvidence} from './market-teaching.mjs?v=badge20';
+import {createMarketTeaching,appendMarketShiftProgress,practiceEvidence} from './market-teaching.mjs?v=terms21';
 import {initiativeProgress} from './initiative-progress.mjs?v=initiative-arcade-20261014';
-import {createInitiativeLearning,INITIATIVE_BEHAVIOURS,INITIATIVE_ACTIONS,RECALL_CASES} from './market-initiative.mjs?v=festival19';
+import {createInitiativeLearning,INITIATIVE_BEHAVIOURS,INITIATIVE_ACTIONS,RECALL_CASES} from './market-initiative.mjs?v=terms21';
 import {administrationAvailable} from './admin-preview.mjs?v=admin-preview-20261013';
 import {arrangementChoices,canTryArrangement,applyArrangement,showSignPosition} from './market-arrangement.mjs?v=market-arrangement-20261012';
 import {inAdministration,nearestInteraction} from './administration-flow.js?v=market-admin-20261012';
@@ -249,8 +249,8 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   try{storage.setItem(archiveKey,JSON.stringify(totals))}catch{announce('Earlier practice counts could not be saved.')}
   return true;
  }
- const iconNames=['being-proactive','improving-work-practices','vocalising-opinions','helping-fellow-workers','seeking-more-responsibilities'];
- const shortNames=['Proactive','Improve','Speak up','Help out','Step up'];
+ const iconNames=INITIATIVE_BEHAVIOURS.map(b=>b.icon);
+ const shortNames=INITIATIVE_BEHAVIOURS.map(b=>b.short);
  const upgrades=['Marquee lights','Festival lanterns','Striped canopy','Garden lights','Golden noodle crest'];
  const titleFor=i=>{const t=INITIATIVE_BEHAVIOURS[i].term;return t.charAt(0).toUpperCase()+t.slice(1)};
  function logo(i){
@@ -284,7 +284,7 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
    choices.push([progress.duty?'Resume my shift':next,()=>beginDuty(!!progress.trusted)]);
   }else{
    const routes=[learning.stock,s.trials.length<12?agencySetup:null,learning.opportunities,learning.helpCrew,learning.train];
-   for(const i of missing)if(routes[i])choices.push([shortNames[i]+' · '+leads[i],routes[i]]);
+   for(const i of missing)if(routes[i])choices.push([titleFor(i)+' · '+leads[i],routes[i]]);
   }
   choices.push([s.paid?'My shift summary':'Return to my results',s.paid?shiftComplete:agencyMara]);
   const list=missing.map(i=>shortNames[i]).join(' · ');
@@ -321,7 +321,7 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   head.append(make('b','',total+' / 5  ▾'));summary.replaceChildren(head,grid);list.replaceChildren();
   counts.forEach(({applied,attempts,correct},i)=>{
    const earned=!!evidence[i].length,dot=make('span','jk-slot'+(earned?' earned':''));
-   dot.dataset.skill=i;dot.title=titleFor(i)+(earned?' · practised':' · still to try');
+   dot.dataset.skill=i;dot.setAttribute('aria-label',titleFor(i));dot.title=titleFor(i)+(earned?' · practised':' · still to try');
    dot.append(logo(i),make('small','',shortNames[i]));grid.append(dot);
    const li=make('li',earned?'earned':'');li.append(make('strong','',titleFor(i)));
    const note=evidence[i].at(-1);
@@ -384,7 +384,7 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   const now=practiceEvidence(experienceState()),old=practiceEvidence(before);
   const i=now.findIndex((r,k)=>r.length>old[k].length);
   if(i>=0){const e=now[i].at(-1);celebrateMoment(titleFor(i),e.text,i,!old[i].length,e.hint);return}
-  if(type==='gig:customerAnswer')celebrateMoment('You followed through','You kept your promise. Checking with Mara counted towards Proactive. Returning with the answer completed the job.');
+  if(type==='gig:customerAnswer')celebrateMoment('You followed through','You kept your promise. Checking with Mara showed you were being proactive. Returning with the answer completed the job.');
   if(type==='gig:proposal')celebrateMoment('Mara agreed to a trial','Try the change and check its effect to earn the improvement badge.');
   if(type==='gig:breakBand'||type==='gig:breakPhone')celebrateMoment('Your crew has cover','You checked with Mara before you stepped away.');
   if(type==='run-trial'&&store.state.trials.length>1&&queueCleared(store.state))celebrateMoment('Comeback!','All six orders are ready. Your change worked.');

@@ -1,4 +1,4 @@
-import {INITIATIVE_BEHAVIOURS,INITIATIVE_ACTIONS} from './market-initiative.mjs?v=mara-language-20261102';
+import {INITIATIVE_BEHAVIOURS,INITIATIVE_ACTIONS} from './market-initiative.mjs?v=terms21';
 import {describePlan} from './night-market-agency.js?v=initiative-arcade-20261014';
 
 export const MARKET_BEHAVIOUR_EXAMPLES=Object.freeze([

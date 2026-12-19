@@ -56,11 +56,11 @@ export function mountMarketEntrance(container, { routes, onClose, portfolioHref,
         <section aria-labelledby="ce-initiative-ways">
           <h4 id="ce-initiative-ways">Five ways to show initiative</h4>
           <ol class="ce-market-ways" role="list">
-            <li><strong>Be proactive</strong>Spot the mixed queue and check what arriving customers need.</li>
-            <li><strong>Identify ways to improve current work practices</strong>Suggest trying a prepaid pickup sign where customers can see it.</li>
-            <li><strong>Vocalise your opinions</strong>Tell Mara why the queue is confusing, share your idea and listen.</li>
-            <li><strong>Help fellow workers</strong>Offer to restock bags while Sam packs orders.</li>
-            <li><strong>Seek more responsibilities</strong>Ask Mara to show you how to run pickup, then offer to take a turn.</li>
+            <li><strong>Being proactive</strong>Spot the mixed queue and check what arriving customers need.</li>
+            <li><strong>Identifying ways to improve current work practices</strong>Suggest trying a prepaid pickup sign where customers can see it.</li>
+            <li><strong>Vocalising your opinions</strong>Tell Mara why the queue is confusing, share your idea and listen.</li>
+            <li><strong>Helping fellow workers</strong>Offer to restock bags while Sam packs orders.</li>
+            <li><strong>Seeking more responsibilities</strong>Ask Mara to show you how to run pickup, then offer to take a turn.</li>
           </ol>
         </section>
         <section class="ce-market-benefits" aria-labelledby="ce-initiative-benefits">
