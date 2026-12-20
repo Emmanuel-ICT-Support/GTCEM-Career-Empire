@@ -1065,5 +1065,17 @@
     "files": {
       "tests/e2e/market-entry-flow.spec.js": "100644:b01253ae8ef5016a1b9118572e614e4a9a7b37d8"
     }
+  },
+  {
+    "changeId": "CE-CHANGE-20261220-191",
+    "project": "game-initiative-release-20261111",
+    "integrationSha256": "6506b9aea11a05e02b874e4b91669760ca635bf3ca4d7d8aa5e70899c6c4f3b0",
+    "recordSha256": "090b0aeadf604e36e0a845cbb8f9a30c1050708309ae791f7fd67ab906220782",
+    "reviewedAt": "2026-12-20T10:01:54.560Z",
+    "reviewEvidence": "Browser review 6c3d820dc1c83f2db585df689bc6f9eb783b5de1 verified all four hashes and six reader cases. Six local Chapel transition runs passed. Hosted matrix remains at 303. No school permission or hosted pass inferred.",
+    "files": {
+      "tests/e2e/est-wall-video.spec.js": "100644:4779854e00018ae3d172ba0a1e7d043609df72f4",
+      "tests/e2e/navigation-map.spec.js": "100644:2225ac5aa32164440acfa6cae8cf46f538e39df4"
+    }
   }
 ]

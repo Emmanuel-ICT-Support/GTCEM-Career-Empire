@@ -20,6 +20,8 @@ for(const width of [1280,390])ownedTest(`returning photo handover preserves wall
 });
 ownedTest('active Chapel doorway checkpoint switches live target to mural',async({page})=>{
  test.setTimeout(150000);await page.setViewportSize({width:390,height:844});await page.addInitScript(()=>localStorage.setItem('ce-player:e2e-owned:'+'ce-missing-frame-local-review-v1',JSON.stringify({step:1,developed:true,shots:{}})));await page.goto('/playable-3d/');await expect(page.locator('#campus-minimap')).toBeVisible({timeout:90000});await expect(page.locator('#campus-minimap')).toHaveAttribute('data-target','chapel');await openDiscoveryClue(page);await openClueHelp(page);await page.locator('#discovery-assist').click();await page.getByRole('button',{name:'Enter Chapel',exact:true}).click({timeout:60000});
+ // The first Chapel visit loads the interior and reflection probe before presenting it.
+ await expect(page.locator('#scene')).toHaveAttribute('data-presented-mode','chapel',{timeout:30000});
  await expect(page.locator('#scene')).toHaveAttribute('aria-label','Interactive ECC Chapel');
  await expect(page.locator('#reflection-dialog')).toBeHidden();
  await page.getByRole('button',{name:'Return to campus',exact:true}).click();await expect(page.locator('#campus-minimap')).toHaveAttribute('data-target','mural');await expect(page.locator('#discovery-title')).toHaveText('The colourful picture');await page.keyboard.press('Escape');await page.locator('#exploration-stats-toggle').click();await expect(page.locator('.stats-collection [data-next="true"]')).toContainText('Mural picture');await expect(page.locator('.stats-collection [data-collected="true"]')).toHaveCount(1);
