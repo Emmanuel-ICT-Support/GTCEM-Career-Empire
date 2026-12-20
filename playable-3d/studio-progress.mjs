@@ -10,6 +10,7 @@ export function cleanLook(value){
  const v=value?.[k]
  if(allowed[k]?allowed[k].includes(v):typeof out[k]==='number'?Number.isFinite(v)&&v>=(k==='fit'?0:-1)&&v<=1:k==='glasses'?typeof v==='boolean':typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))out[k]=v
  }
+ if(value?.goldFrames===true)out.goldFrames=true
  return out
 }
 export function dress(profile,value){
@@ -36,6 +37,7 @@ export function rewardUI(root,draft,rights,change,identity=false){
  'Work outfits unlocked · '+count+'/5. Practise all five and finish the shift for the full wardrobe.',
  'Full wardrobe unlocked · all 16 outfits available.'
  ][tier];if(tier>=2)note.textContent+=' Guided practice counts; these are appearance rewards, not assessment results.';root.append(note)
+ if(rights.passport?.journey===true)note.textContent+=' ★ Initiative honour · Night Markets'
  if(!rights.hair)return
  let look=cleanLook(draft.studioLook)
  if(!draft.studioLook&&draft.body==='pantstest'){
@@ -65,6 +67,14 @@ export function rewardUI(root,draft,rights,change,identity=false){
  hex.onchange=()=>{const v=hex.value.trim().replace(/^#?/,'#');if(!/^#[0-9a-f]{6}$/i.test(v)){hex.setCustomValidity('Use six hex digits, for example #543321.');hex.reportValidity();return}update({[id]:v.toUpperCase()})}
  hex.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();hex.blur()}}
  l.append(hex);row.append(l,c);root.append(row)
+ }
+ if(rights.passport?.recall===true||look.goldFrames){
+  const b=document.createElement('button');b.type='button';b.textContent=look.goldFrames?'Remove gold frames':'Wear gold frames'
+  b.onclick=()=>update({goldFrames:!look.goldFrames});root.append(b)
+ }
+ if(rights.passport?.signature===true){
+  const b=document.createElement('button');b.type='button';b.textContent='Quay sunset colours'
+  b.onclick=()=>update({cut:look.cut==='none'?'wave':look.cut,dye:'#ae543b',iris:'#16857d',...(rights.uniform?{fabric:'#136a72',cloth:'#212d48'}:{})});root.append(b)
  }
  pick('Hairstyle',cuts,look.cut,v=>({cut:v}))
  if(look.cut!=='none')colour('dye','Hair')

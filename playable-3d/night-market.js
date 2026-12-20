@@ -17,8 +17,9 @@ import {PLAN_OPTIONS,NOTE_FIELDS,describePlan,evaluatePlan,caseNoteText} from '.
 import {marketCharacters} from './market-characters.js?v=market-admin-20261012';
 import {marketSurroundings} from './market-surroundings.js?v=shift16';
 const money=n=>'$'+(n/100).toFixed(2);
+import {openFestival,passportStore} from './festival-host.mjs';
 // Campus materials and locally optimised NPCs; practice state remains independent.
-export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{},campusPalette,campusGrass,captureBriefing,adminReview=false,currentLearner=()=>null,archonLobbyUrl}){
+export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{},campusPalette,campusGrass,captureBriefing,adminReview=false,festivalProfile=()=>"guest",currentLearner=()=>null,archonLobbyUrl}){
  const publicAdminReview=adminReview===true,reviewMode=publicAdminReview||new URLSearchParams(location.search).get('market-review')==='1';
  const reviewData=new Map();
  if(reviewMode)storage={getItem:k=>reviewData.get(k)??null,setItem:(k,v)=>reviewData.set(k,v),removeItem:k=>reviewData.delete(k)};
@@ -1360,20 +1361,25 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   const choices=initiativeChoices({welcome:showInitiativeEntrance,mara:()=>showInitiativeEntrance('mara')});
   dialog.classList.remove('market-intro','market-arcade','market-teaching','market-packing');dialog.classList.add('market-entrance');delete dialog.dataset.marketTeachingStage;delete dialog.dataset.customerConversation;
   dialog.classList.remove('juniper-talk');
-  const openGames=()=>show('Market arcade','Pick a game. Afterwards, tell a partner where you could use one of these ideas outside the market.',[
-   ['Careers Archon · defend a decision',()=>choices.byId.archon(openGames)],
-   ['Concentration · match pairs',()=>location.assign(new URL('./noodle-arcade/?game=concentration',import.meta.url))],
-   ['Wok Stack',()=>location.assign(new URL('./noodle-arcade/?game=wok-stack',import.meta.url))],
-   ['Market Invaders',()=>location.assign(new URL('./noodle-arcade/?game=market-invaders',import.meta.url))],
-   ['Counter Rush',()=>location.assign(new URL('./noodle-arcade/?game=counter-rush',import.meta.url))],
-   ['Back to Initiative activities',()=>showInitiativeEntrance()]
-  ]);
-  if(stage==='games')return openGames();
-  const title=mountMarketEntrance(dialog,{routes:{...choices.byId,archon:openGames},onClose:close,portfolioHref:choices.byId.portfolioHref,stage,onBack:()=>showInitiativeEntrance(),onStart:continueToMara});
+  const passport=()=>{
+   const host={storage:passportStore(storage,festivalProfile()),persistent:!!storage.persistent&&!reviewMode,
+    get pin(){try{return Number(storage.getItem('ce-studio-practice-v1'))===31}catch{return false}},
+    archon:()=>{
+     choices.byId.archon();
+     const frame=dialog.querySelector('iframe.market-archon-frame');
+     if(frame&&new URL(frame.src).origin===location.origin)frame.marketPassport={...host,fromLobby:true,close:()=>{
+      dialog.querySelector('.market-choices button')?.click();
+      passport()
+     }};
+    }};
+   openFestival(host,()=>showInitiativeEntrance())
+  };
+  if(stage==='games')return passport();
+  const title=mountMarketEntrance(dialog,{routes:{...choices.byId,archon:passport},onClose:close,portfolioHref:choices.byId.portfolioHref,stage,onBack:()=>showInitiativeEntrance(),onStart:continueToMara});
   const gates=dialog.querySelector('[data-market-route="archon"]');
   if(gates){
    gates.querySelector('strong').textContent='Games';
-   gates.querySelector('span').textContent='Careers Archon, Concentration, Wok Stack, Market Invaders and Counter Rush';
+   gates.querySelector('span').textContent='Night Markets Passport · six games including Dinner Rush';
   }
   if(!dialog.open)dialog.showModal();dialog.scrollTop=0;title.focus({preventScroll:true});
  }

@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-export async function createScene(host){
+export async function createScene(host,dragon=false){
  const scene=new T.Scene();scene.background=new T.Color('#cfddd0');scene.fog=new T.Fog('#cfddd0',38,80);
  const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.setClearColor(0xcfddd0);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;host.append(renderer.domElement);
  const camera=new T.PerspectiveCamera(34,1,.1,100);camera.position.set(15,16,19);const target=new T.Vector3(0,0,0);camera.lookAt(target);let view='overview',frame=0;const poses={overview:[[15,16,19],[0,0,0]],home:[[3,8,10],[-4,.5,-.8]],community:[[9,9,11],[1.2,.6,-1]],global:[[11,7,12],[5,.4,2.7]]};
@@ -10,6 +10,15 @@ export async function createScene(host){
  box(scene,200,.1,200,0,-.65,0,0xcfddd0);
  box(scene,15,.45,10,0,-.3,0,0xa4b698);box(scene,14,.05,1.2,0,-.04,1.5,0xe9dcc1);
  box(scene,4.8,.12,4.6,-4,.02,-1,0xe7d8bd);box(scene,4.8,2.5,.16,-4,1.25,-3.3,0xf2eadb);box(scene,.16,2.5,4.6,-6.4,1.25,-1,0xe8dfcd);box(scene,1.8,1,.12,-4,1.6,-3.18,0x83b4b5);
+ if(dragon){
+  box(scene,1.95,1.14,.1,-4,1.6,-3.08,0xe9b551);
+  box(scene,1.82,1.01,.05,-4,1.6,-3.0,0x103342);
+  new T.TextureLoader().load(new URL('../playable-3d/noodle-arcade/defend-the-quay/dragon.webp',import.meta.url).href,texture=>{
+   texture.colorSpace=T.SRGBColorSpace;
+   const poster=new T.Mesh(new T.PlaneGeometry(1.8,1),new T.MeshBasicMaterial({map:texture,transparent:true,toneMapped:false}));
+   poster.position.set(-4,1.6,-2.96);scene.add(poster);renderer.render(scene,camera)
+  })
+ }
  label('YOUR HOME BASE',-4,3.3,-2.5);label('OUR CLASS WORLD',1.5,3,-2.5);
  box(scene,4,.2,3,1.4,.05,-1.5,0x8b9d79);
  const dynamic=new T.Group();scene.add(dynamic);
