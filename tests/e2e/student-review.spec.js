@@ -1,11 +1,11 @@
-import {selectTestCharacter} from './avatar-choice.js';
+import {afterExploration} from './avatar-choice.js';
 import {test,expect} from './campus-fixtures.js';
 test.setTimeout(120000);
 const diagnostics=page=>page.locator('#diagnostics').evaluate(e=>JSON.parse(e.dataset.state||'{}'));
 test('Dress ups base appears before delayed clothing, retry and latest choice work',async({page},info)=>{
  let release;const gate=new Promise(r=>release=r);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/hospital-scrub-top.glb*',async route=>{await Promise.race([gate,new Promise(r=>setTimeout(r,20000))]);await route.continue();});
- await page.goto('/playable-3d/?outfit=wardrobe&review=1',{waitUntil:'domcontentloaded'});
+ await page.goto('/playable-3d/?outfit=wardrobe&review=1&market-review=1&admin-review=1',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#scene')).toHaveAttribute('data-preview-body','pantstest',{timeout:30000});
  await expect(page.locator('#edit-state')).toContainText('loading selected clothing');
  await expect(page.locator('#save-avatar')).toBeDisabled();
@@ -36,11 +36,13 @@ test('saved Dress ups enters Studio despite failed clothing; body dropdown choic
  const saved=JSON.stringify({activeId:'review',profiles:[{id:'review',name:'Review avatar',body:'pantstest',workTop:'chef',outer:'none'}]});
  await page.addInitScript(saved=>localStorage.setItem('ce-player:e2e-owned:'+'career-empire-3d-profiles-v2-tripo',saved),saved);
  await page.route('**/occupational-top-chef.glb*',r=>r.abort());
+ await afterExploration(page);
  await page.goto('/playable-3d/?review=1',{waitUntil:'domcontentloaded'});await expect(page.locator('#loading')).toBeHidden({timeout:30000});
  await page.locator('#places-toggle').click();await page.locator('#studio-view').click();await expect(page.locator('#studio-panel')).toBeVisible({timeout:30000});
  await expect(page.locator('#scene')).toHaveAttribute('data-preview-body','pantstest');await expect(page.locator('#retry-outfit')).toBeVisible();
- for(const body of ['a','b','tripo','shirt','jackettest','schoolboy']){
-  await selectTestCharacter(page,body);
+ await expect(page.getByText('Test characters',{exact:true})).toHaveCount(0);
+ for(const body of ['antonio','cerys','che','diego','hannah','lilly','sienna','taj']){
+  await page.getByLabel('Character',{exact:true}).selectOption(body);
   await expect(page.locator('#scene')).toHaveAttribute('data-preview-body',body,{timeout:30000});await expect(page.locator('#save-avatar')).toBeEnabled();
  }
  await page.screenshot({path:info.outputPath('body-dropdown.png')});

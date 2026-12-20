@@ -12,6 +12,7 @@ for(const width of [1280,390])test(`research mission and pass ${width}`,async({p
   const data=new Map([['ce-night-market-practice-v1',JSON.stringify({version:2,events:[]})]]);window.market=createNightMarket({storage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)},onPause(){},onClose(){},onExit(){}});
   window.market.setVisible(true);window.camera=new THREE.PerspectiveCamera();camera.position.set(0,5,12);
  });
+ await page.getByRole('button',{name:'Back to the Market',exact:true}).click();
  const visit=async(x,z)=>{await page.evaluate(([x,z])=>{const spot=market.interaction({x,z});if(!spot)throw Error('Missing interaction');spot.action();},[x,z]);};
  const click=async(name)=>page.getByRole('button',{name,exact:true}).click();
  const close=async()=>click('Back to the market');
@@ -39,12 +40,12 @@ test('fresh review uses the actual game and leaves existing saves untouched',asy
  const old=JSON.stringify({version:1,events:['accept','helper','pay','buy']});
  await page.addInitScript(value=>localStorage.setItem('ce-player:e2e-owned:'+'ce-night-market-practice-v1',value),old);
  await page.goto('/playable-3d/?experience=night-market&market-review=1',{waitUntil:'domcontentloaded'});
- await expect(page.locator('#loading')).toBeHidden({timeout:30000});await walkThroughMarketEntrance(page);await expect(page.locator('#market-objective')).toHaveText('Start: meet Mara at Juniper Kitchen.');
- await page.keyboard.down('w');try{await expect(page.locator('#interact')).toHaveText('Talk to Mara',{timeout:15000});}finally{await page.keyboard.up('w');}
- await page.locator('#interact').click();await startMarketShift(page);
- await expect(page.locator('#market-objective')).toContainText('Try an idea at the work bench, watch the queue, then share what you found with Mara.');
+ await expect(page.locator('#loading')).toBeHidden({timeout:30000});await walkThroughMarketEntrance(page);await expect(page.locator('#market-objective')).toHaveText('Walk to Mara at the green counter.');
+ await page.keyboard.down('w');try{await expect(page.locator('#interact')).toHaveText('Chat with Mara',{timeout:15000});}finally{await page.keyboard.up('w');}
+ await page.locator('#interact').click();await page.getByRole('button',{name:'Pick up the napkins',exact:true}).click();
+ await expect(page.locator('#market-objective')).toContainText('Fill the napkin holder at table 1 of 3.');
  expect(await page.evaluate(()=>localStorage.getItem('ce-player:e2e-owned:'+'ce-night-market-practice-v1'))).toBe(old);
- await page.reload();await expect(page.locator('#loading')).toBeHidden({timeout:30000});await walkThroughMarketEntrance(page);await expect(page.locator('#market-objective')).toHaveText('Start: meet Mara at Juniper Kitchen.',{timeout:30000});
+ await page.reload();await expect(page.locator('#loading')).toBeHidden({timeout:30000});await walkThroughMarketEntrance(page);await expect(page.locator('#market-objective')).toHaveText('Walk to Mara at the green counter.',{timeout:30000});
 });
 
 test.beforeEach(({page})=>{enterClassroomWhenAsked(page);});

@@ -23,7 +23,7 @@ for(const width of [1280,390])test(`public shortcut opens isolated fresh Admin a
  try{await expect.poll(()=>state(preview)).toMatchObject({adminReview:true,mode:'market',market:{...unpaid,adminReview:true,officeFlow:{active:true}}});}finally{await info.attach('admin-initial-state-observation',{body:JSON.stringify(await preview.evaluate(()=>window.observeAdminRoute())),contentType:'application/json'});}
  await expect(preview.locator('#market-review-notice')).toContainText('no wages or crew pass');
  expect(await preview.locator('#market-dialog').evaluate(n=>n.scrollWidth<=n.clientWidth)).toBe(true);await preview.screenshot({path:info.outputPath(`public-admin-${width}.png`)});
- await click(preview,'I’ll walk there');await preview.locator('#market-district-route').click();await click(preview,'Return to Sunday Market');
+ await click(preview,'I’ll walk there');await preview.locator('#market-district-route').click();await click(preview,'Return to Night Markets');
  await expect.poll(()=>state(preview)).toMatchObject({market:{paid:false,wallet:0,officeFlow:{active:false}}});
  await preview.locator('#market-reception').click();await expect(preview.locator('#market-dialog-title')).toHaveText('Reception / welcome');await click(preview,'I’ll walk there');
  await preview.locator('#market-card summary').click();await preview.locator('#market-exit').click();await expect.poll(()=>state(preview),{timeout:45000}).toMatchObject({mode:'town'});
@@ -32,7 +32,7 @@ for(const width of [1280,390])test(`public shortcut opens isolated fresh Admin a
  try{await expect.poll(()=>preview.evaluate(()=>window.observeAdminRoute().actual)).toMatchObject({mode:'market',market:{...unpaid,officeFlow:{active:true}}});}finally{await info.attach('admin-reentry-observation',{body:JSON.stringify(await preview.evaluate(()=>window.observeAdminRoute())),contentType:'application/json'});}
  await preview.close();expect(await page.evaluate(()=>window.CareerEmpireGameRun.snapshot())).toEqual(before);expect(await page.evaluate(()=>localStorage.getItem('synthetic-unrelated-save'))).toBe('preserved');
  await enterMarket(page);await expect.poll(()=>state(page),{timeout:30000}).toMatchObject({adminReview:false,mode:'market',market:{paid:false,wallet:0,pass:false,officeFlow:{active:false}}});
- await expect(page.locator('#market-reception')).toBeHidden();await page.locator('#market-card summary').click();await page.locator('#market-journal').click();await click(page,'Markets Administration · after the first gig');await expect(page.locator('#market-dialog-title')).toHaveText('Your next assignment');expect(errors).toEqual([]);
+ await expect(page.locator('#market-reception')).toBeHidden();await page.locator('#market-card summary').click();await page.locator('#market-journal').click();await expect(page.locator('#market-dialog')).toBeVisible();await expect(page.getByRole('button',{name:/Markets Administration/,includeHidden:true})).toHaveCount(0);await expect.poll(()=>state(page)).toMatchObject({adminReview:false,market:{...unpaid,officeFlow:{active:false}}});expect(errors).toEqual([]);
 });
 
 test('public Admin loading can be cancelled without late travel and then retried',async({page})=>{

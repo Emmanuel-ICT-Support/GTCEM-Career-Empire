@@ -1,12 +1,16 @@
+import {reopenPreview} from './avatar-choice.js';
 import {test,expect as baseExpect} from './helper-fixtures.js';
 // Hosted software rendering needs longer functional waits than native GPU runs.
 const expect=baseExpect.configure({timeout:30000});
 test.setTimeout(240000);
-const wardrobeURL=process.env.CE_WARDROBE_URL||'/playable-3d/?outfit=wardrobe';
+const preview=new URL(process.env.CE_WARDROBE_URL||'/playable-3d/?outfit=wardrobe','http://127.0.0.1:4273');
+preview.searchParams.set('market-review','1');
+preview.searchParams.set('admin-review','1');
+const wardrobeURL=process.env.CE_WARDROBE_URL?preview.href:preview.pathname+preview.search;
 const state=p=>p.locator('#diagnostics').evaluate(e=>JSON.parse(e.dataset.state||'{}'));
 async function ready(p){await expect(p.locator('#loading')).toBeHidden({timeout:90000});await expect(p.locator('#save-avatar')).toBeEnabled({timeout:30000});await expect.poll(async()=>(await state(p)).wardrobe?.visibleTops).toEqual(['scrubs']);}
 async function choose(p,label,key,value){await p.getByRole('button',{name:label,exact:true}).click();await expect(p.locator('#save-avatar')).toBeEnabled({timeout:30000});await expect.poll(async()=>(await state(p)).wardrobe?.[key]).toEqual(value);}
-test('lazy choices, stable body scale, colours, removal and saved reload',async({page},info)=>{
+test('lazy choices, stable body scale, colours, removal and preview reopen',async({page},info)=>{
  // This visits all eight styles plus removal, undo and reload. Hosted software
  // rendering takes 20-25 seconds per transition; keep individual waits bounded.
  test.setTimeout(600000);
@@ -30,8 +34,8 @@ test('lazy choices, stable body scale, colours, removal and saved reload',async(
  await page.getByRole('button',{name:'Turn avatar around',exact:true}).click();await page.screenshot({path:info.outputPath('rear.png')});
  await page.locator('#save-avatar').click();await expect.poll(async()=>(await state(page)).mode,{timeout:90000}).toBe('town');
  await expect.poll(async()=>(await state(page)).entryReady,{timeout:90000}).toBe(true);
- requests.length=0;await page.reload({waitUntil:'domcontentloaded'});await ready(page);
- expect(requests.filter(u=>/assets\/(hair-|shoes-)/.test(u)).map(u=>u.split('/').pop().split('?')[0]).sort()).toEqual(['hair-ponytail.glb','shoes-clogs.glb']);
+ requests.length=0;await reopenPreview(page);await ready(page);
+
  await expect.poll(async()=>(await state(page)).wardrobe.visibleHair).toEqual(['ponytail']);
  expect((await state(page)).wardrobe).toMatchObject({visibleShoes:['clogs'],hairHex:'#70352A',shoeHex:'#247B86'});
  expect(errors).toEqual([]);

@@ -22,3 +22,13 @@ export async function finishMarketLearning(page,{answer='support'}={}){
   await page.locator('#market-dialog [data-teaching-primary]').click();
  }
 }
+
+// Resume a fictional shift via the real revision 3 save decoder. These scenarios
+// start at the workbench and never award wages or seed a completed trial.
+export async function resumeAtWorkbench(page){
+ await page.addInitScript(()=>{
+  const key='ce-player:e2e-owned:ce-night-market-practice-v1';
+  const events=['start','one','watch','report','proposal','two','three','trial'].map(k=>'gig:'+k);
+  if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({version:3,events}));
+ });
+}
