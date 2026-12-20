@@ -38,7 +38,8 @@ export function practiceEvidence(s){
  const changed=s.trials?.filter(t=>t.plan.sign!=='none'||t.plan.helper!=='packing'||t.plan.collection!=='side')||[];
  if(changed.length){
   const t=changed.at(-1),r=t.outcome;
-  add(1,'You tested a different setup. '+r.pickup+' of 4 found pickup and '+r.packed+' of 6 bags were ready.',has('hint'));
+  const method=t.plan.sign!=='none'?(t.plan.position==='approach'?'a sign on the approach':'a sign at the counter'):t.plan.helper==='greet'?'Sam greeting customers':t.plan.helper==='collect'?'Sam handing out orders':'a different pickup point';
+  add(1,'You tested '+method+'. '+r.pickup+' of 4 found pickup and '+r.packed+' of 6 bags were ready.',has('hint'));
  }
  for(const e of s.initiativeEvidence||[]){
   const a=INITIATIVE_ACTIONS[e.action];if(!a)continue;

@@ -4,7 +4,7 @@ import {setupCards,celebrate} from './shift-choices.mjs?v=festival19';
 import {mountMarketEntrance} from './market-entrance/market-entrance.mjs?v=terms21';
 import {createMarketLearningRoutes} from './market-learning-routes.mjs?v=notes-worksheet-20261112';
 import {createMarketWelcome} from './market-welcome.mjs?v=juniper-walk-20261207';
-import {createMarketTeaching,appendMarketShiftProgress,practiceEvidence} from './market-teaching.mjs?v=terms21';
+import {createMarketTeaching,appendMarketShiftProgress,practiceEvidence} from './market-teaching.mjs?v=juniper22';
 import {initiativeProgress} from './initiative-progress.mjs?v=initiative-arcade-20261014';
 import {createInitiativeLearning,INITIATIVE_BEHAVIOURS,INITIATIVE_ACTIONS,RECALL_CASES} from './market-initiative.mjs?v=terms21';
 import {administrationAvailable} from './admin-preview.mjs?v=admin-preview-20261013';
@@ -171,7 +171,7 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
 
  for(const x of [5.5,8.5]){box(.09,2.5,.09,x,1.25,7,'#b39a77');lanterns.push(orb(.2,x,2.5,7,'#ffd578',scene,true));}
 
- const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./night-market.css?v=festival19',import.meta.url).href;document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./night-market.css?v=juniper22',import.meta.url).href;document.head.append(css);
  if(!document.querySelector('[data-ce-market-entrance-style]')){const style=document.createElement('link');style.rel='stylesheet';style.dataset.ceMarketEntranceStyle='1';style.href=new URL('./market-entrance/entrance.css?v=market-initiative-entry-20261116',import.meta.url).href;document.head.append(style);const hostStyle=document.createElement('style');hostStyle.textContent='#market-dialog.market-entrance{width:1180px;max-width:calc(100vw - 28px);max-height:calc(100dvh - 30px);padding:0;overflow-y:auto}#market-dialog.market-entrance :is(h2,h3,h4,p,figure,ul,ol){margin:0}#market-dialog.market-entrance .ce-market-picklist h2{font:700 clamp(2rem,3.3vw,3.4rem)/.98 Georgia,serif;margin:.04em 0 .55em;letter-spacing:-.045em;color:#24574d}#market-dialog.market-entrance p{font:inherit}#market-dialog.market-entrance .ce-market-masthead h3{margin-bottom:.16em}#market-dialog.market-entrance .ce-market-choice{border-radius:.3rem}';document.head.append(hostStyle);}
  const hud=document.createElement('section');hud.id='market-hud';hud.hidden=true;hud.setAttribute('aria-label','Live Music and Night Markets practice');
  hud.innerHTML='<details id="market-card"><summary>Your first gig <span aria-hidden="true">⌄</span></summary><div class="market-card-details"><div class="market-kicker">NIGHT MARKETS / LOCAL PRACTICE</div><h2>Your first gig</h2><div class="market-balance" id="market-balance"></div><div class="market-tools"><button id="market-journal">Journal & map</button><button id="market-exit">Return to campus</button></div><p class="market-status" id="market-status" role="status"></p></div></details><p id="market-objective" aria-live="polite"></p><button id="market-reception" hidden>Visit Reception</button><button id="market-test" hidden>Watch a test group</button><button id="market-notes" class="shift-next" hidden>Initiative notes</button><button id="market-replay" hidden>My shift summary</button>';
@@ -185,7 +185,7 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   if(dialog.open)close();
   sync();
   const bench=destination==='bench';
-  hud.querySelector('#market-objective').textContent=bench?'Walk to the workbench beside the stage, to the right of the counter.':'Use the arrows or WASD to reach Mara at the green counter.';
+  hud.querySelector('#market-objective').textContent=bench?'Walk to the workbench beside the stage, to the right of the counter.':'Walk straight towards the green Juniper’s Kitchen sign. Use the arrows or WASD, then choose Chat with Mara.';
   directions.alt=bench?'The workbench to the right of the stall':'Mara behind the counter at Juniper’s Kitchen';
   let still;
   try{still=captureBriefing?.(bench?2:0);}catch{ /* Keep walking if a browser blocks canvas capture. */ }
@@ -270,6 +270,35 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   const detail=make('details','juniper-log'),summary=make('summary',''),list=make('ol','');
   detail.append(summary,list);return detail;
  }
+ const liveBoard=make('section','jk-rush');
+ liveBoard.setAttribute('aria-label','Dinner rush in progress');
+ liveBoard.append(make('strong','','Dinner rush'));
+ const gauges=['Found pickup','Could order','Bags ready'].map((label,i)=>{
+  const group=make('div',''),number=make('b',''),track=make('span','');
+  for(let j=0;j<[4,2,6][i];j++)track.append(make('i',''));
+  group.append(make('small','',label),number,track);liveBoard.append(group);
+  return {number,track};
+ });
+ hud.append(liveBoard);
+ function showRush(outcome,phase){
+  const arrived=i=>phase*1.4-i*.08>=.95;
+  const count=(offset,n)=>{let total=0;for(let i=0;i<n;i++)if(arrived(offset+i))total++;return total};
+  const values=[count(0,outcome.pickup),count(4,outcome.ordering),Math.floor(outcome.packed*phase)];
+  gauges.forEach(({number,track},i)=>{
+   const label=values[i]+' / '+track.children.length;
+   if(number.textContent===label)return;
+   number.textContent=label;
+   [...track.children].forEach((mark,j)=>mark.classList.toggle('lit',j<values[i]));
+  });
+  return values[2];
+ }
+ function impact({plan:p,outcome:r}){
+  const sign=p.position==='approach'&&['pickup','both'].includes(p.sign);
+  const access=sign?'The pickup sign caught people before they joined the queue.':p.helper==='greet'?'Sam guided all four phone customers to pickup.':p.helper==='collect'?'Sam handed out orders, but one phone customer missed pickup.':p.position==='counter'&&p.sign!=='none'?'The queue hid the counter sign.':p.sign==='orders'?'The sign showed where to order. Phone customers had already paid.':'Phone customers had no directions before they joined the line.';
+  const tradeoff=r.ordering<2?'The two queues met at the front. One walk-up couldn’t reach Mara.':r.packed<6?'Mara packed alone. '+(6-r.packed)+(r.packed===5?' bag was':' bags were')+' still waiting.':r.pickup===4?'Sam kept packing, so all six orders were ready and both walk-ups could order.':'Sam had six bags ready, but '+(4-r.pickup)+' phone customers missed pickup.';
+  return access+' '+tradeoff;
+ }
+
  const tracker=createTracker();hud.append(tracker);
  const explore=make('button','shift-next','What’s left to try?');
  explore.hidden=true;explore.onclick=badgeGuide;hud.append(explore);
@@ -330,7 +359,7 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
    li.append(make('small','','All shifts · '+applied+' actions · Recall '+correct+'/'+attempts));list.append(li);
   });
   if(data.events.includes('gig:customerAnswer'))list.append(make('li','earned','✓ You kept your promise to the customer at table one.'));
-  const tail=make('small','jk-level',total===5?'★ Golden noodle crest':total?'★ '+upgrades[total-1]:'Light up Juniper’s Kitchen');
+  const tail=make('small','jk-level',total===5?'★ Golden noodle crest':total?'★ '+upgrades[total-1]+' · Next up, '+upgrades[total].toLowerCase():'Light up Juniper’s Kitchen');
   summary.append(tail);
   summary.setAttribute('aria-label','Initiative log, '+total+' of 5 behaviours practised. Open for practice counts.');
   if(detail===tracker){
@@ -539,7 +568,8 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   if(did('breakBand')||did('breakPhone'))a.splice(1,1);
   if(!progress.trained)a.push([did('training')?'Practise checking order numbers':'Ask to learn another job',act('training',()=>trainingRound(checkIn))]);
   a.push(['Step back into the market',()=>resumeWork()]);if(!did('proposal'))a.push([did('report')?'Suggest a change for the queue':'Mention the queue',reportQueue]);if(did('proposal'))a.unshift(['Try the change we discussed',trialShift]);
-  show('Mara · Tables ready','“Thanks for letting me know. That’s all three tables sorted.”',a);
+  if(!did('proposal'))a.unshift(a.pop());
+  show('Mara · Tables ready','“Thanks for letting me know. That’s all three tables sorted. Before you go, did anything else catch your eye?”',a);
  }
  function gigSummary(){
   const actions={customerAnswer:'checked with Mara and gave the customer directions',customerRefer:'directed a customer to Mara',ask:'checked what the customer needed',help:'helped Sam sort bags',stock:'flagged low stock before it ran out',training:'asked to learn a new duty',report:'spoke up about the queue',proposal:'suggested a change'};
@@ -555,7 +585,7 @@ show('End of shift · What did you notice?',gigSummary(),store.state.paid?[['Bac
   if(queueCleared(store.state))return finishQueueShift();
   if(did("routine"))return routineReview();if(did("start")&&!store.state.accepted)return resumeWork();
   const resume=store.state.accepted;
-  show('Welcome to the Night Markets',resume?'Welcome back to Juniper’s Kitchen. Your shift progress is saved.':'Mara runs Juniper’s Kitchen on the Perth waterfront. It’s the dinner rush. Meet Mara at the green counter for your first shift.',[[resume?'Return to the market':'Enter the market',()=>{
+  show('Welcome to the Night Markets',resume?'Welcome back to Juniper’s Kitchen. You can pick up where you left off.':'“I paid on my phone. Why am I still in this queue?”\n\nIt’s your first night at Juniper’s Kitchen. Find Mara at the green counter. The crew needs another pair of hands.',[[resume?'Return to the market':'Enter the market',()=>{
    if(!resume)return walkTo('mara');
    if(store.state.paid){close();return;}
    walkTo(store.state.tested?'mara':'bench');
@@ -679,6 +709,13 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
    const btn=document.createElement('button');btn.textContent=title;btn.onclick=act;optionalSetup.append(btn);
   }
   setupCards(dialog,selects,rows,form,preview,run,previewChoices);
+  const deck=dialog.querySelector('.shift-deck');
+  deck.classList.add('jk-pairs');
+  const cards=[...deck.children];
+  deck.append(cards[4],cards[2],cards[5],cards[3]);
+  const updateRun=()=>{run.textContent=run.disabled?'Change one setting to try again':'Watch the next customers →'};
+  updateRun();dialog.querySelectorAll('.shift-deck,.shift-options').forEach(group=>group.addEventListener('click',updateRun));
+  directions.hidden=true;directions.onload=null;
  }
  let arrangementReady=false;
  function planReady(){
@@ -716,7 +753,11 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
    const track=document.createElement('div');track.setAttribute('aria-hidden','true');
    for(let i=0;i<max;i++){const mark=document.createElement('i');mark.className=i<value?'ready':'';track.append(mark);}
    cell.append(track);
-   if(previous){const old=document.createElement('small');old.textContent='Last group '+previous.outcome[key]+' / '+max;cell.append(old);}
+   if(previous){
+    const diff=value-previous.outcome[key];
+    const old=make('small',diff>0?'jk-up':diff<0?'jk-down':'',diff===0?'No change':(diff>0?'▲ +':'▼ ')+diff+' from '+previous.outcome[key]);
+    cell.append(old);
+   }
    strip.append(cell);
   }
   dialog.querySelector('.market-body').after(strip);
@@ -727,10 +768,11 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   if(queueCleared(s))return finishQueueShift();
   const response=pickup<4?'“I paid on my phone. I queued all that time just to ask where to go.”':ordering<2?'“I could see the pickup crowd. I couldn’t get through to order.”':'Sam: “They found us, but we still had '+(6-packed)+' to pack.”';
   const inspect=()=>t.inspected||commit('inspect-trial','Trial checked.');
-  const cause=t.outcome.facts.slice(3).join(' ').replaceAll('; ','. ');
+  const cause=impact(t);
   show('Dinner rush · group '+s.trials.length,response,[
-   ...(guideReady(experienceState())?[['What’s left to try?',badgeGuide]]:[]),
+
    ...(s.trials.length<12?[['Adjust the setup',()=>{if(inspect())agencySetup();else journal();}]]:[]),
+   ...(guideReady(experienceState())?[['What’s left to try?',badgeGuide]]:[]),
    ['Talk it through and hand over',()=>{if(inspect())consolidation();else journal();}],
    ...(!publicAdminReview?[['Finish shift · review later',finishQueueShift]]:[])
   ],(cause||'The bell rang while phone customers were waiting in the ordering line.')+' '+(s.trials.length===12?'That was the last group. What would you tell Mara?':'What might you change? Your pay stays the same.'));
@@ -847,7 +889,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
    ['#19 · 12:15 pm',wrong],
    ['#20 · 6:15 pm',number===20?match:wrong],
    ['#19 · 6:15 pm',number===19?match:wrong],
-   ['Return to Mara',done]
+   [repeat?'Return to the market':'Return to Mara',done]
   ],'PHONE RECEIPT   /   #'+number+'   /   6:15 pm');
   dialog.querySelector('.market-note').classList.add('jk-receipt');
   function match(){
@@ -870,7 +912,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
  }
  function stationAction(){
   switch(progress.duty){
-   case 'ticket':return trainingRound(stationAction,true);
+   case 'ticket':return trainingRound(close,true);
    case 'supplies':return show('Six tickets on the rail','Two folded bags are left in the rack. The bell rings again.',[
     ['Start calling numbers',()=>show('Sam · Hold up','“I’ve packed two. Four orders have nothing to go in yet.”',[['Take another look',stationAction]])],
     ['Ask Mara about spare bags',()=>{setDuty('team',{stock:true});show('Mara','“Good timing. Here’s the spare bundle. Sam’s trying to juggle two jobs.”',[['Go back to the stall',close]])}],
@@ -920,12 +962,70 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   const s=store.state;
   const a=[[progress.duty?'Resume '+(['lead','huddle'].includes(progress.duty)?'shift 3':'shift 2'):progress.trusted?'Shift 3 · Rush supervisor':'Shift 2 · Trusted crew',()=>beginDuty(!!progress.trusted)],
    ['One more rush · quick stories',()=>encoreCase()],['Market arcade',()=>showInitiativeEntrance('games')],
-   ['Portfolio · use a real example',()=>location.assign(initiativeChoices({welcome:showInitiativeEntrance,mara:close}).byId.portfolioHref)],
+   ['Portfolio · use a real example',realExample],
    ['My practice certificate (PDF)',()=>downloadCertificate(roundLearning(experienceState()))],['Back to Initiative activities',()=>showInitiativeEntrance()]];
   if(progress.duty)a.splice(1,0,['End bonus practice',()=>{rushPlan=null;setDuty(null);shiftComplete()}]);
   else if(progress.trusted)a.splice(1,0,['Replay trusted crew',()=>beginDuty(false)]);
   show('Where to next?',s.encore?'Your crew ticket is in your collection.':'Your crew pass is ready. Walk to the band for a dedication.',a,'For your Portfolio, choose something you actually did at school, at work or in the community.');
  }
+ function rewardTicket(s,count){
+  const ticket=make('section','jk-ticket');
+  ticket.setAttribute('aria-label','Your practice rewards');
+  const amount=make('button',''),pass=make('button','');
+  amount.append(make('small','','PRACTICE PAY'),make('strong','',money(VALUES.gross-VALUES.tax)+' earned'),make('span','','Open wallet →'));
+  pass.append(make('small','','THE LATE SHIFT'),make('strong','',s.encore?'Ticket stub':'Crew pass'),make('span','',s.encore?'Replay encore →':'Find the band →'));
+  amount.onclick=()=>wallet();
+  pass.onclick=()=>{show('Your crew pass','The band has a dedication for the Juniper crew. Walk to the front-right corner of the stage, to the right of Juniper’s Kitchen.',[
+   ['Head to the stage',()=>{close();hud.querySelector('#market-objective').textContent='Stage → Walk to the front-right corner of the stage and choose '+(s.encore?'Replay crew celebration.':'Use crew pass.')}],
+   ['My shift summary',shiftComplete]
+  ])};
+  ticket.append(amount,pass);
+  dialog.querySelector('.market-body').before(ticket);
+  dialog.querySelector('.market-kicker').textContent='JUNIPER CREW   /   '+count+' OF 5 PRACTISED'+(reviewMode?'   /   REVIEW ONLY':'');
+ }
+ function wallet(feedback=''){
+  const s=store.state;
+  const change=(event,message)=>()=>{if(commit(event,message))wallet(message);else journal()};
+  show('My market wallet',feedback||'Your shift earned $20. After $2 community tax, you took home $18. What do you want to do with it?',[
+   ['Browse Little Finds',shop],
+   ['Save $5',change('save','You moved $5 into savings. You can take it out again.'),s.wallet<VALUES.save],
+   ['Withdraw $5',change('withdraw','You moved $5 back to your wallet.'),s.savings<VALUES.save],
+   [s.donated?'Community lantern lit':'Give $2 to light the community lantern',change('donate','You lit the community lantern. Look for its glow in the market.'),!!s.donated||s.wallet<VALUES.donation],
+   ['My shift summary',shiftComplete]
+  ],'Practice money only. Your badge count does not affect your pay.');
+  const balances=make('div','jk-balances');
+  balances.append(make('strong','','Wallet '+money(s.wallet)),make('strong','','Saved '+money(s.savings)));
+  dialog.querySelector('.market-body').before(balances);
+ }
+ const transferPrompts=[
+  'Before a school event, what might run out? How could you check early and let the organiser know?',
+  'Where do people get stuck at school? Ask to test one small change. How would you tell if it helped?',
+  'Think of a team decision coming up. What have you noticed that the group might have missed? Who could you tell?',
+  'Who is juggling two jobs in your group? Ask what would help and agree on one task you can take.',
+  'What new job could you ask to learn at school or work? Who could show you, and what would you still need to check?'
+ ];
+ function myMoment(i){
+  const examples=practiceEvidence(experienceState())[i];
+  const entry=examples.at(-1);
+  show(titleFor(i),entry?entry.text:INITIATIVE_BEHAVIOURS[i].meaning,[
+   ...(!entry?[['What’s left to try?',badgeGuide]]:[]),
+   ['Try this beyond Juniper',()=>realExample(i)],
+   ['My shift summary',shiftComplete]
+  ],entry?(entry.hint?'Practised with a clue. ':'')+INITIATIVE_BEHAVIOURS[i].meaning:'Still to explore. You can practise this on another shift.');
+  const badge=logo(i);badge.className='jk-medal';dialog.querySelector('h2').before(badge);
+ }
+ function realExample(index){
+  const i=Number.isInteger(index)?index:Math.max(0,practiceEvidence(experienceState()).findIndex(r=>r.length));
+  show('Make a difference',transferPrompts[i],[
+   ['I have a real example · Open Portfolio',()=>{
+    const href=initiativeChoices({welcome:showInitiativeEntrance,mara:close}).byId.portfolioHref;
+    if(href)location.assign(href);else show('Portfolio unavailable','Keep your example for your next lesson.',[['My shift summary',shiftComplete]]);
+   }],
+   ['Try a different idea',()=>realExample((i+1)%5)],
+   ['My shift summary',shiftComplete]
+  ],'Without looking at the badges, tell a partner what you noticed, what you did and who benefited. Which behaviour fits? Use your own experience in your Portfolio. A simulated shift is practice.');
+ }
+
  function shiftComplete(){
   const state=experienceState(),rows=roundLearning(state),count=practiceEvidence(state).filter(r=>r.length).length;
   let line=state.trials.length?'You tested a change. What did the result tell you?':'Three tables ready. What did you notice while you worked?';
@@ -936,13 +1036,15 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   else if(did('proposal')&&!state.trials.length)line='You suggested an idea. What result would you look for if you tested it?';
   if(progress.trusted)line='You matched the receipt and helped Sam keep packing. Mara trusts you to coordinate the next rush.';
   if(progress.supervised)line='You led the rush. Four found pickup, two could order and all six orders were ready.';
-  if(count===5&&!progress.supervised)line='All five behaviours practised. Mara has a place for you on the next crew.';
+  if(state.trials.length&&!progress.trusted)line=(state.trials.length>1&&queueCleared(state)?'Comeback! ':'')+impact(state.trials.at(-1));
+  if(!state.trials.length&&!progress.trusted&&!count)line='“All three tables ready. Thanks!” You earned your pay. On the next shift, what might need attention before someone asks?';
+  if(count===5&&!progress.supervised)line='Golden noodle crest unlocked! '+line;
   show('Juniper’s Kitchen · shift complete',line,[
    ...(guideReady(state)?[['What’s left to try?',badgeGuide]]:[]),
    [progress.review?'Replay the five behaviours':'Review the five behaviours',()=>teaching.debrief({restart:!!progress.review})],
-   ['Initiative notes',openInitiativeNotes],['Choose my next challenge',options]
+   ['Initiative notes',openInitiativeNotes],['Make a difference',()=>realExample()],['Choose my next challenge',options]
   ]);
-  celebrate(dialog,'$18 practice pay · Crew pass','$20 earned less $2 community tax');
+  rewardTicket(state,count);
   const summary=make('details','quay-learning');
   summary.append(make('summary','',count+' of 5 practised · See my actions'));
   for(const row of rows){
@@ -953,7 +1055,14 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   if(progress.trained)summary.append(make('p','','Supervised practice · You checked the order number and time.'));
   if(progress.temporary)summary.append(make('p','','Bonus progress is temporary because browser storage is unavailable.'));
   const actions=dialog.querySelector('.market-choices'),rack=createTracker();drawTracker(rack);
-  actions.before(rack.firstChild.querySelector('.jk-five'),summary);
+  const badges=rack.firstChild.querySelector('.jk-five');
+  for(const dot of [...badges.children]){
+   const i=Number(dot.dataset.skill);
+   const button=make('button','jk-detail');
+   button.type='button';button.title=dot.title;button.setAttribute('aria-label',dot.title+' · See example');
+   dot.replaceWith(button);button.append(dot);button.onclick=()=>myMoment(i);
+  }
+  actions.before(badges,summary);
   if(progress.supervised)serviceReceipt({trials:[{outcome:evaluatePlan(progress.winning)}]});else serviceReceipt(state);
   actions.lastChild.classList.add('jk-next');
   dialog.scrollTop=0;
@@ -1271,7 +1380,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
  function journal(){
   const s=store.state,badges=s.badges.map(b=>BADGES[b].join(': ')).join(' ');
   show('Your market journal',`${s.paid?'First shift complete.':s.accepted?'Shift in progress.':'A first opportunity is waiting.'} Wallet ${money(s.wallet)} · Savings ${money(s.savings)}. ${s.rested?'You took a free break.':''} ${s.encore?'Ticket stub: MY FIRST GIG — Juniper’s Kitchen crew.':s.pass?'Crew pass: ready to use beside the stage.':''} ${badges||'Game badges will describe the skills you practise.'}`,[
-   ...(s.paid&&s.revision===3?[['My learning certificate',shiftComplete]]:[]),
+   ...(s.paid&&s.revision===3?[['My shift summary',shiftComplete]]:[]),
    ['Market souvenirs',album],['Return to Juniper’s Kitchen',maraIntro],
    ['Initiative notes',()=>initiativeChoices({welcome:journal,mara:close,notesReturnLabel:'Back to my journal'}).byId.notes()],
    ['Careers Archon',()=>initiativeChoices({welcome:journal,mara:close}).byId.archon(journal)],
@@ -1287,6 +1396,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
  hud.querySelector('#market-reception').onclick=()=>visitDistrict(2);hud.querySelector('#market-notes').onclick=openInitiativeNotes;hud.querySelector('#market-replay').onclick=revisitShift;hud.querySelector('#market-journal').onclick=journal;hud.querySelector('#market-exit').onclick=onExit;
  function sync(){
   drawTracker(tracker);
+  hud.classList.toggle('jk-watching',testing>0&&store.state.revision===3);
   explore.hidden=!guideReady(experienceState())||testing>0||watching>0||!!progress.duty;
   const filled=tableKeys.filter(did).length;
   dining.forEach((d,i)=>{
@@ -1302,7 +1412,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   changeLabel(maraLabel,'Mara');
   directions.onload=directions.onerror=null;directions.hidden=true;
   if(s.revision===3&&!s.paid&&!activeDistrict&&!publicAdminReview){
-   hud.querySelector('#market-objective').textContent=!s.accepted?(did('start')?(did('three')?'Return to Mara or look around the stall.':'Fill table '+(1+tableKeys.filter(did).length)+' by Little Finds. Look for the gold rim.'):'Walk to Mara at the green counter.'):did('routine')?'Check in with Mara for your pay.':!s.tested?'Walk to the workbench on the right, beside the stage.':'Walk back to Mara at the green counter.';
+   hud.querySelector('#market-objective').textContent=!s.accepted?(did('start')?(did('three')?'Return to Mara or look around the stall.':'Fill the napkin holder at table '+(1+tableKeys.filter(did).length)+' of 3. Look for the gold rim by Little Finds, left of Juniper’s.'):'Walk to Mara at the green counter.'):did('routine')?'Check in with Mara for your pay.':!s.tested?'Walk to the workbench on the right, beside the stage.':'Walk back to Mara at the green counter.';
   }
   if(!approaching&&pendingGuest(s))hud.querySelector('#market-objective').textContent='A customer is waiting beside table one.';
   if(!s.accepted&&waitingAtTable())hud.querySelector('#market-objective').textContent=did('customerChecked')?'Table one · Pickup on the right beside Sam. Show the order number. No need to queue.':'Ask Mara at the green counter about the phone order.';
@@ -1345,7 +1455,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
  return {
   get observing(){return watching>0||observationHold||testing>0||Boolean(chapterPlayback);},
   scene,spawn:new THREE.Vector3(0,0,15),isOpen:()=>dialog.open,
-  setVisible(value, entranceRoute){const entering=value&&!visible;visible=value;hud.hidden=!value;document.getElementById('experience').classList.toggle('in-market',value);if(!value){clearPraise();stopMara();approaching=0;bubbles.clear();districtVisit++;activeDistrict=false;districtRoute.hidden=districtHelp.hidden=true;endPreview();clearTimeout(introTimer);watching=0;observationHold=false;testing=0;close();stopMusic();}else{cast.start();store.reload();profileId=profileKey();progress=readProgress();lastLevel=-1;sync();announce(store.error||lastAnnounced||(store.state.paid?'Resuming a completed practice shift.':'Walk close to Mara, then press E or tap Chat with Mara.'));if(entering&&!publicAdminReview){if(entranceRoute==='mara')showInitiativeEntrance('mara');else showInitiativeEntrance();}}},
+  setVisible(value, entranceRoute){const entering=value&&!visible;visible=value;hud.hidden=!value;document.getElementById('experience').classList.toggle('in-market',value);if(!value){hud.classList.remove('jk-watching');clearPraise();stopMara();approaching=0;bubbles.clear();districtVisit++;activeDistrict=false;districtRoute.hidden=districtHelp.hidden=true;endPreview();clearTimeout(introTimer);watching=0;observationHold=false;testing=0;close();stopMusic();}else{cast.start();store.reload();profileId=profileKey();progress=readProgress();lastLevel=-1;sync();announce(store.error||lastAnnounced||(store.state.paid?'Resuming a completed practice shift.':'Walk close to Mara, then press E or tap Chat with Mara.'));if(entering&&!publicAdminReview){if(entranceRoute==='mara')showInitiativeEntrance('mara');else showInitiativeEntrance();}}},
   interaction(p){if(approaching||dialog.open||watching>0||testing>0||chapterPlayback)return null;
    if(!activeDistrict&&Math.abs(p.x)<2.25&&p.z>16)return {label:'Return to campus',action:onExit};
    const current=store.state;
@@ -1485,7 +1595,7 @@ const focused=watching>0||observationHold||testing>0;for(const {sprite,width}of 
    if(gardener)gardener.rotation.z=reduced?0:Math.sin(t*1.2)*.04;
    moveGuest(dt,s,reduced);
    if(testing&&s.revision===3){
-    const ready=Math.floor(evaluatePlan(s.plan).packed*customerProgress);
+    const ready=showRush(evaluatePlan(s.plan),customerProgress);
     trialBags.forEach((bag,i)=>bag.visible=i<ready);
    }
    service.festival(dt,t,reduced);
