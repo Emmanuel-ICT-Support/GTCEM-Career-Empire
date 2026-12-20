@@ -40,8 +40,8 @@ function fireworks(){for(let i=0;i<4;i++)burst(175+i*412,125+Math.random()*345,4
 const base='https://emmanuel-ict-support.github.io/GTCEM-Career-Empire/';
 const stats=()=>all.map(()=>({right:0,total:0}));
 let saveData={counts:stats(),cash:0,best:[0,0,0],wins:0,streak:0,crew:0},local=true;
-try{Object.assign(saveData,JSON.parse(localStorage.getItem('quay.league.v2'))||{})}catch{local=false}
-function persist(){try{localStorage.setItem('quay.league.v2',JSON.stringify(saveData))}catch{local=false}}
+try{Object.assign(saveData,JSON.parse((festival.host?.storage||localStorage).getItem('quay.league.v2'))||{})}catch{local=false}
+function persist(){try{(festival.host?.storage||localStorage).setItem('quay.league.v2',JSON.stringify(saveData))}catch{local=false}}
 const league=['Rookie','Market Defender','Harbour Hero','Festival Champion','Dragon Master','Quay Legend'];
 const equipment=[
  ['Guardian lantern','Absorb one lost lantern.','shield','✧'],
@@ -60,6 +60,15 @@ function home(){
  $('phase').textContent='DEFEND THE QUAY';title.style.fontSize='';title.textContent='Market Invaders · Night Market Festival';$('dragon').style.opacity=.95;
  $('cash').textContent='$'+saveData.cash;lamps(3);
  panel('<small>'+league[Math.min(5,saveData.wins)]+'　✦　'+saveData.wins+' wins</small><h2>Awaken the dragon</h2><p>Catch only the matches. Leave every decoy for +$1 per set.<br>Untimed relights lanterns. Arcade and Expert give you three.</p><select id="team" aria-label="Stall"><option>Juniper’s Kitchen</option><option>Lantern Noodles</option></select><select id="speed" aria-label="Speed"><option>Untimed</option><option>Arcade</option><option>Expert</option></select><p id="record"></p><button class="go" id="go">Start festival</button><button id="book">My progress</button><small>'+help+'</small>'+exit);
+ festival.link($('panel'));
+ const badges=['Spark','Tide','Celestial'].filter(k=>festival.has('guardian'+k));
+ if(badges.length){const p=document.createElement('small');p.textContent='Guardian seals · '+badges.join(' / ');$('panel').append(p)}
+ if(festival.has('dragon')){
+  const style=document.createElement('button');style.textContent='Dragon · '+(festival.data.jade?'Jade':'Ember');
+  style.onclick=()=>{festival.data.jade=!festival.data.jade;festival.save();home()};
+  $('panel').append(style)
+ }
+ stage.classList.toggle('jade',!!festival.data.jade);
  $('team').selectedIndex=saveData.crew;$('speed').selectedIndex=pace;
  const choose=()=>{pace=$('speed').selectedIndex;saveData.crew=$('team').selectedIndex;stage.dataset.side=saveData.crew;$('record').textContent='Best $'+saveData.best[pace]+'　✦　Best streak '+saveData.streak};
  $('team').onchange=$('speed').onchange=choose;choose();$('go').onclick=()=>begin();$('book').onclick=()=>report(true);
@@ -71,10 +80,10 @@ function begin(focus=null){
 function lamps(n){[...$('lives').children].forEach((e,i)=>e.classList.toggle('out',i>=n));$('lives').setAttribute('aria-label',n+' lanterns remaining')}
 function arcadeCredit(n,i){
  try{
-  const key='ce.noodle.arcade.v1',log=JSON.parse(localStorage.getItem(key))||{};
+  const key='ce.noodle.arcade.v1',log=JSON.parse((festival.host?.storage||localStorage).getItem(key))||{};
   if(n)log.tips=(log.tips||0)+n;
   if(i>=0&&i<5)log['phrase'+i]=(log['phrase'+i]||0)+1;
-  localStorage.setItem(key,JSON.stringify(log));
+  (festival.host?.storage||localStorage).setItem(key,JSON.stringify(log));
  }catch{}
 }
 function earn(n){arcadeCredit(n);round.cash+=n;saveData.cash+=n;$('cash').textContent='$'+round.cash;persist()}
@@ -96,9 +105,15 @@ function flight(){
  mode='play';r.wrong=false;aim=-1;r.got=0;r.need=q.cards.filter(c=>c.yes).length;r.ice=r.grace=r.elapsed=0;
  r.limit=r.time=(pace===2?10:16)-r.index*.32+Math.max(...q.cards.map(c=>c.text.length))*.115;
  if(r.tools.includes("ice"))r.freeze=1;
- stage.className='play';stage.dataset.tier=Math.min(4,Math.floor(r.index/2));stage.dataset.wave=r.index+1;
+ stage.className='play'+(festival.data.jade?' jade':'');
+ stage.dataset.boss=!r.focus&&[2,5,9].includes(r.index)?['','','Spark','','','Tide','','','','Celestial'][r.index]:'';
+ if(stage.dataset.boss&&!r.focus){
+   const ranks={Spark:'Find actions',Tide:'Spot the benefits',Celestial:'Separate actions from benefits'};
+   $('wave').title=ranks[stage.dataset.boss]
+  }
+  if(stage.dataset.boss&&r.part===0)festival.effect($('dragon'),stage.dataset.boss+' guardian','toss');stage.dataset.tier=Math.min(4,Math.floor(r.index/2));stage.dataset.wave=r.index+1;
  $('panel').hidden=true;$('pause').hidden=false;$('freeze').hidden=$('track').hidden=!pace;
- $('phase').textContent=(r.focus?'PRACTICE ':'WAVE ')+(r.index+1)+' / '+r.waves.length+(w.length>1?'　✦　'+(r.part+1)+' / '+w.length:'');
+ $('phase').textContent=(r.focus?'PRACTICE ':stage.dataset.boss?stage.dataset.boss+' boss ':'WAVE ')+(r.index+1)+' / '+r.waves.length+(w.length>1?'　✦　'+(r.part+1)+' / '+w.length:'');
  r.attempted=new Set();title.style.fontSize=q.title.length>41?'1.62cqw':'';title.textContent=q.title;$('fleet').replaceChildren();
  r.drones=q.cards.map((c,i)=>{
   const e=document.createElement('button');e.className='drone';e.setAttribute('aria-label',(i+1)+' '+c.text);
@@ -131,7 +146,7 @@ function select(i){
 }
 function runningIn(){return !reduced.matches&&round.elapsed<.4}
 function fire(i){
- if(mode!=='play'||document.hidden)return;
+ if(mode!=='play'||document.hidden||document.querySelector('dialog.festivalBook'))return;
  const d=round.drones[i];if(runningIn()||d.done||d.pending||shots.length)return;
  select(i);d.pending=true;shots.push({x:bowl,y:782,d,p:0});tone(86,.15,.09);tone(72,.14,.08,.05)
 }
@@ -153,6 +168,10 @@ function lose(){
 function settle(){
  const r=round;mode='between';r.wait=r.got===r.need?1.85:3.4;
  if(r.got===r.need&&!r.wrong&&r.drones.some(d=>!d.c.yes)){
+  if(stage.dataset.boss&&r.part===r.waves[r.index].length-1){
+   r.freeze=1;festival.effect($('bowl'),pace?'❄ Recharged':'✦ Guardian cleared');
+   if(!r.focus){festival.data['guardian'+stage.dataset.boss]=true;festival.save()}
+  }
   r.selective++;earn(1);crew('Left all decoys · +$1');
  }
  if(r.got===r.need&&r.part===r.waves[r.index].length-1)r.cleared++;
@@ -218,6 +237,7 @@ function finish(){
  $('phase').textContent=r.focus?'PRACTICE':r.won?'MARKET FAVOURITE':'FESTIVAL RESULTS';
  title.style.fontSize='';title.textContent=r.focus?'Recognition practice':r.won?'The dragon awakens!':r.lives?'Finale incomplete':'Lanterns out';
  if(r.won&&!r.focus){
+  r.prize=festival.award(3,r.selective===r.waves.flat().length,['dragon']);
   saveData.wins++;earn(5);fireworks();chime(60,64,67,72,76,79,84);
   say('Festival complete · $5 bonus','good');crew('Market Favourite!');
   stage.className='victory';$('dragon').style.opacity=1;
@@ -231,6 +251,7 @@ function report(lifetime=false){
  const heading=lifetime?'My initiative practice':r.focus?'Practice results':r.won?'Market Favourite':r.lives?'Finale incomplete':'Lanterns out';
  const sub=lifetime?'$'+saveData.cash+' total tips · '+saveData.wins+' victories':(r.record?'Personal best · ':'')+'$'+r.cash+' earned'+(r.won&&!r.focus?' including $5 bonus':'');
  panel('<small>'+sub+(lifetime?'':' · '+r.selective+' clean sets'+(r.relights?' · '+r.relights+' relights':''))+'</small><h2>'+heading+'</h2><div class="log">'+counts.map(({right,total,questions,first=0},i)=>'<div class="'+(!total?'grey':right===total?'green':'amber')+'"><span>'+term(i)+'</span><b>'+(total?first+' / '+questions+(right>first?' · ↻ '+(right-first):''):'—')+'</b></div>').join('')+'</div><small>First try / prompts · ↻ recovered · — unseen · '+(local?'Saved in this browser':'Session only')+'</small><div class="buttons">'+(lifetime?'':'<button class="go" id="again">Replay</button>')+(weak.length?'<button id="weak">Practise misses</button>':'')+(!lifetime&&r.log.length?'<button id="review">Review</button>':'')+'<button id="notes">Notes</button><button id="reflect">Portfolio</button><button id="menu">Menu</button></div>'+exit);
+ if(!lifetime&&r.prize)festival.link($('panel'),r.prize);
  $('menu').onclick=home;if($('again'))$('again').onclick=()=>begin(r.focus?r.focusList:null);
  if($('weak'))$('weak').onclick=()=>begin(weak);
  if($('review'))$('review').onclick=()=>review(0);

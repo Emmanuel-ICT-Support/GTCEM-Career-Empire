@@ -44,7 +44,11 @@ add(g,new T.TorusGeometry(.019,.00155,8,42),0x212338,.026*i,.889,.078,1.16,.89,1
 add(g,new T.BoxGeometry(.003,.003,.072),0x212338,.054*i,.892,.038).rotation.y=-i*.16
 }
 add(g,new T.BoxGeometry(.013,.003,.003),0x212338,0,.893,.082)
-return p=>{for(let [k,v] of Object.entries(options))v.visible=k===p.hat||(k==='glasses'&&p.glasses)}
+const gold=group('goldFrames')
+for(const part of g.children){
+ const copy=part.clone();copy.material=part.material.clone();copy.material.color.setHex(0xffbf39);gold.add(copy)
+}
+return p=>{for(let [k,v] of Object.entries(options))v.visible=k===p.hat||(k==='glasses'&&p.glasses&&!p.goldFrames)||(k==='goldFrames'&&p.goldFrames===true)}
 }
 export const sourceTop=t=>({coat:'suit',sport:'scrubs'})[t]||t,sourcePants=t=>({shorts:'scrubs',cargo:'tradie',joggers:'scrubs'})[t]||t
 export function uniform(obj,p,T){

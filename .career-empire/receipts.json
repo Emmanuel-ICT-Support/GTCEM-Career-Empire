@@ -1077,5 +1077,36 @@
       "tests/e2e/est-wall-video.spec.js": "100644:4779854e00018ae3d172ba0a1e7d043609df72f4",
       "tests/e2e/navigation-map.spec.js": "100644:2225ac5aa32164440acfa6cae8cf46f538e39df4"
     }
+  },
+  {
+    "changeId": "CE-CHANGE-20261220-193",
+    "project": "game-initiative-release-20261111",
+    "integrationSha256": "ade0da1bf63a0e90d831bcb627b5709c445ac5f641d703f97c4176032e604a74",
+    "recordSha256": "c73e7118a45db0f8f93a12ce9afc63886a2eb44da4fdfad62825e3513b67ba8e",
+    "reviewedAt": "2026-12-20T15:58:39.479Z",
+    "reviewEvidence": "Matched published product review CE-CHANGE-20261220-193 to the staged arcade versions and checked unit, manifest, market entry and Studio results.",
+    "files": {
+      "economy-lab/app.mjs": "100644:a46e76d843812fec82053a79fd2993e49d764fe7",
+      "economy-lab/index.html": "100644:c96a2b00c816644723b34523f54a7baed565b230",
+      "economy-lab/scene.mjs": "100644:e9c9836b2ffe99c376dc37a1e8519673f6c9dfbb",
+      "modules/archon-careers/hosted/index.html": "100644:28569a4088eacb6c77cdf61d72749c74863ee2cd",
+      "playable-3d/app.js": "100644:50bc025c3c1cbf14e4b6d1ee72c94c31602a0520",
+      "playable-3d/festival-host.mjs": "100644:28a0d27b9e2f7abc5248460aefc19c593f77ed71",
+      "playable-3d/guest-shell.mjs": "100644:16edadc65e72df58dc71e24c234cf7fc6e0b5af3",
+      "playable-3d/index.html": "100644:e0304613487bd0accf1d0ea2dc05ae5835dd776a",
+      "playable-3d/night-market.js": "100644:c81bdea8a19ec1c495220a278853f4c10140281e",
+      "playable-3d/noodle-arcade/defend-the-quay/game.js": "100644:a921a2b89f491fefd95e36e023d2637e8aab2eab",
+      "playable-3d/noodle-arcade/defend-the-quay/index.html": "100644:497048e079da434e6abdd9ccd866014945ce425e",
+      "playable-3d/noodle-arcade/games.mjs": "100644:d4b2ba2024dcc0129ba931262a0cd263df99a92d",
+      "playable-3d/noodle-arcade/index.html": "100644:60c4dc35a9c7f3409f269449daf52d58824e8a91",
+      "playable-3d/noodle-arcade/passport.css": "100644:35156db1c74e411a48eb7d018df540c4735f6ac0",
+      "playable-3d/noodle-arcade/passport.html": "100644:f7344bc8e1466e75f23ddc921964442cf06b1c29",
+      "playable-3d/noodle-arcade/passport.js": "100644:d720832826d8f1c8c1444ac0d2b798a5cf61f111",
+      "playable-3d/release-manifest.json": "100644:b0c490986ef5aedfd815839983b6777f330e4ec0",
+      "playable-3d/studio-progress.mjs": "100644:9dadf87a7b737f2c4e3a0b39c2de98d6319f9568",
+      "playable-3d/wardrobe.js": "100644:87b5e94faff69a18104dac674c74a50c2bcaf041",
+      "tests/e2e/market-entry-flow.spec.js": "100644:d1cab8b93201b182d4785d9feff41794ab507d65",
+      "tests/unit/festival-passport.test.mjs": "100644:75fb8745a698166a04f95a34272ee14c2605a719"
+    }
   }
 ]

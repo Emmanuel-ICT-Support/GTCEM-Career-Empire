@@ -1,3 +1,4 @@
+const F=window.festival;
 const pairs=[['Being','proactive'],['Identifying ways to improve','current work practices'],['Vocalising','your opinions'],['Helping','fellow workers'],['Seeking','more responsibilities']];
 const games=['Concentration','Wok Stack','Market Invaders','Counter Rush'];
 const rules=['Flip two gates to complete a phrase. Each pair earns $1 in arcade tips. Light all five for a $5 bonus.','Drop the crate above the wok that completes its phrase. Match the colour and symbol. Take your time.','Tap a drone or press 1, 2 or 3 to fire. Hit the action that fits the phrase. A missed wave costs a lantern. Three consecutive hits earn a wok blast.','Build an explanation and try a new setting on your own.'];
@@ -5,13 +6,13 @@ const colours=['#a1e6b7','#ffc47a','#b5ceff','#e6b8ff','#ffadbb'];
 const symbols=['◆','★','●','▲','✿'];
 const $=id=>document.getElementById(id),board=$('board'),bar=$('bar'),ctl=$('controls'),msg=$('msg');
 let clock,keys,stall="Juniper’s Kitchen",rival,active,log={};
-try{log=JSON.parse(localStorage.getItem('ce.noodle.arcade.v1'))||{}}catch{}
+try{log=JSON.parse((festival.host?.storage||localStorage).getItem('ce.noodle.arcade.v1'))||{}}catch{}
 const pick=n=>Math.floor(Math.random()*n);
 function shuffled(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=pick(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function btn(parent,name,fn){const b=document.createElement('button');b.textContent=name;b.onclick=fn;parent.append(b);return b}
 function reset(){clearInterval(clock);keys=null;board.replaceChildren();board.className='';board.style='';bar.replaceChildren();ctl.replaceChildren();msg.textContent=''}
 function grid(n){board.className='grid';board.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))'}
-function save(){try{localStorage.setItem('ce.noodle.arcade.v1',JSON.stringify(log))}catch{}}
+function save(){try{(festival.host?.storage||localStorage).setItem('ce.noodle.arcade.v1',JSON.stringify(log))}catch{}}
 function credit(i){const key='phrase'+i;log[key]=(log[key]||0)+1;save()}
 let openingBalance=0;
 function start(i){if(i===3)return counterService();if(i===2)return location.replace(new URL('./defend-the-quay/',location.href));if(i===0)return memory();if(i===1)return stack();reset();document.body.dataset.game=games[i];document.body.dataset.stall=stall;openingBalance=log.tips||0;active=i;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles';$('title').textContent=games[i];$('intro').textContent=rules[i];const label=document.createElement('label');label.textContent='Your stall ';const select=document.createElement('select');for(const name of ["Juniper’s Kitchen",'Lantern Noodles'])select.add(new Option(name,name,false,name===stall));select.onchange=()=>{stall=select.value;document.body.dataset.stall=stall;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles'};label.append(select);if(i!==0)ctl.append(label);
@@ -116,6 +117,7 @@ function marketBeat(){
  const melody=profile.encore?[67,71,74,0,72,71,67,0,64,67,69,72,71,0,67,0]:juniper?[62,0,69,66,0,64,69,0,71,69,0,66,64,0,62,0]:[60,67,0,70,67,0,63,0,65,0,68,67,63,0,60,0];
  const time=soundContext.currentTime+.02,pitch=melody[beat%16];
  if(pitch)marketTone(pitch,time,.36,.07,juniper?'sine':'triangle');
+ if(document.querySelector('.battle #away[data-mood=leading]')&&!$('sheet').open)marketTone(48+beat%3,time+.11,.1,.04);
  if(beat%4===0)marketTone((juniper?38:36)+(beat%16>=8?5:0),time,.75,.08);
  if(document.querySelector('.battle.encore')&&!$('sheet').open)marketTone(beat%2?74:62,time+.18,.13,.07,'triangle');
  if(round?.orders===2&&round.other===2&&!round.ended)marketTone(beat%2?69:57,time+.18,.16,.055,'triangle');
@@ -326,6 +328,9 @@ function serveCustomer(chef){
  customer.setAttribute('aria-label',customer.title+' chose '+(chef?rival:stall));
  lineUp.append(customer);customer.classList.add('fed');
  const end=customer.getBoundingClientRect();
+ F.effect(chef?$('opponent'):$('stall-scene'),chef?'🥢 Rival serves':'🍜 × '+r.orders,'toss');
+ if(r.orders===2&&r.other===2){F.effect($('mode'),'★ Showdown');$('taunt').textContent='Showdown · one last bowl!';accent([53,60,65,69])}
+ document.body.dataset.service=['cart','van','kitchen','restaurant'][Math.min(r.orders,3)];
  const side=chef?$('opponent'):$('stall-scene');
  side.querySelector('.reaction').textContent=chef?'Order up!':r.streak===3?'On fire!':'Nice one!';
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -431,7 +436,7 @@ function memory(){
  $('sheet').oncancel=e=>{if(!round)e.preventDefault()};
  document.addEventListener('visibilitychange',()=>{if(round)round.last=performance.now()});
  setInterval(tick,200);
- begin(0,false,false);
+ begin(Math.min(4,profile.level||0),false,false);
 }
 function panel(title){
  const sheet=$('sheet');sheet.oncancel=null;sheet.className='';sheet.replaceChildren();sheet.scrollTop=0;
@@ -484,7 +489,7 @@ function menu(){
  btn(box,'Daily · '+levels[dailyLevel]+(profile.day===today()?' ✓':' +$3'),()=>launch(dailyLevel,true));
  btn(box,'Back',()=>box.close());
 }
-function begin(level,rush,daily){
+function begin(level,rush,daily){document.body.dataset.service='cart';
  clearTimeout(turnTimer);
  stall=crews[profile.team];rival=crews[1-profile.team];
  document.body.dataset.team=profile.team;document.body.dataset.back=profile.back;
@@ -533,7 +538,7 @@ function score(){
 function tick(){
  const r=round;if(!r||r.ended)return;
  const now=performance.now(),elapsed=(now-r.last)/1000;r.last=now;
- if(!r.rush||!r.started||r.chef||r.locked||document.hidden||$('sheet').open)return;
+ if(document.querySelector('dialog.festivalBook')||!r.rush||!r.started||r.chef||r.locked||document.hidden||$('sheet').open)return;
  r.seconds=Math.max(0,r.seconds-elapsed);score();
  if(!r.seconds)endRound(true);
 }
@@ -631,7 +636,7 @@ function play(n,chef=false){
  }
  $('call').textContent=r.deck[i].join(r.level?' · ':' ');
  if(chef){
-  r.other++;$('taunt').textContent=r.other===3?'Good game!':r.level<2||r.chain?'Your turn. Can you catch me?':'I’ve got another go!';
+  r.other++;if(r.other>r.orders)r.trailed=true;$('taunt').textContent=r.other===3?'Good game!':r.level<2||r.chain?'Your turn. Can you catch me?':'I’ve got another go!';
   r.missed.add(i);
  }else{
   r.orders++;r.streak++;r.missed.delete(i);
@@ -647,6 +652,9 @@ function play(n,chef=false){
   awardSign(i,r.level>=2?2:1);paintStall();
   r.earned+=amount;credit(i);tipJar(amount);celebrateGates(i,false);
  }
+ F.effect(chef?$('opponent'):$('stall-scene'),chef?'🥢 Rival serves':'🍜 × '+r.orders,'toss');
+ if(r.orders===2&&r.other===2){F.effect($('mode'),'★ Showdown');$('taunt').textContent='Showdown · one last bowl!';accent([53,60,65,69])}
+ document.body.dataset.service=['cart','van','kitchen','restaurant'][Math.min(r.orders,3)];
  const side=chef?$('opponent'):$('stall-scene');
  burstAt(side.querySelector('.crew-art'),chef?7:r.streak===3?22:12);
  side.classList.remove('crew-cheer');void side.offsetWidth;side.classList.add('crew-cheer');
@@ -713,11 +721,12 @@ function endRound(timedOut){
  r.earned+=bonus;tipJar(bonus);score();if(won)celebrateGates(0,true);
  $('call').textContent=won?'★ Market Favourite ★':timedOut?'Rush hour finished':'The chef takes this round';
  $('taunt').textContent=won?'You won them over!':timedOut?'Time’s up. Fancy another shift?':'Good game! Ready for a rematch?';
+ let passport=won?F.award(0,false,['rival',...(r.trailed?['comeback']:[])]):'';
  const summary=$('call').textContent;
  const unlocks=['Gold trim and Quay deck','Extra crew and Territory deck','Lucky gold lanterns'];
  const newItems=[5,15,30].flatMap((cost,index)=>profile.stars>=cost&&profile.stars-r.reputation<cost?[unlocks[index]]:[]);
  function showReceipt(){
- const box=panel(summary);
+ const box=panel(summary);F.link(box,passport);
  box.className='receipt';
  const podium=document.createElement('div');podium.className='podium';
  for(const id of ['your-queue','chef-queue']){
@@ -773,7 +782,9 @@ function endRound(timedOut){
  const norm=t=>t.toLowerCase().replace(/[^a-z]+/g,' ').trim();
  const check=btn(test,'Check phrase',()=>{
   if(!norm(input.value))return input.focus();
-  if(norm(input.value)===norm(answer)){reveal(tried?'✓ Recalled on retry':'✓ Exact phrase first try');accent([67,71,76]);return}
+  if(norm(input.value)===norm(answer)){if(!tried){
+   if(won)passport=F.award(0,true,['recall']);else{F.data.recall=true;F.save();passport='Gold frames'}
+  }reveal(tried?'✓ Recalled on retry':'✓ Exact phrase first try');accent([67,71,76]);return}
   tried=true;status.textContent='Different wording. Try the full curriculum phrase or compare your idea.';input.focus();
  });
  input.onkeydown=e=>{if(e.key==='Enter')check.click()};
@@ -910,7 +921,7 @@ function dinnerRush(){
   };
   el('barPick').selectedIndex=stats.team;el('pace').selectedIndex=stats.pace;
   el('barPick').onchange=el('pace').onchange=choose;choose();
-  el('go').onclick=startService;
+  el('go').onclick=startService;F.link(el('best'));
  }
  function startService(){
   const g=game;if(g.active)return;
@@ -971,6 +982,8 @@ function dinnerRush(){
   for(const a of el('answers').children)a.disabled=true;
   b.classList.add('right');el('sticks').disabled=true;
   const message=cook(0,b);
+  if(clean&&g.streak%3===0)F.effect(el('combo'),'🔥 × '+g.streak,'toss');
+  if(!clean)g.recovered=(g.recovered||0)+1;
   if(clean&&g.streak===5){burstAt(el('combo'),22);tone([74,78,81,86])}
   el('feedback').textContent=message+(extra?' · Critic +2 rep':'')+' · '+q.why;
   paint();
@@ -985,7 +998,11 @@ function dinnerRush(){
   if(n<3){if(!who)tone(n===1?[62,66]:[67,71]);return n===1?'Vegetables added':'Noodles added'}
   g.cooks[who]=0;g.cool[who]=1050;
   const points=g.gold?2:1;
-  g.points[who]+=points;const card=el(side);
+  g.points[who]+=points;
+  if(g.points[0]<g.points[1])g.trailed=true;
+  el('away').dataset.mood=g.points[1]>g.points[0]?'leading':g.points[1]===g.points[0]?'level':'chasing';
+  F.effect(el(who?'away':'home'),(g.gold?'🏆 ':'🍜 ')+(who?'Rival +':'+')+points);
+  if(g.gold&&!who)g.goldServes=(g.goldServes||0)+1;const card=el(side);
   card.querySelector('b').textContent=g.points[who];
   const name=guests[g.queue.shift()];
   const person=el('rushLine').firstElementChild,from=person.getBoundingClientRect();
@@ -1008,8 +1025,10 @@ function dinnerRush(){
   if(g.read){const t=Math.min(dt,g.read);g.read-=t;dt-=t}
   dt=Math.min(dt,g.left);g.left-=dt;
   if(!g.left){finishRush();return}
+  const secs=Math.ceil(g.left/1000);
+  if(secs<=5&&secs!==g.count){g.count=secs;F.effect(el('seconds'),String(secs));tone([69+5-secs])}
   if(g.left<=15000&&!g.gold){g.gold=true;burstAt(el("seconds"),24);tone([62,69,74,78,81])}
-  if(g.left<=45000&&g.left>30000&&!g.bus){g.bus=true;fillQueue();popAt(el('rushLine'));tone([67,71,74])}
+  if(g.left<=45000&&g.left>30000&&!g.bus){g.bus=true;F.effect(el('rushLine'),'🚌 Tour group!','bus');fillQueue();popAt(el('rushLine'));tone([67,71,74])}
   if(g.left<=30000)g.bus=false;
   for(const i of [0,1])if(g.cool[i]>0&&(g.cool[i]-=dt)<=0)stage(i?'away':'home',0);
   g.next-=dt;
@@ -1031,7 +1050,7 @@ function dinnerRush(){
  function pause(){
   const g=game;if(!g.active||g.paused)return;
   g.paused=true;cancelAnimationFrame(frame);
-  const box=panel('Kitchen paused');line(box,'Both chefs are on break. Your ingredients are safe.');
+  const box=panel('Kitchen paused');F.link(box);line(box,'Both chefs are on break. Your ingredients are safe.');
   box.oncancel=e=>e.preventDefault();
   btn(box,'Resume',()=>{box.close();g.paused=false;previous=performance.now();frame=requestAnimationFrame(tick)});
   btn(box,'End this race',()=>{box.close();finishRush(true)});
@@ -1049,6 +1068,8 @@ function dinnerRush(){
   box.className='receipt';
   box.oncancel=e=>e.preventDefault();
   line(box,stall+'  '+mine+'  ·  '+theirs+'  '+crews[1-stats.team]).className='final-score';
+  if(!early&&mine)F.link(box,F.award(2,won,won?['rival',...(g.trailed?['comeback']:[])]:[]));
+  line(box,(won&&g.trailed?'Comeback! · ':'')+(g.goldServes||0)+' golden bowls · '+(g.recovered||0)+' supported orders');
   line(box,'+$'+g.cash+' · +'+g.rep+' reputation').className='payout';
   line(box,(won?'Includes $5 win bonus · ':'')+'Tip jar $'+log.tips+(best?' · New personal best!':''));
   line(box,g.review.filter(x=>x.clean).length+' first try · '+g.review.filter(x=>!x.clean).length+' assisted or corrected · '+g.misses+' misses · Best streak '+g.record);
@@ -1113,6 +1134,8 @@ function stack(){
  team();$('restaurant').onchange=()=>{team();$('restaurant').blur()};
  $('book').onclick=()=>{
   const box=panel('Wok Stack · Initiative');box.className='journal';
+  if(F.has('flare'))line(box,'Copper ladle · unlocked for a three-order streak');
+  line(box,'Recipe book · '+['guided','recall','benefits','transfer'].map((m,i)=>F.has('recipe'+m)?['Ginger broth','Jade noodles','Golden laksa','Quay special'][i]:'◇ '+m).join(' / '));
   metrics(box,[[stats.shifts,'Shifts'],[stats.best+'/5','Best recall'],['$'+log.tips,'Tip jar']]);
   line(box,'Best first tries without hints · '+stats.records.benefits+'/5 Benefits · '+stats.records.transfer+'/5 Beyond the market');
   line(box,'Benefits of using initiative in the workplace').className='rank-name';
@@ -1134,7 +1157,7 @@ function stack(){
  function begin(next){
   clearTimeout(clock);mode=next;index=run=first=paid=0;done=false;results=[];
   context=mode==='benefits'||mode==='transfer';
-  $('kitchen').dataset.shift=mode;
+  $('kitchen').dataset.shift=mode;$('kitchen').dataset.pan=stats.shifts>=3?'gold':stats.shifts?'jade':'iron';$('kitchen').classList.toggle('copper',F.has('flare'));
   // Rotate the two extra questions so all three benefits appear every shift.
   targets=shuffled([0,1,2,...shuffled([0,1,2]).slice(0,2)]);
   orders=shuffled([0,1,2,3,4]);people=shuffled([0,1,2,3,4]);
@@ -1214,8 +1237,14 @@ function stack(){
   const independent=clean&&mode!=='guided',tip=independent?2:1;
   results.push([i,clean,scene,helped,attempts]);if(!context&&independent)credit(i);tipJar(tip);paid+=tip;
   const stamp=' +$'+tip+' · '+(mode==='guided'?'Guided':helped?'With hint':attempts?'Corrected':'First try')+' · ';
-  const person=$('lineup').children[index];person.classList.add('fed');person.title+=' · Served';
+  const person=$('lineup').children[index];
+  if(independent&&run>=3&&index<4&&!F.data.flare){
+   F.data.flare=true;F.save();F.effect($('earn'),'Copper ladle!');
+  }person.classList.add('fed');person.title+=' · Served';
   index++;bill();
+  F.effect(pan,run>=3?'🔥 '+run+' combo':['🥬','🍜','🫛','🥕','🍄'][i],'toss');
+  person.title+=independent?' · Perfect order':' · Thank you';
+  if(run===3)F.effect(person,'★ Chef’s special');
   sizzle();flight(pan.querySelector('.cook'),person,3,530);popAt(person,false,940);burstAt(person,run===3?24:10,950);
   pan.classList.add('hot');for(const b of $('pans').children)b.disabled=true;
   if(!context){
@@ -1227,12 +1256,18 @@ function stack(){
   tune(run===3?[67,71,74,79,83]:[72,76,79]);
   if(!reduced()){
    const a=$('prompt').getBoundingClientRect(),b=pan.getBoundingClientRect();
-   const chip=document.createElement('span');chip.className='ingredient';chip.textContent=symbols[i];chip.style.color=colours[i];
+   const chip=document.createElement('span');chip.className='ingredient';chip.textContent=['🥬','🍜','🫛','🥕','🍄'][i];chip.style.color=colours[i];
    chip.style.left=a.left+a.width/2-18+'px';chip.style.top=a.bottom-22+'px';document.body.append(chip);
    chip.animate([{transform:'scale(.5)'},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height*.32-a.bottom)+'px) rotate(320deg)',opacity:.1}],{duration:470,easing:'ease-in',fill:'forwards'}).onfinish=()=>chip.remove();
   }
   if(index===5){
-   done=true;stats.shifts++;if(mode==='recall')stats.best=Math.max(stats.best,first);
+   done=true;stats.shifts++;
+   const recipe=['Ginger broth','Jade noodles','Golden laksa','Quay special'][['guided','recall','benefits','transfer'].indexOf(mode)];
+   const fresh=!F.has('recipe'+mode);F.data['recipe'+mode]=true;
+   if(mode==='transfer'&&first===5)F.data.transfer=true;
+   stats.festival=F.award(1,mode==='transfer'&&first===5);
+   stats.dish=(fresh?'Recipe unlocked · ':'Served · ')+recipe;
+   $('kitchen').dataset.pan=stats.shifts>=3?'gold':'jade';if(mode==='recall')stats.best=Math.max(stats.best,first);
    if(mode!=='guided')stats.records[mode]=Math.max(stats.records[mode],first);
    paid+=5;tipJar(5);bill();
    $('ticket').textContent='5 / 5 · Service complete';
@@ -1243,7 +1278,7 @@ function stack(){
  function receipt(){
   if($('sheet').open){$('sheet').addEventListener('close',receipt,{once:true});return}
   const box=panel('Service complete!');box.className='receipt';
-  line(box,stall+' · '+shifts[mode]);
+  F.link(box,stats.festival);line(box,stats.dish+' · '+(stats.shifts>=3?'Gold wok':'Jade wok · gold at 3 shifts'));
   box.append($('lineup').cloneNode(true));box.lastChild.removeAttribute('id');box.lastChild.className='winners';
   line(box,'5 served · $'+paid+' earned').className='payout';
   line(box,'$'+(paid-5)+' in tips + $5 bonus · $'+log.tips+' in your jar');
@@ -1318,43 +1353,56 @@ function counterService(){
  document.body.innerHTML='<header><a href="../?experience=night-market&amp;marketReturn=1">‹ Market entrance</a><button id="market-sound" aria-pressed="false">♫ Sound off</button></header><section id="pass"><div class="bowl" aria-hidden="true">🍜</div><div><small>JUNIPER’S KITCHEN　 /　 EXPLAIN</small><h1>Counter Rush</h1></div><strong id="lit"></strong></section><article id="slip" tabindex="-1"></article><footer id="reward"></footer>';
  $('market-sound').onclick=toggleMusic;tipJar(0);
  const cases=[
- [1,'Dinner rush','Drivers keep joining the order queue. Mara wants fewer interruptions.','I suggest a separate pickup sign.','Drivers can find their bags without asking the cashier.','I offer to take the closing shift.','The cashier can serve more customers in the same time.','Taking another shift leaves the two queues mixed.'],
+ [1,'Dinner rush','Drivers keep joining the order queue. Juniper wants fewer interruptions.','I suggest a separate pickup sign.','Drivers can find their bags without asking the cashier.','I offer to take the closing shift.','The cashier can serve more customers in the same time.','Taking another shift leaves the two queues mixed.'],
  [0,'Festival crew','New starters get lost. The supervisor wants staff ideas to be recognised.','I sketch a site map and offer it at briefing.','The supervisor sees how my map helps new starters find their posts.','I follow the usual tour route.','The supervisor credits my idea and gives me a say in planning induction.','Following the tour gives the supervisor no new idea to recognise.'],
  [2,'Bike workshop','A trainee wants a chance to work in bookings. The mechanic handles every call.','I ask to help with bookings under supervision.','The manager sees me record appointments accurately.','I take over the booking system without asking.','I could be offered a regular bookings shift.','Taking over without approval risks double bookings. A new role is never guaranteed.']
  ];
  const slip=$('slip'),add=(tag,s)=>{const el=document.createElement(tag);el.textContent=s;slip.append(el);return el};
  let n=0,paid=0,miss=false,first=0,order=[],tiles,reviewList=[];
- function ticket(){
+ const specials=[
+ ['Props keep going missing between rehearsals. Explain how showing initiative could benefit the backstage crew.','I suggest a labelled return shelf. Everyone can see where props belong, so the crew spends less time searching and rehearsals can start on time.','school production'],
+ ['A sports club keeps losing track of borrowed equipment. Explain how your idea could help.', 'I suggest a sign-out sheet. Volunteers can see who borrowed each kit, so they spend less time tracking it down.','sports club'],
+ ['Helpers at a food drive repeatedly open boxes to find tins. What could you suggest and why?', 'I offer to label boxes by food type. Helpers can pick out tins without opening every box, so they can pack more parcels.','food drive']
+ ];
+ const special=()=>specials[(Number(F.data.shifts)||0)%3];
+ const bell=document.querySelector('#pass .bowl');bell.textContent='🛎️';
+ function bench(step){
+  const row=add('div','');row.className='prepBench';
+  ['🥣 Benefit','🥬 Action','🍜 Change','🛎️ Serve'].forEach((label,i)=>{
+   const cell=document.createElement('span');cell.textContent=label;cell.className=i<step?'ready':'';row.append(cell)
+  });return row
+ }
+ function ticket(){bell.onclick=null;bell.style.cursor='';
   slip.replaceChildren();$('lit').textContent='🏮'.repeat(n)+' ◇'.repeat(3-n);
   add('small',n===3?'OFF THE MENU　 /　 NO TILES':'ORDER 0'+(n+1)+'　 /　 03　 ·　 TAKE YOUR TIME');
-  add('h2',n===3?'Your turn · school production':cases[n][1]);
-  add('p',n===3?'Props keep going missing between rehearsals. Explain how showing initiative could benefit the backstage crew.':cases[n][2]);
+  add('h2',n===3?'Your turn · '+special()[2]:cases[n][1]);
+  add('p',n===3?special()[0]:cases[n][2]);
   slip.focus({preventScroll:true});
  }
  function note(){const p=add('p','');p.setAttribute('role','status');return p}
  function choose(){
-  ticket();add('b','Which benefit best fits the goal?');
+  ticket();bench(0);add('b','Which benefit best fits the goal?');
   const row=add('div','');row.className='choices';const feedback=note();
   shuffled([0,1,2]).forEach(i=>btn(row,benefits[i],e=>{
    if(i!==cases[n][0]){miss=true;e.currentTarget.disabled=true;feedback.textContent=['That would give someone credit or influence.','That would save time or effort.','That would open a new role.'][i]+' Look at the goal again.';return}
-   tiles=shuffled([3,4,5]);build();
+   tiles=shuffled([3,4,5]);build();F.effect(bell,'🥣 Broth ready','toss');
   }));
  }
  function build(){
-  ticket();const c=cases[n];add('b',benefits[c[0]]+' · Pick an action, then what it changes.');
+  ticket();let prep=bench(1);const c=cases[n];add('b',benefits[c[0]]+' · Pick an action, then what it changes.');
   const row=add('div','');row.className='choices';
   const selected=add('p','');selected.setAttribute('aria-live','polite');const check=btn(slip,'Check order',()=>{
    if(order.join()==='3,4'){outcome();return}
    miss=true;feedback.textContent=order.includes(5)?c[7]:'Start with what you do. What changes because of it?';order=[];refresh();
   });check.className='stamp';
   const undo=btn(slip,'Undo',()=>{order.pop();refresh()});const feedback=note();
-  tiles.forEach(i=>btn(row,c[i],()=>{order.push(i);refresh();accent([60+order.length*5]);if(order.length===2)check.focus()}));
-  function refresh(){[...row.children].forEach((b,j)=>b.disabled=order.includes(tiles[j])||order.length===2);selected.textContent='1　'+(c[order[0]]||'Action')+'　→　2　'+(c[order[1]]||'What changes');check.disabled=order.length!==2;undo.disabled=!order.length}
+  tiles.forEach(i=>btn(row,c[i],()=>{order.push(i);refresh();F.effect(prep,order.length===1?'🥬':'🍜','toss');accent([60+order.length*5]);if(order.length===2)check.focus()}));
+  function refresh(){[...prep.children].forEach((el,k)=>el.classList.toggle('ready',k<=order.length));[...row.children].forEach((b,j)=>b.disabled=order.includes(tiles[j])||order.length===2);selected.textContent='1　'+(c[order[0]]||'Action')+'　→　2　'+(c[order[1]]||'What changes');check.disabled=order.length!==2;undo.disabled=!order.length}
   refresh();
  }
  function outcome(){
   ticket();const last=n===3,c=cases[n];
-  if(!last)add('b',c[3]+' '+c[4]);
+  if(!last){bench(3);F.effect(bell,'🍜 Plate up','toss')}if(!last)add('b',c[3]+' '+c[4]);
   const label=add('label',last?'Give your whole explanation from memory.':'Finish in your own words. What difference could this make?');label.htmlFor='draft';
   const draft=add('textarea','');draft.id='draft';draft.rows=2;draft.maxLength=500;draft.placeholder='Private practice · nothing you type is saved';
   const compare=btn(slip,'Compare with an example',()=>reveal(false));compare.disabled=true;draft.oninput=()=>compare.disabled=!draft.value.trim();
@@ -1362,9 +1410,12 @@ function counterService(){
   const model=btn(slip,'Show me how',()=>reveal(true));
   function reveal(help){
    compare.remove();spoken.remove();model.remove();if(!draft.value.trim())draft.remove();else draft.readOnly=true;
-   add('p',last?'I suggest a labelled return shelf. Everyone can see where props belong, so the crew spends less time searching and rehearsals can start on time.':c[6]);
+   add('p',last?special()[1]:c[6]);
    add('b',last?'Check your reasoning. Did you link an action to what changed and why it helped?':'Did your ending explain '+benefits[c[0]].toLowerCase().replace('to create','how to create')+' here?');
-   if(!help)btn(slip,'Yes · I made the link',()=>serve(false)).className='stamp';
+   if(!help){
+    const serveButton=btn(slip,'Yes · I made the link · 🛎 Ring bell',()=>serve(false));serveButton.className='stamp';
+    bell.style.cursor='pointer';bell.onclick=()=>{if(serveButton.isConnected)serveButton.click()};
+   }
    btn(slip,help?'Practise this one again':'Revise my explanation',()=>{miss=true;const text=draft.value;outcome();$('draft').value=text;$('draft').dispatchEvent(new Event('input'));$('draft').focus()});
    btn(slip,'Keep this for practice',()=>serve(true));
   }
@@ -1372,7 +1423,10 @@ function counterService(){
  function serve(review){
   const clean=!review&&!miss;if(!clean&&n<3)reviewList.push(n);
   if(n===3){
-   slip.replaceChildren();add('small','SHIFT RECEIPT　 /　 PRACTICE ONLY');add('h2','Three orders served · +$'+paid);
+   bell.onclick=null;bell.style.cursor='';if(clean)F.data.dish=true;
+   F.data.shifts=(Number(F.data.shifts)||0)+1;
+   const earned=F.award(4,clean);
+   slip.replaceChildren();F.link(slip,earned);F.effect(bell,'🛎️ Service complete','toss');accent([67,74,79,86]);add('small','SHIFT RECEIPT　 /　 PRACTICE ONLY');add('h2','Three orders served · +$'+paid);
    add('p',first+' of 3 built first try with tiles · '+(3-first)+' for review. Your writing is self-checked.');
    if(reviewList.length){
     const details=add('details','');const summary=document.createElement('summary');summary.textContent='Revisit your orders · '+reviewList.length;details.append(summary);
@@ -1383,13 +1437,18 @@ function counterService(){
    btn(slip,'New shift',()=>{n=paid=first=0;miss=false;reviewList=[];choose()});const notes=add('a','Initiative notes');notes.href='../initiative-field-guide.html';
    const link=add('a','Practise benefits in Wok Stack →');link.href='./?game=wok-stack&shift=benefits';slip.focus();return;
   }
+  F.effect(bell,['🍜 Pickup ready','🥟 Crew ready','🍲 Bookings open'][n],'toss');
   if(clean)first++;const tip=clean?2:1;paid+=tip;tipJar(tip);n++;order=[];miss=false;
   if(n===3)outcome();else choose();
-  const status=document.createElement('div');status.textContent='✓  +$'+tip+(clean?' · First try with tiles':' · Practice order');status.className='servedOrder';slip.prepend(status);burstAt($('lit'));accent([67,72,76,79]);
+  const status=document.createElement('div');status.textContent=['Drivers found pickup','New starters found their posts','The manager saw the booking'][n-1]+' · +$'+tip+(clean?' · First try with tiles':' · Practice order');status.className='servedOrder';slip.prepend(status);burstAt($('lit'));accent([67,72,76,79]);
  }
  choose();
 }
-document.addEventListener('keydown',e=>{if(keys?.[e.key]&&!(document.body.dataset.game==='Wok Stack'&&(e.repeat||e.target.tagName==='SELECT'||$('sheet').open))){e.preventDefault();keys[e.key]()}});
+document.addEventListener('keydown',e=>{if(!document.querySelector('dialog.festivalBook')&&keys?.[e.key]&&!(document.body.dataset.game==='Wok Stack'&&(e.repeat||e.target.tagName==='SELECT'||$('sheet').open))){e.preventDefault();keys[e.key]()}});
 tipJar(0);
 const routes=['concentration','wok-stack','market-invaders','counter-rush'];
 start(Math.max(0,routes.indexOf(new URLSearchParams(location.search).get('game'))));
+
+const mast=document.querySelector('header strong');
+if(mast)mast.textContent='Night Markets';
+if(!document.querySelector('.battle'))F.link(document.querySelector('header'));

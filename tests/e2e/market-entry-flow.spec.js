@@ -23,7 +23,15 @@ for(const method of['walk','button'])test(`fresh/repeat ${method} completes, pre
  // Notes stays its own explicit instruction route, with contextual return to the introduction.
  await activate(page,page.locator('[data-market-route="notes"]'));await expect(page.locator('.ce-notes-grid')).toBeVisible();await expect(page.getByRole('heading',{name:'See a need, make a difference',exact:true})).toHaveCount(0);await page.getByRole('button',{name:'Back to Market choices',exact:true}).click();await expect(page.locator('[data-market-stage="initiative"]')).toBeVisible();
  // Archon remains a separate game route; it must never show Mara's scenario.
- await activate(page,page.locator('[data-market-route="archon"]'));await expect(page.locator('#market-dialog-title')).toHaveText('Market arcade');await page.getByRole('button',{name:'Careers Archon · defend a decision',exact:true}).click();const lobby=page.frameLocator('iframe[title="Careers Archon game lobby"]');
+ await activate(page,page.locator('[data-market-route="archon"]'));
+ const book=page.frameLocator('iframe[title="Night Markets Passport"]');
+ await expect(book.getByRole('heading',{name:'Night Markets Passport'})).toBeVisible();
+ await expect(book.locator('.fpGame strong')).toHaveText(['Concentration','Wok Stack','Dinner Rush','Market Invaders','Counter Rush','Careers Archon']);
+ await activate(page,book.getByRole('button',{name:'My rewards'}));
+ await expect(book.locator('section')).toContainText('Initiative pin');
+ await activate(page,book.getByRole('button',{name:'View games'}));
+ await activate(page,book.getByRole('button',{name:/Careers Archon/}));
+ const lobby=page.frameLocator('iframe[title="Careers Archon game lobby"]');
  await lobby.getByRole('button',{name:'Choose your seat',exact:true}).click();
  await expect(lobby.locator('#reserve')).toBeVisible();await expect(page.getByRole('heading',{name:'See a need, make a difference',exact:true})).toHaveCount(0);await page.getByRole('button',{name:'Back to Market choices',exact:true}).click();
  await expect(page.locator('[data-market-stage="initiative"]')).toBeVisible();

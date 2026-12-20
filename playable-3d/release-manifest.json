@@ -1,8 +1,8 @@
 {
-  "release": "avatar-studio-current-design-20261220",
+  "release": "night-markets-passport-20261220",
   "gameUrl": "/playable-3d/",
-  "baseCommit": "864ccc83b29316c683f65b2221c3b9cf41533264",
-  "scope": "Earned Avatar Studio wardrobe and replay-safe cosmetic banking; preserve deployed camera, newer privacy/auth/arcade learning, existing profile/account/run boundaries. Reconcile exact current manifest identities and superseded camera test expectations with current behavioural safeguards.",
+  "baseCommit": "6a737f8ebd2933b96d81cb783a3b2bee92955785",
+  "scope": "Night Markets Passport, six arcade modes, Home Base print and optional Studio cosmetics. Preserves the deployed camera, Studio access rules and classroom boundaries.",
   "files": [
     {
       "path": "../Assets/EST Preparation/communication-portrait.mp4",
@@ -246,7 +246,7 @@
     },
     {
       "path": "../economy-lab/app.mjs",
-      "sha256": "72d390e56977d963c78ba035bd5eab3c1549e7c65eaae229c065f7aa8a3361ef"
+      "sha256": "e85ae188c67ab84535e8d57d45a92631d3f515f19e995f5e5b425e7a28b1ebdd"
     },
     {
       "path": "../economy-lab/course-outline-print.html",
@@ -274,7 +274,7 @@
     },
     {
       "path": "../economy-lab/index.html",
-      "sha256": "5254baab9d345fedc51e724a744af22d3fd821197822d0aaf1440209d8af751a"
+      "sha256": "3e7e6c58f26246a2e22a6ad29ffca5a6823b1dbe44b6a7055a97fa426057d22c"
     },
     {
       "path": "../economy-lab/style.css",
@@ -414,7 +414,7 @@
     },
     {
       "path": "../modules/archon-careers/hosted/index.html",
-      "sha256": "2a41be78718230e22ad63e81108ca74ca5071fdcf5c13c79e93b230b65c36755"
+      "sha256": "03942420a0f5dd5b49adb3add8331506b19506661ddbed7a1796789b21fea9cc"
     },
     {
       "path": "../modules/archon-careers/hosted/noodle-rivalry.css",
@@ -606,7 +606,7 @@
     },
     {
       "path": "app.js",
-      "sha256": "d46c74d7a16e589fca0917c4591fd7d24511905348a2f52579b55e6c5822e077"
+      "sha256": "c884f3894ca23fa131abcccfe1bfa2ca6b694be3ad947aa1234273010555001a"
     },
     {
       "path": "arcade-carnival.js",
@@ -1422,7 +1422,7 @@
     },
     {
       "path": "guest-shell.mjs",
-      "sha256": "96c0b755a41c697d179ded2ab1d2607b2fe839cd20c52879831f5142f359c5e9"
+      "sha256": "7c7d9d9c9a434d00e4a5f21b216ab7bbd593616287885601625fd975c720a911"
     },
     {
       "path": "header-controls.css",
@@ -1446,7 +1446,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "f6ad9e0bc270a5207717fcdb3aef257b26414a1f314baa4f8b4b63f5a783321c"
+      "sha256": "9dd45e555aad7f7afdaba318c4cf69237f53cd91c5e300f70cf2c5eb9b8e0278"
     },
     {
       "path": "initiative-field-guide.html",
@@ -1582,7 +1582,7 @@
     },
     {
       "path": "night-market.js",
-      "sha256": "d49b8b08460dd49f20132b6267f5a7cf8cc5f64859e4d8e810c6632b5e889b6d"
+      "sha256": "50283e725eb78bd929af0efd662576a24d86891f9b3e8fcf9dc0fef445154eb1"
     },
     {
       "path": "opening-chapters-state.js",
@@ -1794,15 +1794,51 @@
     },
     {
       "path": "wardrobe.js",
-      "sha256": "21d1dc7433e0eb61d21378dd46e7852d3e704ec3d6f0ea809a397c40fafc689c"
+      "sha256": "d7b6c2e7be8baa60ee94c7c71bf0fd486509a9904c28d3df1988c70ba4b6a590"
     },
     {
       "path": "studio-progress.mjs",
-      "sha256": "c2bf09cdca9933ca831628cbf54db86fddd0159cea698c87ce8b96ab47d511b2"
+      "sha256": "89cfe8174b60a2e19f52cda08074ddcc1a747e36f686125632944db550a67986"
     },
     {
       "path": "studio-awards.mjs",
       "sha256": "5d69a2ef860af3c035aa9d6ac0511e1564d0f4c777181a5374703592dc21ada5"
+    },
+    {
+      "path": "../economy-lab/scene.mjs",
+      "sha256": "24559223536d26e090c58000cf66a93fe2fb2ca9fd39dff55b395fb73998b6d6"
+    },
+    {
+      "path": "festival-host.mjs",
+      "sha256": "06ee9d75b0aba8252418026970e6a255a3fee04238f13e25fe7fa158f3a1c94e"
+    },
+    {
+      "path": "noodle-arcade/defend-the-quay/game.js",
+      "sha256": "49bb633123b87fc3c1242c907e176022fbd8de340d5eb080dd298eac474e19a7"
+    },
+    {
+      "path": "noodle-arcade/defend-the-quay/index.html",
+      "sha256": "35f339a42de238e1a801663fe7d4d3596dba97bd07d6e4b1e124376b6bb414ee"
+    },
+    {
+      "path": "noodle-arcade/games.mjs",
+      "sha256": "46d8cd599c75f0964b023f6de138ee79734add6a284e5d19793894175ec800f6"
+    },
+    {
+      "path": "noodle-arcade/index.html",
+      "sha256": "1b479bd5421fb63c688182138f0ac017ccb3399e578e5c089e873b32a29750c4"
+    },
+    {
+      "path": "noodle-arcade/passport.css",
+      "sha256": "1160b126fba4bbf5a75918592f75b73dd8fbebf92748a8aeab5c740c22728e0f"
+    },
+    {
+      "path": "noodle-arcade/passport.html",
+      "sha256": "0b67c911a90ef6d71d517b5423862971570b50fe5431b0ca1193b5c851bde1f2"
+    },
+    {
+      "path": "noodle-arcade/passport.js",
+      "sha256": "55b2cd145d9dcf62e2d5e7e9f4fd6b6205a0a955e098598a059d01f31db90351"
     }
   ],
   "estVideo": {

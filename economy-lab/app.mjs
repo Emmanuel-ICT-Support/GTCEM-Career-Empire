@@ -1,3 +1,4 @@
+import {collection} from '../playable-3d/festival-host.mjs';
 import {mountCourseOutline} from './course-outline.mjs?v=phases-20261014';
 import {browserRun} from '../playable-3d/game-session.mjs?v=guest-first-20261012';
 const gameRun=await browserRun({newEntry:false});const gameStorage=gameRun.storage;
@@ -6,6 +7,14 @@ import {mountWork} from './work-ui.mjs?v=initiative-arcade-20261014-guest-first-
 import {KEY,CATALOG,LESSONS,empty,project,transact} from './economy.mjs?v=navigation-20261012';
 const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD',maximumFractionDigits:0}).format(n/100);
 const reviewMode=new URLSearchParams(location.search).get('review')==='1';
+function displayDragon(){
+ if(reviewMode)return false;
+ try{
+  const profile=JSON.parse(gameStorage.getItem('career-empire-3d-profiles-v2-tripo')||'{}').activeId||'avery';
+  const book=collection(gameStorage,profile);
+  return book.dragon===true&&book.display===true
+ }catch{return false}
+}
 let doc=empty(),lastRaw=null,blocked=false,persistent=!reviewMode,draw=()=>{};
 try{lastRaw=reviewMode?null:gameStorage.getItem(KEY);if(lastRaw){doc=JSON.parse(lastRaw);project(doc);}}catch(e){if(lastRaw){blocked=true;$('message').textContent='Practice save needs attention. It has been preserved. Reset explicitly to begin again.';}else persistent=false;doc=empty();}
 function status(){$('storage').textContent=reviewMode?'REVIEW MODE · Temporary test world. Your saved Economy Lab is untouched.':blocked?'Saved data preserved; transactions blocked until reset.':persistent?(gameRun.isGuest?'Guest run only. New game entry starts again.':'Verified account practice saved on this browser.'):'Browser storage is unavailable. Economy changes are blocked; use review mode for a temporary demonstration.';}
@@ -72,7 +81,7 @@ function showReceipt(before,after){
 }
 
 let scenePromise=null;
-async function visitHome(){panel.hidden=true;$('home-world').hidden=false;document.body.classList.add('at-home');window.scrollTo(0,0);if(!scenePromise)scenePromise=import('./scene.mjs?v=dashboard-20260924').then(async({createScene})=>{draw=await createScene($('scene'));draw(project(doc));}).catch(()=>{$('scene').textContent='3D Home Base is unavailable. Your money, belongings and saved work are still accessible through My life.';});await scenePromise;currentView='home';for(const button of document.querySelectorAll('[data-view]'))button.setAttribute('aria-pressed',String(button.dataset.view===currentView));if(!panel.hidden)return;draw.focus?.('home');renderPlayer(project(doc));}
+async function visitHome(){panel.hidden=true;$('home-world').hidden=false;document.body.classList.add('at-home');window.scrollTo(0,0);if(!scenePromise)scenePromise=import('./scene.mjs?v=festival1').then(async({createScene})=>{draw=await createScene($('scene'),displayDragon());draw(project(doc));}).catch(()=>{$('scene').textContent='3D Home Base is unavailable. Your money, belongings and saved work are still accessible through My life.';});await scenePromise;currentView='home';for(const button of document.querySelectorAll('[data-view]'))button.setAttribute('aria-pressed',String(button.dataset.view===currentView));if(!panel.hidden)return;draw.focus?.('home');renderPlayer(project(doc));}
 function renderDashboard(s){
  $('next-step-title').textContent='Get to know your world';$('next-step-detail').textContent='Explore buildings, the shop, Avatar Studio, markets and EST Prep—or take a quiet moment in the chapel. Open Progress for a short getting-started guide.';const goal=s.community<15000?15000:30000;$('overview-project-title').textContent=s.community<15000?'Shared lighting':s.community<30000?'Shared planting':'Demo projects funded';$('overview-project-detail').textContent=blocked?'Saved fund needs attention.':`${money(Math.min(s.community,goal))} / ${money(goal)} · Simulated class fund`;$('overview-project-progress').max=goal;$('overview-project-progress').value=blocked?0:Math.min(s.community,goal);
 }
@@ -81,6 +90,11 @@ function renderTracker(s){
  $('belongings-gallery').replaceChildren();
  for(const [id,name,file] of catalogue){if(!s.owned.includes(id))continue;const card=document.createElement('article');card.className='belonging';const image=document.createElement('img');image.src='assets/'+file;image.alt=name+' illustration';const title=document.createElement('strong');title.textContent=name;const detail=document.createElement('p');detail.textContent=money(CATALOG[id])+' · Owned · Placed at Home Base';card.append(image,title,detail);$('belongings-gallery').append(card);}
  if(!s.owned.length)$('belongings-gallery').textContent='Your purchases will appear here. You do not need to own anything to access learning.';
+ if(displayDragon()){
+  const card=document.createElement('article');card.className='belonging';
+  const img=document.createElement('img');img.src='../playable-3d/noodle-arcade/defend-the-quay/dragon.webp';img.alt='Golden festival dragon';
+  card.append(img,'Market Invaders · Dragon print on your Home Base wall');$('belongings-gallery').append(card)
+ }
  $('progress-list').replaceChildren();
  for(const [milestone,title,description] of [
  ['building','Do you know your way around?','Explore the playable world and try entering a building. Find how to return to the world afterwards.'],

@@ -199,6 +199,9 @@ body:not(.choosing,.seated) #match-bar{display:none}
 <li>Both teams start with the same staff and moves. Territory effects add to or restrict those moves.</li>
 </ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" data-src="./preview.html?match&v=market-12" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
 <style>
+.crew-reaction{position:fixed;z-index:999;top:11%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:44px;background:#062736;color:#ffe9ad;border:2px solid #ffbc61;max-width:92vw;pointer-events:none;box-shadow:0 8px 25px #001723aa;font:700 clamp(14px,1.6vw,19px) system-ui}
+.crew-reaction img{width:62px;height:54px;object-fit:cover;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){.crew-reaction{animation:teamEntry 2.4s both}@keyframes teamEntry{0%,100%{translate:0 -25px;opacity:0}15%,85%{translate:0 0;opacity:1}}}
 #clinic{width:min(94vw,700px);max-height:92dvh;background:linear-gradient(150deg,#174749,#102936);color:#fff6dd;border:2px solid #f2c275;border-radius:20px;padding:clamp(14px,3vw,28px);font:17px/1.4 system-ui}
 #clinic::backdrop{background:#03171ee6}#clinic h2{font:700 29px Georgia;color:#ffdc98;margin-top:10px}#clinic p{margin:10px 0}
 #clinic button{margin:4px 6px 4px 0;background:#ffdc98;color:#152f35;border:0;border-radius:10px;padding:10px 14px;font:700 16px system-ui;text-align:left}
@@ -217,7 +220,7 @@ body.playing #stage-area #stage form[data-action=verdict]{grid-template-columns:
 }
 @media(max-height:580px){body.playing #stage-area #stage.action-step form[data-action=verdict]{display:block}}
 </style>
-<dialog id="clinic" aria-label="Market Critic solo practice"></dialog>
+<link rel="stylesheet" href="../../../playable-3d/noodle-arcade/passport.css"><script src="../../../playable-3d/noodle-arcade/passport.js"></script><dialog id="clinic" aria-label="Market Critic solo practice"></dialog>
 <script>
 (()=>{
  const d=document.getElementById('clinic');
@@ -242,8 +245,10 @@ body.playing #stage-area #stage form[data-action=verdict]{grid-template-columns:
   put('small','SOLO CRITIC　 /　 '+('★ '.repeat(marks)+'☆ '.repeat(3-marks)));
   const title=put('h2',i===3?'Critic’s receipt':'Duel '+(i+1)+' of 3');title.tabIndex=-1;title.focus();
   if(i===3){
-   put('p',marks+' first-try judgements · '+(3-marks)+' corrected. Practice stars stay here.');
+   put('p',marks+' first-try judgements · '+(3-marks)+' corrected. Practice stars count towards your Passport.');
    put('p','Swap roles. Give a new response to the lunch rush and explain why it would help. What information could change a tie?');
+   const prize=festival.award(5,marks===3,marks===3?['judge']:[]);
+   festival.link(d,prize);
    put('button','Try again',start);put('button','Back to Archon',()=>d.close());return
   }
   clean=true;const c=cases[i];put('p',c[0]);put('p','A　'+c[1]).className='case';put('p','B　'+c[2]).className='case';
@@ -666,6 +671,15 @@ function renderLobbyCountdown() {
 const staffGuide=document.querySelector('#staff-guide');
 for(const role of Object.values(staff)) {const row=document.createElement('p');row.textContent=role.name+' — '+role.move+'. '+role.kit+'.';staffGuide.append(row);}
 
+let festivalRound='',behind=false,finalShown=false,previousBars;
+function celebrateCrew(team,score){
+ const banner=document.createElement('aside');banner.className='crew-reaction';banner.setAttribute('role','status');
+ const portrait=document.createElement('img');portrait.alt='';portrait.src='./art/market-critic.jpg';
+ const line=document.createElement('strong');
+ line.textContent=restaurants[team].short+' · '+score.label+' · '+score.territories+'/4';
+ banner.append(portrait,line);document.querySelector('.crew-reaction')?.remove();document.body.append(banner);
+ setTimeout(()=>banner.remove(),2400)
+}
 function render() {
   const code=seat.marketWord||match.gameId;
   showIdentity(document.querySelector('#menu-identity'),match.role,code);
@@ -755,6 +769,21 @@ function render() {
   const judge=match.role==='Judge';
   document.querySelector('#seat').textContent = judge ? 'Market Critic · Student adjudicator' : restaurants[match.role].name+' · Player '+match.role;
   renderBoard();
+  const stampKey=match.gameId+':'+match.round;
+  if(stampKey!==festivalRound){festivalRound=stampKey;behind=false;finalShown=false;previousBars=null}
+  const bars=restaurantProgress(match.tiles||{});
+  if(previousBars&&['board','ended'].includes(phase)){
+    for(const side of ['A','B'])if(bars[side].level>previousBars[side].level)celebrateCrew(side,bars[side])
+  }
+  if(['board','ended'].includes(phase))previousBars=bars;
+  if(!judge&&bars[match.role]&&bars[match.role].territories<bars[match.role==='A'?'B':'A'].territories)behind=true;
+  if(changed&&phase==='territory'&&match.verdict?.winner===match.role){
+    festival.effect(stage,'🏮 Claim your upgrade','toss')
+  }
+  if(changed&&phase==='board'&&match.duelCount&&match.verdict?.winner&&match.verdict.winner!=='tie'){
+    const side=match.verdict.winner;
+    festival.effect(status,restaurants[side].name+' · '+bars[side].territories+' tiles','toss')
+  }
   if(phase==='resolved' && match.verdict.winner!=='tie'){
     document.body.classList.remove('duel-open');
     stage.replaceChildren();
@@ -778,6 +807,16 @@ function render() {
     result.insertAdjacentHTML('beforeend','<div class="result-actions"><button id="result-exit" type="button">Exit to lobby</button></div>');
     if(judge)result.querySelector('.result-actions').insertAdjacentHTML('afterbegin','<button id="reset">Play again</button>');
     result.querySelector('#result-exit').onclick=()=>document.querySelector('#leave').click();
+    const book=festival.data,won=winner===match.role;
+    if(!finalShown){
+     finalShown=true;
+     if(judge)book.calls=(Number(book.calls)||0)+1;
+     else{book.matches=(Number(book.matches)||0)+1;if(won)book.wins=(Number(book.wins)||0)+1}
+     festival.award(5,won,judge?['judge']:won?['rival',...(behind?['comeback']:[])]:[]);
+    }
+    const recap=document.createElement('p');
+    recap.textContent=judge?'Market critic · '+book.calls+' matches judged':(behind&&won?'Comeback! · ':'')+(book.wins||0)+' wins in '+book.matches+' matches · '+(judge?'':'Ask the critic for a rematch.');
+    result.append(recap);festival.link(result.querySelector('.result-actions'));
     syncBusy();
     return;
   }
