@@ -7,7 +7,7 @@ for(const width of [1280,854,390])test(`banner controls are clear and destinatio
  await page.goto('/playable-3d/?review=1&market-review=1',{waitUntil:'domcontentloaded'});await expect(page.locator('#loading')).toBeHidden({timeout:30000});
  await page.locator('#world-tools summary').click();await page.locator('#aerial').click();await page.locator('#world-tools summary').click();
  await expect.poll(async()=>(await state(page)).campusReady,{timeout:60000}).toBe(true);
- for(const selector of ['#phase','#flyover-toggle','#places-toggle','.ce-feedback-launcher','.legacy-link','#choose-helper','#guidance-help','#exploration-map-toggle','#exploration-stats-toggle','#profile','#new-profile']){
+ for(const selector of ['#phase','#flyover-toggle','#places-toggle','.legacy-link','#choose-helper','#guidance-help','#exploration-map-toggle','#exploration-stats-toggle','#profile','#new-profile']){
   await expect(page.locator(selector)).toBeInViewport();
   expect(await page.locator(selector).evaluate(e=>{const a=e.getBoundingClientRect(),b=document.querySelector('.topbar').getBoundingClientRect();return a.top>=b.top&&a.bottom<=b.bottom&&a.left>=0&&a.right<=innerWidth;}),selector).toBe(true);
  }
@@ -36,7 +36,8 @@ for(const width of [1280,854,390])test(`banner controls are clear and destinatio
   await page.locator('#flyover-toggle').click();await expect(page.locator('#flyover-panel')).toBeVisible();await page.locator('#flyover-exit').click();
   await page.locator('#phase').selectOption('growth');await expect.poll(async()=>(await state(page)).phase).toBe('growth');
  }
- await page.locator('.ce-feedback-launcher').click();await expect(page.locator('.ce-feedback-backdrop')).toBeVisible();
+ // Student feedback submission was withdrawn on 14 December.
+ await expect(page.locator('.ce-feedback-launcher,.ce-feedback-backdrop')).toHaveCount(0);
  expect(errors).toEqual([]);
 });
 

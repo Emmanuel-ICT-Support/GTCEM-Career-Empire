@@ -91,3 +91,10 @@
  #header-controls:not(:has(#exploration-options)) :is(button,summary,select,a){font:600 11px/1.3 Arial,sans-serif;min-height:28px;padding:4px 6px}
  #header-controls:not(:has(#exploration-options)) #header-phase .phase-control{padding:0;gap:2px}
 }
+
+/* Long destination links must fit the menu, including the sample-data label. */
+#destination-menu .destination-bar > a {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

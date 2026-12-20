@@ -1,4 +1,4 @@
-import {selectTestCharacter} from './avatar-choice.js';
+import {selectTestCharacter,afterExploration} from './avatar-choice.js';
 import {test,expect} from './campus-fixtures.js';
 import {waitForEntry} from './entry-readiness.js';
 
@@ -9,7 +9,7 @@ test('startup loads only the active avatar and keeps the studio and hall usable'
   test.setTimeout(180000);
   const requests=[],errors=[];
   page.on('request',r=>requests.push(r.url()));page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/playable-3d/');
+  await page.goto('/playable-3d/?market-review=1&admin-review=1');
   await expect(page.locator('#loading')).toBeHidden({timeout:60000});
   await waitForEntry(page,{timeout:60000});
   await expect(page.locator('#scene')).toHaveAttribute('data-rendered','true');
@@ -49,12 +49,15 @@ test('a saved active avatar can still be changed in the studio',async({page})=>{
   test.setTimeout(180000);
   await page.addInitScript(()=>localStorage.setItem('ce-player:e2e-owned:'+'career-empire-3d-profiles-v2-tripo',JSON.stringify({activeId:'test',profiles:[{id:'test',name:'Test',body:'b'}]})));
   const requests=[];page.on('request',r=>requests.push(r.url()));
+  await afterExploration(page);
   await page.goto('/playable-3d/');
   await expect(page.locator('#loading')).toBeHidden({timeout:60000});
   expect(requests.some(u=>u.includes('avatar-b.glb'))).toBeTruthy();
   expect(requests.some(u=>u.includes('whole-characters/antonio.glb'))).toBeFalsy();
   await page.locator('#places-toggle').click();await page.locator('#studio-view').click();
-  await selectTestCharacter(page,'a');
+  await expect(page.getByText('Test characters',{exact:true})).toHaveCount(0);
+  await page.getByLabel('Character',{exact:true}).selectOption('cerys');
+  await expect(page.locator('#scene')).toHaveAttribute('data-preview-body','cerys',{timeout:30000});
   await expect(page.locator('#edit-state')).toHaveText('Unsaved',{timeout:30000});
   await page.locator('#save-avatar').click();
   await expect(page.locator('#studio-panel')).toBeHidden();

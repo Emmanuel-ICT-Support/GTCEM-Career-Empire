@@ -6,7 +6,11 @@ const snapshot=page=>page.locator('#diagnostics').evaluate(n=>JSON.parse(n.datas
 // wardrobe requests belong to the selected-only avatar assertion.
 const glbs=urls=>urls.filter(u=>/\/assets\/(?:whole-characters\/[^/]+|avatar-[^/]+|player-[^/]+|studio-walking-base|studio-separate-pants|occupational-[^/]+|hospital-scrub-top|hair-[^/]+|shoes-[^/]+|neckline-skin)\.glb(?:[?]|$)/.test(u));
 async function ready(page,width){
- await page.setViewportSize({width,height:844});await page.goto('/playable-3d/?outfit=wardrobe',{waitUntil:'domcontentloaded'});
+ await page.route('**/app.js?*',async route=>{
+  const response=await route.fetch();
+  await route.fulfill({response,body:await response.text()+'\nwindow.readPreviewProfile=()=>structuredClone(active());'});
+ });
+ await page.setViewportSize({width,height:844});await page.goto('/playable-3d/?outfit=wardrobe&market-review=1&admin-review=1',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#loading')).toBeHidden({timeout:45000});await expect(page.locator('#scene')).toHaveAttribute('data-preview-body','pantstest',{timeout:20000});await expect(page.locator('#edit-state')).toHaveText('Unsaved',{timeout:20000});await expect(page.locator('#save-avatar')).toBeEnabled({timeout:20000});
 }
 async function choose(page,name){await page.getByRole('button',{name,exact:true}).click();await expect(page.locator('#save-avatar')).toBeEnabled({timeout:15000});}
@@ -35,7 +39,12 @@ for(const width of [1280,390]){
   expect(await page.locator('#editor-fields').evaluate(n=>n.scrollWidth<=n.clientWidth)).toBe(true);
   await expect.poll(async()=>(await snapshot(page)).wardrobe?.hairHex).toBe('#8A3A22');
   await page.locator('#save-avatar').click();
-  const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).profiles[0],key);
+  await expect(page.locator('#studio-panel')).toBeHidden({timeout:30000});
+  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBeNull();
+  await page.locator('#places-toggle').click();
+  await page.locator('#studio-view').click();
+  await page.locator('[data-tab="style"]').click();
+  const saved=await page.evaluate(()=>window.readPreviewProfile());
   expect(saved).toMatchObject({body:'pantstest',workTop:'suit',topColours:{suit:'#B08A4D'},pantsColours:{suit:'#75233D'},hairColours:{sweep:'#8A3A22'},shoeColours:{boots:'#AD8049'}});expect(errors).toEqual([]);
  });
  test(`legacy A and B capability descriptions and colour controls ${width}`,async({page},info)=>{

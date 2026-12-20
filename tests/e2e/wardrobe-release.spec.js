@@ -1,7 +1,11 @@
+import {afterExploration,reopenPreview} from './avatar-choice.js';
 import {test,expect} from './campus-fixtures.js';
 import {writeFile} from 'node:fs/promises';
 
-const wardrobeURL=process.env.CE_WARDROBE_URL||'/playable-3d/?outfit=wardrobe';
+const preview=new URL(process.env.CE_WARDROBE_URL||'/playable-3d/?outfit=wardrobe','http://127.0.0.1:4273');
+preview.searchParams.set('market-review','1');
+preview.searchParams.set('admin-review','1');
+const wardrobeURL=process.env.CE_WARDROBE_URL?preview.href:preview.pathname+preview.search;
 
 const state=page=>page.locator('#diagnostics').evaluate(e=>JSON.parse(e.dataset.state||'{}'));
 async function ready(page){await expect(page.locator('#loading')).toBeHidden({timeout:90000});await expect(page.locator('#save-avatar')).toBeEnabled({timeout:30000});await expect.poll(async()=>(await state(page)).wardrobe?.visibleTops).toEqual(['scrubs']);}
@@ -26,11 +30,11 @@ test('wardrobe opens without campus or unselected clothes, saves colours and ret
  const pants=page.getByRole('textbox',{name:'Pants hex colour',exact:true});await pants.fill('#567890');await pants.press('Tab');
  await expect(page.locator('#save-avatar')).toBeEnabled();await page.locator('#save-avatar').click();
  await expect.poll(async()=>(await state(page)).mode,{timeout:90000}).toBe('town');await expect.poll(async()=>(await state(page)).entryReady,{timeout:90000}).toBe(true);
- await page.reload();await expect(page.locator('#loading')).toBeHidden({timeout:90000});
+ await reopenPreview(page);
  await expect.poll(async()=>(await state(page)).wardrobe?.visibleTops).toEqual(['suit']);
  expect((await state(page)).wardrobe.topHex).toBe('#ABCDEF');
  await expect(page.getByRole('textbox',{name:'Pants hex colour',exact:true})).toHaveValue('#567890');
- await metrics(page,info,'desktop-saved-reload');expect(errors).toEqual([]);
+ await metrics(page,info,'desktop-preview-reopen');expect(errors).toEqual([]);
 });
 
 test('failed garment remains retryable and rapid choices cannot display the wrong top',async({page})=>{
@@ -58,4 +62,33 @@ test.describe('phone-size wardrobe',()=>{
   await expect(page.locator('#save-avatar')).toBeInViewport();await page.screenshot({path:info.outputPath('phone-landscape.png')});
   await page.setViewportSize({width:390,height:844});await choose(page,'Chef jacket','chef');await metrics(page,info,'phone-final');expect(errors).toEqual([]);
  });
+});
+
+test('earned wardrobe reload preserves colours and loads only saved accessories',async({page})=>{
+ test.setTimeout(120000);
+ await afterExploration(page,31);
+ const requests=[];
+ page.on('request',r=>requests.push(r.url()));
+ await page.goto('/playable-3d/?outfit=wardrobe');
+ await page.getByRole('button',{name:'Switch to Dress ups',exact:true}).click();
+ const select=(name,value)=>page.getByLabel(name,{exact:true}).selectOption(value);
+ await select('Top','suit');
+ await select('Trousers','suit');
+ await select('Hairstyle','ponytail');
+ await select('Footwear','clogs');
+ const colours={Hair:'#70352A',Shoe:'#247B86',Top:'#ABCDEF',Trouser:'#567890'};
+ for(const [name,value] of Object.entries(colours)){
+  const input=page.getByRole('textbox',{name:name+' hex colour',exact:true});
+  await input.fill(value);
+  await input.press('Tab');
+ }
+ await page.locator('#save-avatar').click();
+ await expect(page.locator('#studio-panel')).toBeHidden({timeout:30000});
+ requests.length=0;
+ await page.reload();
+ await expect(page.locator('#scene')).toHaveAttribute('data-preview-body','pantstest',{timeout:30000});
+ await page.locator('[data-tab="style"]').click();
+ await expect(page.locator('#save-avatar')).toBeEnabled({timeout:30000});
+ for(const [name,value] of Object.entries(colours))await expect(page.getByRole('textbox',{name:name+' hex colour',exact:true})).toHaveValue(value);
+ expect(requests.filter(u=>/assets\/(hair-|shoes-)/.test(u)).map(u=>u.split('/').pop().split('?')[0]).sort()).toEqual(['hair-ponytail.glb','shoes-clogs.glb']);
 });
