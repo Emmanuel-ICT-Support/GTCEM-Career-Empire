@@ -15,10 +15,12 @@ export async function walkThroughMarketEntrance(page,{waitForEntry=true}={}){
  if(await page.locator('#exploration-options').count()&&await page.locator('#exploration-options').evaluate(e=>e.open))await page.locator('#resume-options').click();
  // The shortcut resolves asynchronously and clears old input on arrival.
  await page.waitForFunction(()=>{const s=JSON.parse(document.querySelector('#diagnostics').dataset.state||'{}'),p=s.position;return s.mode==='town'&&p&&Math.abs(p[0]-43)<.3&&p[2]>-20&&p[2]<-17;},null,{timeout:30000});
- await walkMarket(page,'KeyW',{selector:'#interact',text:'Enter Live Music & Sunday Markets'},15000);
- await page.getByRole('button',{name:'Enter Live Music & Sunday Markets',exact:true}).click();
+ await walkMarket(page,'KeyW',{selector:'#interact',text:'Enter Live Music & Night Markets'},15000);
+ await page.getByRole('button',{name:'Enter Live Music & Night Markets',exact:true}).click();
  if(waitForEntry){
   await page.locator('#market-hud').waitFor({state:'visible',timeout:30000});
+  //7December current four-purpose landing is a real modal; return through its visible student control before walking.
+  await page.getByRole('button',{name:'Back to the Market',exact:true}).click();
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  }
 }

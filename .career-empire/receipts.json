@@ -978,5 +978,34 @@
       "tests/unit/runtime-recovery.test.mjs": "100644:dff2843f51d3f3cb1efdfa70a2093c34a95e2c84",
       "tests/unit/waterfront-shift.test.mjs": "100644:31eb6acabfde3f9e3c4dd989b9162a945b362f75"
     }
+  },
+  {
+    "changeId": "CE-CHANGE-20261220-186",
+    "project": "game-initiative-release-20261111",
+    "integrationSha256": "5f06cf78d2d186c6d35e15d102dc9cd5cc5c3a481838d1691f69aff0eac677e5",
+    "recordSha256": "08c038e74e1547ee0da8fe82bd5b375d40a9c6d6b57de745069c803d33da76a4",
+    "reviewedAt": "2026-12-20T04:59:12.840Z",
+    "reviewEvidence": "Exact CI runner pin and test-only dated navigation/review-context reconciliation;10unique current native journeys plus14workflow policies pass. Current paid-student denial/isolation guarded; original runtime unchanged. Independently published exact supporting reviews; final checkpoint 5c23053768b541321f20ad92eca7d368ebbcb926.",
+    "files": {
+      ".github/workflows/ci.yml": "100644:f156c32fb57519f5bcad8e9521b7c7ed2840b217"
+    }
+  },
+  {
+    "changeId": "CE-CHANGE-20261220-187",
+    "project": "game-initiative-release-20261111",
+    "integrationSha256": "19889c63bfba997f5c19f4e1f97b8287bdbc5768c442deb463a9755de59b032d",
+    "recordSha256": "08c038e74e1547ee0da8fe82bd5b375d40a9c6d6b57de745069c803d33da76a4",
+    "reviewedAt": "2026-12-20T04:59:13.463Z",
+    "reviewEvidence": "Exact CI runner pin and test-only dated navigation/review-context reconciliation;10unique current native journeys plus14workflow policies pass. Current paid-student denial/isolation guarded; original runtime unchanged. Independently published exact supporting reviews; final checkpoint 5c23053768b541321f20ad92eca7d368ebbcb926.",
+    "files": {
+      "tests/e2e/guest-first.spec.js": "100644:e45a3956c7332474deaed261aa11450c1387f76e",
+      "tests/e2e/market-controls.js": "100644:97d6c3a7ba1665ef98a504b68fe950a588ecd99d",
+      "tests/e2e/market-entry-flow.spec.js": "100644:84429eaf4c65b1dc47738a8418640131040debe5",
+      "tests/e2e/market-initiative-learning.spec.js": "100644:4393abeeea5beba57720be77fc9ebb9550f2bb8d",
+      "tests/e2e/night-market-agency.spec.js": "100644:3f2bcb016a63eee2b8c350e80f1bc7ef4784822d",
+      "tests/e2e/photo-handover.spec.js": "100644:610a8a99ce07461f14672cd1596b2cd86a0df59f",
+      "tests/e2e/tour-navigation.spec.js": "100644:72eb1b2d6d1e10277004804363fb7fcb17d5b71c",
+      "tests/e2e/market-admin-restore.spec.js": "100644:23caf002ff2154cb6ecc7f74b6de76fd8ba8f20e"
+    }
   }
 ]

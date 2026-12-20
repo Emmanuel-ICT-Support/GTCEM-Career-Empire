@@ -3,7 +3,7 @@ const state=page=>page.evaluate(()=>JSON.parse(document.querySelector('#diagnost
 const ready=async page=>{await page.goto('/playable-3d/?experience=sunday-markets');await page.locator('#loading').waitFor({state:'hidden',timeout:90000});};
 const activate=async(page,locator)=>page.viewportSize().width<500?locator.tap():locator.click();
 async function enter(page,method){
- if(method==='button'){await expect(page.locator('#interact')).toContainText('Enter Live Music & Sunday Markets');await activate(page,page.locator('#interact'));}
+ if(method==='button'){await expect(page.locator('#interact')).toContainText('Enter Live Music & Night Markets');await activate(page,page.locator('#interact'));}
  else {await page.locator('#scene').focus();await page.keyboard.down('w');try{await page.locator('[data-market-stage="initiative"]').waitFor({timeout:25000});}finally{await page.keyboard.up('w');}}
  await expect(page.locator('[data-market-stage="initiative"]')).toBeVisible();await expect(page.getByRole('heading',{name:'Initiative',exact:true})).toBeVisible();await expect(page.getByRole('heading',{name:'See a need, make a difference',exact:true})).toHaveCount(0);await expect(page.locator('[data-market-route]')).toHaveCount(4);await expect(page.locator('.ce-market-first-step')).toHaveCount(0);await expect(page.locator('#classroom-gate')).toHaveCount(0);await expect.poll(()=>state(page),{timeout:10000}).toMatchObject({mode:'market',marketOpening:false});await expect(page.locator('#market-load-panel')).toBeHidden();
 }
