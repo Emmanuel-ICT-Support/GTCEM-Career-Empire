@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-let pace=1,bests=[0,0,0],round,mode='home',stateBefore,now=0,previous=performance.now(),bowl=800,goal=800,particles=[],shots=[],aim=-1,clock=0;
+let pace=0,bests=[0,0,0],round,mode='home',stateBefore,now=0,previous=performance.now(),bowl=800,goal=800,particles=[],shots=[],aim=-1,clock=0;
 let audio,bus,beat=0,nextBeat=0;
 function tone(note,length=.22,gain=.095,delay=0){
  if(!bus||document.hidden)return;
@@ -57,15 +57,15 @@ function home(){
  mode='home';round=null;particles=[];shots=[];bowl=goal=800;stage.className='home';
  for(const id of ['fleet','gear','chain','crew','charge','wave','status'])$(id).replaceChildren();
  $('pause').hidden=$('freeze').hidden=$('track').hidden=true;
- $('phase').textContent='DEFEND THE QUAY';title.style.fontSize='';title.textContent='Night Market Festival';$('dragon').style.opacity=.95;
+ $('phase').textContent='DEFEND THE QUAY';title.style.fontSize='';title.textContent='Market Invaders · Night Market Festival';$('dragon').style.opacity=.95;
  $('cash').textContent='$'+saveData.cash;lamps(3);
- panel('<small>'+league[Math.min(5,saveData.wins)]+'　✦　'+saveData.wins+' wins</small><h2>Awaken the dragon</h2><p>Protect three lanterns through ten waves.<br>Catch only the drones that match the mission.</p><select id="team" aria-label="Stall"><option>Juniper’s Kitchen</option><option>Lantern Noodles</option></select><select id="speed" aria-label="Speed"><option>Untimed</option><option>Arcade</option><option>Expert</option></select><p id="record"></p><button class="go" id="go">Start festival</button><button id="book">My progress</button><small>'+help+'</small>'+exit);
+ panel('<small>'+league[Math.min(5,saveData.wins)]+'　✦　'+saveData.wins+' wins</small><h2>Awaken the dragon</h2><p>Catch only the matches. Leave every decoy for +$1 per set.<br>Untimed relights lanterns. Arcade and Expert give you three.</p><select id="team" aria-label="Stall"><option>Juniper’s Kitchen</option><option>Lantern Noodles</option></select><select id="speed" aria-label="Speed"><option>Untimed</option><option>Arcade</option><option>Expert</option></select><p id="record"></p><button class="go" id="go">Start festival</button><button id="book">My progress</button><small>'+help+'</small>'+exit);
  $('team').selectedIndex=saveData.crew;$('speed').selectedIndex=pace;
  const choose=()=>{pace=$('speed').selectedIndex;saveData.crew=$('team').selectedIndex;stage.dataset.side=saveData.crew;$('record').textContent='Best $'+saveData.best[pace]+'　✦　Best streak '+saveData.streak};
  $('team').onchange=$('speed').onchange=choose;choose();$('go').onclick=()=>begin();$('book').onclick=()=>report(true);
 }
 function begin(focus=null){
- for(const item of equipment)delete stage.dataset[item[2]];persist();round={focusList:focus,waves:focus?focus.map(i=>[single(i,1)]):campaign(),focus:!!focus,index:0,part:0,lives:3,run:0,cash:0,coins:[],counts:stats(),log:[],again:new Set(),retried:new Set(),tools:[],freeze:1,ice:0,clock:0,progress:0,cleared:0,bonus:0};
+ for(const item of equipment)delete stage.dataset[item[2]];persist();round={selective:0,relights:0,focusList:focus,waves:focus?focus.map(i=>[single(i,1)]):campaign(),focus:!!focus,index:0,part:0,lives:3,run:0,cash:0,coins:[],counts:stats(),log:[],again:new Set(),retried:new Set(),tools:[],freeze:1,ice:0,clock:0,progress:0,cleared:0,bonus:0};
  beat=0;nextBeat=now;chime(60,67,72,79);flight();
 }
 function lamps(n){[...$('lives').children].forEach((e,i)=>e.classList.toggle('out',i>=n));$('lives').setAttribute('aria-label',n+' lanterns remaining')}
@@ -93,7 +93,7 @@ function hud(){
 }
 function flight(){
  const r=round,w=r.waves[r.index],q=r.q=w[r.part];
- mode='play';aim=-1;r.got=0;r.need=q.cards.filter(c=>c.yes).length;r.ice=r.grace=r.elapsed=0;
+ mode='play';r.wrong=false;aim=-1;r.got=0;r.need=q.cards.filter(c=>c.yes).length;r.ice=r.grace=r.elapsed=0;
  r.limit=r.time=(pace===2?10:16)-r.index*.32+Math.max(...q.cards.map(c=>c.text.length))*.115;
  if(r.tools.includes("ice"))r.freeze=1;
  stage.className='play';stage.dataset.tier=Math.min(4,Math.floor(r.index/2));stage.dataset.wave=r.index+1;
@@ -145,12 +145,16 @@ function record(i,right){
  if(!right&&!r.retried.has(i))r.again.add(i);persist();
 }
 function lose(){
- const r=round;r.run=0;
+ const r=round;r.wrong=true;r.run=0;
  if(r.shield){r.shield=false;delete stage.dataset.shield;crew('Shield saved you!')}else{r.lives--;crew(r.lives===1?'Last lantern!':r.lives?'Keep going!':'Lanterns out')}
+ if(!pace&&!r.lives){r.lives=3;r.relights++;crew('Practice · relit!')}
  chime(59,54);
 }
 function settle(){
  const r=round;mode='between';r.wait=r.got===r.need?1.85:3.4;
+ if(r.got===r.need&&!r.wrong&&r.drones.some(d=>!d.c.yes)){
+  r.selective++;earn(1);crew('Left all decoys · +$1');
+ }
  if(r.got===r.need&&r.part===r.waves[r.index].length-1)r.cleared++;
  for(const d of r.drones)d.e.disabled=true;
  hud();
@@ -167,9 +171,14 @@ function impact(d){
   say((blast?'Wok Blast! ':'')+'+$'+n+' · '+skills[c.i][2],'good');
   r.coins.push({x:d.x,y:d.y+100,tx:510+Math.random()*580,age:0});
  }else{
-  const i=r.q.focus??(c.i>=0?c.i:r.drones.find(o=>o.c.yes&&!o.done).c.i);
-  const explanation=c.i<0?'This was assigned work.':(c.i<5?'Behaviour · ':'Benefit · ')+term(c.i);
-  record(i,false);lose();r.grace=1.6;r.log.push([c.text,explanation,term(i)]);
+  const i=r.q.focus??c.i;
+  const explanation=c.i<0?(/^Wait/.test(c.text)?'Waiting alone shows no action taken early.':'Following a set task alone does not show initiative.'):(c.i<5?'Behaviour · ':'Benefit · ')+term(c.i);
+  if(i>=0)record(i,false);
+  else if(!r.routineRetry&&!r.focus&&r.index+1<r.waves.length){
+   r.routineRetry=true;
+   r.waves[r.index+1].push({title:'Go beyond assigned work',hint:'Second look · Find the extra step',cards:shuffle([card(0,'Prepare spare trays before a bus arrives'),card(-1,'Wait for the next task',false),card(-1,'Read the roster as directed',false),card(-1,'Finish the assigned stock count',false)])})
+  }
+  lose();r.grace=1.6;r.log.push([c.text,explanation,r.q.title]);
   d.e.classList.add('miss');burst(d.x,d.y+94,14,'#ff817e');say(explanation,'bad');
  }
  if(!r.lives||r.got===r.need)settle();else hud();
@@ -221,7 +230,7 @@ function report(lifetime=false){
  const weak=all.filter(i=>counts[i].total>counts[i].right).sort((i,j)=>counts[i].right/counts[i].total-counts[j].right/counts[j].total);
  const heading=lifetime?'My initiative practice':r.focus?'Practice results':r.won?'Market Favourite':r.lives?'Finale incomplete':'Lanterns out';
  const sub=lifetime?'$'+saveData.cash+' total tips · '+saveData.wins+' victories':(r.record?'Personal best · ':'')+'$'+r.cash+' earned'+(r.won&&!r.focus?' including $5 bonus':'');
- panel('<small>'+sub+'</small><h2>'+heading+'</h2><div class="log">'+counts.map(({right,total,questions,first=0},i)=>'<div class="'+(!total?'grey':right===total?'green':'amber')+'"><span>'+term(i)+'</span><b>'+(total?first+' / '+questions+(right>first?' · ↻ '+(right-first):''):'—')+'</b></div>').join('')+'</div><small>First try / prompts · ↻ recovered · — unseen · '+(local?'Saved in this browser':'Session only')+'</small><div class="buttons">'+(lifetime?'':'<button class="go" id="again">Replay</button>')+(weak.length?'<button id="weak">Practise misses</button>':'')+(!lifetime&&r.log.length?'<button id="review">Review</button>':'')+'<button id="notes">Notes</button><button id="reflect">Portfolio</button><button id="menu">Menu</button></div>'+exit);
+ panel('<small>'+sub+(lifetime?'':' · '+r.selective+' clean sets'+(r.relights?' · '+r.relights+' relights':''))+'</small><h2>'+heading+'</h2><div class="log">'+counts.map(({right,total,questions,first=0},i)=>'<div class="'+(!total?'grey':right===total?'green':'amber')+'"><span>'+term(i)+'</span><b>'+(total?first+' / '+questions+(right>first?' · ↻ '+(right-first):''):'—')+'</b></div>').join('')+'</div><small>First try / prompts · ↻ recovered · — unseen · '+(local?'Saved in this browser':'Session only')+'</small><div class="buttons">'+(lifetime?'':'<button class="go" id="again">Replay</button>')+(weak.length?'<button id="weak">Practise misses</button>':'')+(!lifetime&&r.log.length?'<button id="review">Review</button>':'')+'<button id="notes">Notes</button><button id="reflect">Portfolio</button><button id="menu">Menu</button></div>'+exit);
  $('menu').onclick=home;if($('again'))$('again').onclick=()=>begin(r.focus?r.focusList:null);
  if($('weak'))$('weak').onclick=()=>begin(weak);
  if($('review'))$('review').onclick=()=>review(0);

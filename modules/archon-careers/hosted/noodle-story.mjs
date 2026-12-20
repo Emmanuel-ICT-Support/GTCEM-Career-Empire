@@ -16,9 +16,9 @@ const incidents=[
 ];
 // SCSA Careers and Employability General Year 12, Unit 3: ways to show initiative at work.
 const initiativeHints=[
- ['Being proactive','Improving current work practices'],
- ['Voicing opinions','Being proactive'],
- ['Seeking more responsibility','Being proactive'],
+ ['Being proactive','Identifying ways to improve current work practices'],
+ ['Vocalising your opinions','Being proactive'],
+ ['Seeking more responsibilities','Being proactive'],
  ['Helping fellow workers','Being proactive']
 ];
 const skillHints=[

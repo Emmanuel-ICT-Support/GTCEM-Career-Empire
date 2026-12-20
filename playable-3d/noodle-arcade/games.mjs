@@ -1,6 +1,6 @@
 const pairs=[['Being','proactive'],['Identifying ways to improve','current work practices'],['Vocalising','your opinions'],['Helping','fellow workers'],['Seeking','more responsibilities']];
 const games=['Concentration','Wok Stack','Market Invaders','Counter Rush'];
-const rules=['Flip two gates to complete a phrase. Each pair earns $1 in arcade tips. Light all five for a $5 bonus.','Drop the crate above the wok that completes its phrase. Match the colour and symbol. Take your time.','Tap a drone or press 1, 2 or 3 to fire. Hit the action that fits the phrase. A missed wave costs a lantern. Three consecutive hits earn a wok blast.','Read the order, then ring the bell for the matching behaviour. You have eight seconds per order. Three consecutive wins earn double points.'];
+const rules=['Flip two gates to complete a phrase. Each pair earns $1 in arcade tips. Light all five for a $5 bonus.','Drop the crate above the wok that completes its phrase. Match the colour and symbol. Take your time.','Tap a drone or press 1, 2 or 3 to fire. Hit the action that fits the phrase. A missed wave costs a lantern. Three consecutive hits earn a wok blast.','Build an explanation and try a new setting on your own.'];
 const colours=['#a1e6b7','#ffc47a','#b5ceff','#e6b8ff','#ffadbb'];
 const symbols=['◆','★','●','▲','✿'];
 const $=id=>document.getElementById(id),board=$('board'),bar=$('bar'),ctl=$('controls'),msg=$('msg');
@@ -14,10 +14,10 @@ function grid(n){board.className='grid';board.style.gridTemplateColumns='repeat(
 function save(){try{localStorage.setItem('ce.noodle.arcade.v1',JSON.stringify(log))}catch{}}
 function credit(i){const key='phrase'+i;log[key]=(log[key]||0)+1;save()}
 let openingBalance=0;
-function start(i){if(i===2)return location.replace(new URL('./defend-the-quay/',location.href));if(i===0)return memory();if(i===1)return stack();reset();document.body.dataset.game=games[i];document.body.dataset.stall=stall;openingBalance=log.tips||0;active=i;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles';$('title').textContent=games[i];$('intro').textContent=rules[i];const label=document.createElement('label');label.textContent='Your stall ';const select=document.createElement('select');for(const name of ["Juniper’s Kitchen",'Lantern Noodles'])select.add(new Option(name,name,false,name===stall));select.onchange=()=>{stall=select.value;document.body.dataset.stall=stall;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles'};label.append(select);if(i!==0)ctl.append(label);
+function start(i){if(i===3)return counterService();if(i===2)return location.replace(new URL('./defend-the-quay/',location.href));if(i===0)return memory();if(i===1)return stack();reset();document.body.dataset.game=games[i];document.body.dataset.stall=stall;openingBalance=log.tips||0;active=i;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles';$('title').textContent=games[i];$('intro').textContent=rules[i];const label=document.createElement('label');label.textContent='Your stall ';const select=document.createElement('select');for(const name of ["Juniper’s Kitchen",'Lantern Noodles'])select.add(new Option(name,name,false,name===stall));select.onchange=()=>{stall=select.value;document.body.dataset.stall=stall;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles'};label.append(select);if(i!==0)ctl.append(label);
  const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='My arcade practice';details.append(summary);details.ontoggle=()=>{if(details.open){details.replaceChildren(summary);pairs.forEach((p,i)=>{const line=document.createElement('p');line.textContent=p.join(' ')+' · '+(log['phrase'+i]||0)+' correct matches';details.append(line)})}};ctl.append(details);
  const sound=$('market-sound');document.querySelector('header').append(sound);sound.onclick=toggleMusic;
- [memory,stack,invaders,rush][i]()}
+ [memory,stack,invaders,counterService][i]()}
 function benefitLink(parent){
  const link=document.createElement('a');link.href='./?game=wok-stack&shift=benefits';link.textContent='Practise benefits in Wok Stack';parent.append(link);
 }
@@ -756,7 +756,29 @@ function endRound(timedOut){
 
  }
  $('peek').disabled=false;$('peek').textContent='Results';
- $('peek').onclick=showReceipt;showReceipt();
+ $('peek').onclick=showReceipt;
+ const target=[...r.missed][0]??pick(5),answer=pairs[target].join(' '),cue=outside[target].find(x=>x!==r.deck[target][1]);
+ const test=panel('Last ticket · from memory');test.className='recallTest';
+ line(test,cue+'. Which full initiative phrase fits best? Say it or type it without the cards.');
+ const input=document.createElement('input');input.placeholder='Full phrase';input.autocomplete='off';input.setAttribute('aria-label','Initiative phrase');test.append(input);
+ let tried=false;
+ const status=line(test,'');status.setAttribute('role','status');
+ function reveal(label){
+  test.replaceChildren();line(test,label).className='payout';
+  line(test,answer+' · '+definitions[target]+'.');
+  if(input.value.trim())line(test,'You wrote “'+input.value.trim()+'”');
+  line(test,'Where else could you do this at school?');
+  btn(test,'See results',showReceipt).focus();
+ }
+ const norm=t=>t.toLowerCase().replace(/[^a-z]+/g,' ').trim();
+ const check=btn(test,'Check phrase',()=>{
+  if(!norm(input.value))return input.focus();
+  if(norm(input.value)===norm(answer)){reveal(tried?'✓ Recalled on retry':'✓ Exact phrase first try');accent([67,71,76]);return}
+  tried=true;status.textContent='Different wording. Try the full curriculum phrase or compare your idea.';input.focus();
+ });
+ input.onkeydown=e=>{if(e.key==='Enter')check.click()};
+ btn(test,'Compare with the phrase',()=>reveal('Self-check · '+cue));
+ btn(test,'Skip to results',showReceipt);test.oncancel=e=>{e.preventDefault();showReceipt()};input.focus();
 }
 // CEM12-U3-EB-03. A single action can support several outcomes.
 // Each row has one possible consequence for each benefit, in syllabus order.
@@ -1029,7 +1051,7 @@ function dinnerRush(){
   line(box,stall+'  '+mine+'  ·  '+theirs+'  '+crews[1-stats.team]).className='final-score';
   line(box,'+$'+g.cash+' · +'+g.rep+' reputation').className='payout';
   line(box,(won?'Includes $5 win bonus · ':'')+'Tip jar $'+log.tips+(best?' · New personal best!':''));
-  line(box,g.correct+' correct · '+g.misses+' misses · Best streak '+g.record);
+  line(box,g.review.filter(x=>x.clean).length+' first try · '+g.review.filter(x=>!x.clean).length+' assisted or corrected · '+g.misses+' misses · Best streak '+g.record);
   btn(box,'Rematch',()=>{box.close();setup();startService()});
   btn(box,'Change speed or stall',()=>{box.close();setup()});
   const replay=detail(box,'Review your initiative practice');
@@ -1070,7 +1092,7 @@ function stack(){
  <div id="explain" aria-live="polite"></div>
  <div id="pans"></div>
  </section>
- <div id="footer">Choose a wok or press 1, 2 or 3.</div>
+ <div id="footer">Press 1, 2 or 3 · $2 unaided first try · $1 with help or correction</div>
  </main><dialog id="sheet"></dialog>`;
  if(new URLSearchParams(location.search).get('mode')==='dinner-rush'){
   $('market-sound').onclick=toggleMusic;return dinnerRush();
@@ -1123,7 +1145,7 @@ function stack(){
    const bowl=document.createElement('i');bowl.className='portion';bowl.setAttribute('aria-hidden','true');person.append(bowl);
    $('lineup').append(person);
   }
-  $('footer').textContent='Choose a wok or press 1, 2 or 3.';
+  $('footer').textContent='Press 1, 2 or 3 · $2 unaided first try · $1 with help or correction';
   draw();
  }
  function bill(){
@@ -1180,7 +1202,7 @@ function stack(){
   if(i!==n){
    attempts++;run=0;bill();pan.disabled=true;pan.classList.add('miss');
    $('explain').textContent='“'+pairs[n][1]+'” goes with “'+pairs[n][0]+'”. Try again.';
-   if(context)$('explain').textContent=mode==='transfer'?'That shows '+benefits[n].replace('To create','a chance to create').toLowerCase()+'. Try again.':clues[i]+' Try again.';
+   if(context)$('explain').textContent=mode==='transfer'?'That shows '+benefits[n].replace('To create','a chance to create').toLowerCase()+'. '+clues[i]:clues[i]+' Try again.';
    tune([53,50]);
    if(attempts===2&&mode!=='guided')hint();
    return;
@@ -1189,16 +1211,18 @@ function stack(){
   const clean=!helped&&!attempts;
   if(clean){first++;run++}
   if(mode==='guided'||clean)stats[mode][i]=(stats[mode][i]||0)+1;
-  results.push([i,clean,scene]);if(!context)credit(i);tipJar(1);paid++;
+  const independent=clean&&mode!=='guided',tip=independent?2:1;
+  results.push([i,clean,scene,helped,attempts]);if(!context&&independent)credit(i);tipJar(tip);paid+=tip;
+  const stamp=' +$'+tip+' · '+(mode==='guided'?'Guided':helped?'With hint':attempts?'Corrected':'First try')+' · ';
   const person=$('lineup').children[index];person.classList.add('fed');person.title+=' · Served';
   index++;bill();
   sizzle();flight(pan.querySelector('.cook'),person,3,530);popAt(person,false,940);burstAt(person,run===3?24:10,950);
   pan.classList.add('hot');for(const b of $('pans').children)b.disabled=true;
   if(!context){
   $('prompt').classList.toggle('long',i===1);$('prompt').textContent=pairs[i].join(' ');$('prompt').dataset.mark=symbols[i];$('prompt').style.setProperty('--ink',colours[i]);
-  $('explain').textContent=(run===3?'Wok on fire!':guests[people[index-1]]+' served!')+'  +$1 · '+definitions[i]+'.';
+  $('explain').textContent=(run===3?'Wok on fire!':guests[people[index-1]]+' served!')+stamp+definitions[i]+'.';
   }else{
-   $('explain').textContent=guests[people[index-1]]+' served! +$1 · '+(mode==='transfer'?scene[i+1]:benefits[i]);
+   $('explain').textContent=guests[people[index-1]]+' served!'+stamp+(mode==='transfer'?scene[i+1]:benefits[i]);
   }
   tune(run===3?[67,71,74,79,83]:[72,76,79]);
   if(!reduced()){
@@ -1222,9 +1246,25 @@ function stack(){
   line(box,stall+' · '+shifts[mode]);
   box.append($('lineup').cloneNode(true));box.lastChild.removeAttribute('id');box.lastChild.className='winners';
   line(box,'5 served · $'+paid+' earned').className='payout';
-  line(box,'$5 in tips + $5 bonus · $'+log.tips+' in your jar');
+  line(box,'$'+(paid-5)+' in tips + $5 bonus · $'+log.tips+' in your jar');
   line(box,mode==='guided'?first+' of 5 first go with clues. Try recall without the colours.':first+' of 5 first go without hints · Best '+stats.records[mode]+'/5');
   const restart=m=>{box.close();begin(m)};
+  line(box,results.filter(x=>x[4]).length+' corrected · '+results.filter(x=>x[3]).length+' used a hint (may overlap)');
+  const queue=shuffled([...new Set(results.filter(x=>!x[1]||mode==='guided').map(x=>x[0]))]);
+  function retry(){
+   const i=queue.shift(),p=panel('Fresh order · no hints');p.className='receipt';
+   const names=context?benefits:pairs.map(x=>x.join(' '));
+   line(p,context?['The principal thanks you for your idea and lets you plan the next event.','The crew sets up twice as many chairs in the same time.','You are invited to interview for a paid sound technician role.'][i]:outside[i][1]);
+   const feedback=line(p,'Which '+(context?'benefit':'behaviour')+' fits?');feedback.setAttribute('role','status');
+   const opts=shuffled([i,...shuffled(names.map((_,k)=>k).filter(k=>k!==i)).slice(0,2)]);
+   const buttons=opts.map(k=>btn(p,names[k],()=>{
+    if(i!==k){feedback.textContent=context?clues[i]:definitions[i]+'. Try again.';buttons[opts.indexOf(k)].disabled=true;return}
+    buttons.forEach(b=>b.remove());feedback.textContent='✓ '+names[i];tune([72,76,79]);
+    btn(p,queue.length?'Next order':'Results',queue.length?retry:()=>{p.close();receipt()}).focus();
+   }));
+  }
+  if(queue.length)btn(box,'Retry with new examples · '+queue.length,retry);
+  else if(mode==='transfer')btn(box,'Explain it in Counter Rush',()=>location.assign('./?game=counter-rush'));
   const next={guided:'recall',recall:'benefits',benefits:'transfer',transfer:'recall'}[mode];
   btn(box,(mode==='transfer'?'Back to ':'Next · ')+shifts[next],()=>restart(next));
   btn(box,'Play again',()=>restart(mode));
@@ -1273,31 +1313,81 @@ function invaders(){
   },100);
  });
 }
-function rush(){
- let order=0,ours=0,theirs=0,streak=0;
- const sequence=shuffled([...pairs.keys()]);
- btn(board,'Open the counter',round);
- function round(){
-  if(order===sequence.length){finish((ours>theirs?'Your stall wins! ':ours===theirs?'Draw! ':'Your rival wins. ')+stall+' '+ours+' · '+rival+' '+theirs,5);return}
-  const i=sequence[order++],action=actions[i][pick(2)];let left=8,answered=false;
-  board.replaceChildren();grid(2);
-  bar.replaceChildren();
-  const ticket=document.createElement('div');ticket.className='ticket';
-  const number=document.createElement('small');number.textContent=stall+' · Order '+order+' of 5';
-  ticket.append(number,action);
-  const countdown=document.createElement('span');countdown.className='rush-time';bar.append(ticket,countdown);
-  function status(){countdown.textContent=left+'s'}
-  function resolve(ok){
-   if(answered)return;
-   answered=true;clearInterval(clock);
-   for(const bell of board.children){bell.disabled=true;if(bell.textContent===pairs[i].join(' '))bell.classList.add('ringing')}
-   const bell=board.querySelector('.ringing');popAt(bell);if(ok){burstAt(bell);accent([76,83,88]);celebratePair(i);ours+=++streak>=3?2:1;if(streak>=3)msg.textContent+=' · Rush hour! Double points'}
-   else{accent([57,52]);theirs++;streak=0;msg.textContent=rival+' takes the order · '+pairs[i].join(' ')}
-   clock=setTimeout(round,1500);
-  }
-  status();shuffled([...pairs.keys()]).forEach(j=>{const bell=btn(board,pairs[j].join(' '),()=>resolve(i===j));bell.className='bell'});
-  clock=setInterval(()=>{if(document.hidden)return;left--;status();if(left===0)resolve(false)},1000);
+function counterService(){
+ document.body.dataset.game='Recipe';document.title='Counter Rush · Career Empire';
+ document.body.innerHTML='<header><a href="../?experience=night-market&amp;marketReturn=1">‹ Market entrance</a><button id="market-sound" aria-pressed="false">♫ Sound off</button></header><section id="pass"><div class="bowl" aria-hidden="true">🍜</div><div><small>JUNIPER’S KITCHEN　 /　 EXPLAIN</small><h1>Counter Rush</h1></div><strong id="lit"></strong></section><article id="slip" tabindex="-1"></article><footer id="reward"></footer>';
+ $('market-sound').onclick=toggleMusic;tipJar(0);
+ const cases=[
+ [1,'Dinner rush','Drivers keep joining the order queue. Mara wants fewer interruptions.','I suggest a separate pickup sign.','Drivers can find their bags without asking the cashier.','I offer to take the closing shift.','The cashier can serve more customers in the same time.','Taking another shift leaves the two queues mixed.'],
+ [0,'Festival crew','New starters get lost. The supervisor wants staff ideas to be recognised.','I sketch a site map and offer it at briefing.','The supervisor sees how my map helps new starters find their posts.','I follow the usual tour route.','The supervisor credits my idea and gives me a say in planning induction.','Following the tour gives the supervisor no new idea to recognise.'],
+ [2,'Bike workshop','A trainee wants a chance to work in bookings. The mechanic handles every call.','I ask to help with bookings under supervision.','The manager sees me record appointments accurately.','I take over the booking system without asking.','I could be offered a regular bookings shift.','Taking over without approval risks double bookings. A new role is never guaranteed.']
+ ];
+ const slip=$('slip'),add=(tag,s)=>{const el=document.createElement(tag);el.textContent=s;slip.append(el);return el};
+ let n=0,paid=0,miss=false,first=0,order=[],tiles,reviewList=[];
+ function ticket(){
+  slip.replaceChildren();$('lit').textContent='🏮'.repeat(n)+' ◇'.repeat(3-n);
+  add('small',n===3?'OFF THE MENU　 /　 NO TILES':'ORDER 0'+(n+1)+'　 /　 03　 ·　 TAKE YOUR TIME');
+  add('h2',n===3?'Your turn · school production':cases[n][1]);
+  add('p',n===3?'Props keep going missing between rehearsals. Explain how showing initiative could benefit the backstage crew.':cases[n][2]);
+  slip.focus({preventScroll:true});
  }
+ function note(){const p=add('p','');p.setAttribute('role','status');return p}
+ function choose(){
+  ticket();add('b','Which benefit best fits the goal?');
+  const row=add('div','');row.className='choices';const feedback=note();
+  shuffled([0,1,2]).forEach(i=>btn(row,benefits[i],e=>{
+   if(i!==cases[n][0]){miss=true;e.currentTarget.disabled=true;feedback.textContent=['That would give someone credit or influence.','That would save time or effort.','That would open a new role.'][i]+' Look at the goal again.';return}
+   tiles=shuffled([3,4,5]);build();
+  }));
+ }
+ function build(){
+  ticket();const c=cases[n];add('b',benefits[c[0]]+' · Pick an action, then what it changes.');
+  const row=add('div','');row.className='choices';
+  const selected=add('p','');selected.setAttribute('aria-live','polite');const check=btn(slip,'Check order',()=>{
+   if(order.join()==='3,4'){outcome();return}
+   miss=true;feedback.textContent=order.includes(5)?c[7]:'Start with what you do. What changes because of it?';order=[];refresh();
+  });check.className='stamp';
+  const undo=btn(slip,'Undo',()=>{order.pop();refresh()});const feedback=note();
+  tiles.forEach(i=>btn(row,c[i],()=>{order.push(i);refresh();accent([60+order.length*5]);if(order.length===2)check.focus()}));
+  function refresh(){[...row.children].forEach((b,j)=>b.disabled=order.includes(tiles[j])||order.length===2);selected.textContent='1　'+(c[order[0]]||'Action')+'　→　2　'+(c[order[1]]||'What changes');check.disabled=order.length!==2;undo.disabled=!order.length}
+  refresh();
+ }
+ function outcome(){
+  ticket();const last=n===3,c=cases[n];
+  if(!last)add('b',c[3]+' '+c[4]);
+  const label=add('label',last?'Give your whole explanation from memory.':'Finish in your own words. What difference could this make?');label.htmlFor='draft';
+  const draft=add('textarea','');draft.id='draft';draft.rows=2;draft.maxLength=500;draft.placeholder='Private practice · nothing you type is saved';
+  const compare=btn(slip,'Compare with an example',()=>reveal(false));compare.disabled=true;draft.oninput=()=>compare.disabled=!draft.value.trim();
+  const spoken=btn(slip,'I answered aloud or on paper',()=>reveal(false));
+  const model=btn(slip,'Show me how',()=>reveal(true));
+  function reveal(help){
+   compare.remove();spoken.remove();model.remove();if(!draft.value.trim())draft.remove();else draft.readOnly=true;
+   add('p',last?'I suggest a labelled return shelf. Everyone can see where props belong, so the crew spends less time searching and rehearsals can start on time.':c[6]);
+   add('b',last?'Check your reasoning. Did you link an action to what changed and why it helped?':'Did your ending explain '+benefits[c[0]].toLowerCase().replace('to create','how to create')+' here?');
+   if(!help)btn(slip,'Yes · I made the link',()=>serve(false)).className='stamp';
+   btn(slip,help?'Practise this one again':'Revise my explanation',()=>{miss=true;const text=draft.value;outcome();$('draft').value=text;$('draft').dispatchEvent(new Event('input'));$('draft').focus()});
+   btn(slip,'Keep this for practice',()=>serve(true));
+  }
+ }
+ function serve(review){
+  const clean=!review&&!miss;if(!clean&&n<3)reviewList.push(n);
+  if(n===3){
+   slip.replaceChildren();add('small','SHIFT RECEIPT　 /　 PRACTICE ONLY');add('h2','Three orders served · +$'+paid);
+   add('p',first+' of 3 built first try with tiles · '+(3-first)+' for review. Your writing is self-checked.');
+   if(reviewList.length){
+    const details=add('details','');const summary=document.createElement('summary');summary.textContent='Revisit your orders · '+reviewList.length;details.append(summary);
+    for(const k of reviewList){const c=cases[k],p=document.createElement('p');p.textContent=c[1]+' · '+benefits[c[0]]+' — '+c[3]+' '+c[4]+' '+c[6];details.append(p)}
+   }
+   add('b',clean?'You reported making the link without a model.':'Try a fresh explanation without a model next time.');
+   add('p','Next lesson, without notes, explain how a worker at a busy library could show initiative and why that would help. Ask a partner to identify the link.');
+   btn(slip,'New shift',()=>{n=paid=first=0;miss=false;reviewList=[];choose()});const notes=add('a','Initiative notes');notes.href='../initiative-field-guide.html';
+   const link=add('a','Practise benefits in Wok Stack →');link.href='./?game=wok-stack&shift=benefits';slip.focus();return;
+  }
+  if(clean)first++;const tip=clean?2:1;paid+=tip;tipJar(tip);n++;order=[];miss=false;
+  if(n===3)outcome();else choose();
+  const status=document.createElement('div');status.textContent='✓  +$'+tip+(clean?' · First try with tiles':' · Practice order');status.className='servedOrder';slip.prepend(status);burstAt($('lit'));accent([67,72,76,79]);
+ }
+ choose();
 }
 document.addEventListener('keydown',e=>{if(keys?.[e.key]&&!(document.body.dataset.game==='Wok Stack'&&(e.repeat||e.target.tagName==='SELECT'||$('sheet').open))){e.preventDefault();keys[e.key]()}});
 tipJar(0);

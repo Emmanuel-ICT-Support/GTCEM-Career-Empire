@@ -156,7 +156,7 @@ body:not(.choosing,.seated) #match-bar{display:none}
 <img src="./art/market-critic.jpg" alt="The Market Critic between Juniper’s Kitchen and Lantern Noodles" width="960" height="540">
 <div class="host-copy"><span class="step">01 &nbsp; Start here</span><h3>Market Critic</h3>
 <p>Create the game first. Share your market code with both owners, then open the gates when everyone is ready.</p>
-<button id="reserve" type="button">Create a game</button></div></div>
+<button id="reserve" type="button">Create a game</button> <button id="soloPractice" type="button">Practise solo</button></div></div>
 <div class="join-path"><div><span class="step">02 &nbsp; Join next</span><h3>Noodle Bar Owners</h3>
 <p>Each owner enters the Critic’s market code on their own device. You’ll be assigned a noodle bar.</p></div>
 <form id="join"><label for="game-id">Market Code from the Market Critic</label><input id="game-id" name="id" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. NOODLES"> <button>Join game</button></form></div>
@@ -198,8 +198,82 @@ body:not(.choosing,.seated) #match-bar{display:none}
 <li>Claim four territories to become Market Favourite and win. You also win if only your opponent runs out of legal moves. If neither side can move, the match is drawn.</li>
 <li>Both teams start with the same staff and moves. Territory effects add to or restrict those moves.</li>
 </ol><div id="staff-guide"></div><p>Upgrades follow confirmed territory ownership, persist when you resume and reset for Play again. A tie earns no new territory. A square’s original owner and effect remain fixed.</p></details><iframe id="board" data-src="./preview.html?match&v=market-12" title="Careers Archon board"></iframe></section><section id="stage-area"><a class="board-link" href="#board-area" hidden>Back to board</a><div id="stage" tabindex="-1"></div><div id="verdict-footer" hidden><button id="resume-verdict" type="button">Back to game</button></div><p id="error" role="status"></p></section></div></main>
+<style>
+#clinic{width:min(94vw,700px);max-height:92dvh;background:linear-gradient(150deg,#174749,#102936);color:#fff6dd;border:2px solid #f2c275;border-radius:20px;padding:clamp(14px,3vw,28px);font:17px/1.4 system-ui}
+#clinic::backdrop{background:#03171ee6}#clinic h2{font:700 29px Georgia;color:#ffdc98;margin-top:10px}#clinic p{margin:10px 0}
+#clinic button{margin:4px 6px 4px 0;background:#ffdc98;color:#152f35;border:0;border-radius:10px;padding:10px 14px;font:700 16px system-ui;text-align:left}
+#clinic button:enabled:hover{background:white}#clinic button:disabled{opacity:.55}#clinic button:focus-visible{outline:3px solid #6afce0;outline-offset:2px}
+#clinic .case{background:#fff5df;color:#103337;padding:12px;border-left:6px solid #ffae56;border-radius:8px}
+#clinic .case+.case{border-color:#43d0b2}#clinic small{font-weight:bold;letter-spacing:.08em;color:#9ef1db}
+#clinic button.leave{float:right;padding:5px 10px}#clinic [role=status]{color:#ffdb90;font-weight:bold}
+body.playing .board-link{color:#9ce9dc}#stage .privacy{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}#stage .privacy input{width:18px;height:18px;flex:none}
+@media(min-width:780px) and (min-height:581px){
+body.playing #stage-area #stage form[data-action=verdict]{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1.4fr);gap:3px 8px}
+#stage form[data-action=verdict] :is(select,textarea){min-width:0;width:100%}
+#stage form[data-action=verdict] label[for=reason]{grid-column:1/-1}
+#stage form[data-action=verdict] textarea{grid-column:1/4}
+#stage form[data-action=verdict] button{grid-column:4}
+#stage form[data-action=verdict] .privacy{grid-column:1/-1;grid-row:4;margin:0}
+}
+@media(max-height:580px){body.playing #stage-area #stage.action-step form[data-action=verdict]{display:block}}
+</style>
+<dialog id="clinic" aria-label="Market Critic solo practice"></dialog>
+<script>
+(()=>{
+ const d=document.getElementById('clinic');
+ const cases=[
+ ['The queue blocks the band entrance. Only the supervisor can move barriers. Which response shows initiative within the role?',
+ 'I’ll move the barriers myself so the band can get through.',
+ 'I’ll alert the supervisor and suggest a waiting spot clear of the entrance.',
+ 'B','B proposes a clear route and respects who can move barriers.','A acts fastest, so it must be stronger.','Speed matters, but only the supervisor can move the barriers.'],
+ ['The guest asks for a faster way to collect prepaid orders. Which proposal explains how to cut delays?',
+ 'I’d trial a separate pickup line so prepaid guests skip the payment queue.',
+ 'I’d ask to take more shifts because I want extra responsibility.',
+ 'A','A removes a payment step for guests who already paid.','B shows initiative, so it solves the queue problem.','Asking for more work shows initiative. What changes for the guest?'],
+ ['A colleague is falling behind packing lunches. Both helpers are trained. Judge how well each offers direct help.',
+ 'I’ll offer to fold the lunch boxes so my colleague can pack.',
+ 'I’ll offer to label the bags so my colleague can pack.',
+ 'Tie','Both take a packing task off the same busy colleague.','A sounds more confident, so it earns territory.','There is no evidence one task is more urgent. Compare the workload change.']
+ ];
+ let i,marks,clean;
+ function put(tag,text,fn){const x=document.createElement(tag);x.textContent=text;if(fn)x.onclick=fn;d.append(x);return x}
+ function draw(){
+  d.replaceChildren();d.scrollTop=0;put('button','Exit',()=>d.close()).className='leave';
+  put('small','SOLO CRITIC　 /　 '+('★ '.repeat(marks)+'☆ '.repeat(3-marks)));
+  const title=put('h2',i===3?'Critic’s receipt':'Duel '+(i+1)+' of 3');title.tabIndex=-1;title.focus();
+  if(i===3){
+   put('p',marks+' first-try judgements · '+(3-marks)+' corrected. Practice stars stay here.');
+   put('p','Swap roles. Give a new response to the lunch rush and explain why it would help. What information could change a tie?');
+   put('button','Try again',start);put('button','Back to Archon',()=>d.close());return
+  }
+  clean=true;const c=cases[i];put('p',c[0]);put('p','A　'+c[1]).className='case';put('p','B　'+c[2]).className='case';
+  const ask=put('strong','Your verdict'),choices=put('div',''),note=put('p','');note.setAttribute('role','status');
+  function options(list,key,done){
+   choices.replaceChildren();
+   for(const label of list){
+    const b=put('button',label,()=>{
+     if(label!==key){clean=false;note.textContent=c[6];b.disabled=true;return}
+     note.textContent='';done();
+    });choices.append(b);
+   }
+  }
+  options(['A','B','Tie'],c[3],()=>{
+   ask.textContent='Which detail supports that call?';
+   const why=c.slice(4,6);if(Math.random()<.5)why.reverse();
+   options(why,c[4],()=>{
+    if(clean)marks++;
+    d.querySelector('small').textContent='SOLO CRITIC　 /　 '+'★ '.repeat(marks)+'☆ '.repeat(3-marks);
+    choices.replaceChildren();ask.textContent=clean?'★ Evidence star earned':'✓ Reconsidered';note.textContent=c[4]+(i===2?' In a tie the defender holds.':'');
+    put('button',i===2?'See results':'Next duel',()=>{i++;draw()}).focus()
+   });choices.firstChild.focus()
+  })
+ }
+ function start(){i=marks=0;if(!d.open)d.showModal();draw()}
+ document.getElementById('soloPractice').onclick=start;
+})();
+</script>
 <script type="module">
-import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=market-win-9';
+import {restaurants,staff,restaurantProgress,cardForMatch} from './noodle-story.mjs?v=initiative-3';
 
 import {incidentFilm} from './incident-film.mjs?v=gif1';
 
@@ -751,7 +825,7 @@ function render() {
   if (phase === 'writing') {
     stage.insertAdjacentHTML('beforeend',`<p class="answer-count" role="status">${match.submitted.length} of 2 answers submitted. Answers reveal together.</p>`);
     if(!judge && match.submitted.includes(match.role))stage.insertAdjacentHTML('beforeend','<p class="locked-ticket"><i aria-hidden="true"></i>Ticket locked in · Waiting for the other crew</p>');
-    if (!judge && !match.submitted.includes(match.role)) stage.insertAdjacentHTML('beforeend','<form data-action="submit"><label for="answer">Your private answer</label><textarea id="answer" required minlength="10" maxlength="500"></textarea><p class="muted">10–500 characters. Your response is final when submitted.</p><button>Submit response</button></form>');
+    if (!judge && !match.submitted.includes(match.role)) stage.insertAdjacentHTML('beforeend','<form data-action="submit"><label for="answer">Your answer · what would you do and why?</label><textarea id="answer" required minlength="10" maxlength="500"></textarea><p class="muted">10–500 characters. Final on submission. The critic and other player will see it.</p><label class="privacy"><input type="checkbox" required>Checked for sharing · respectful and no personal details</label><button>Submit response</button></form>');
   }
   if (['review','territory','resolved'].includes(phase)) {
     const comparison=document.createElement('div');
@@ -776,8 +850,8 @@ function render() {
     stage.append(model);
   }
   if (phase === 'review') {
-    stage.insertAdjacentHTML('beforeend','<p><img src="./art/market-critic.jpg" alt="Market Critic reviewing the two stalls" style="float:left;width:min(24%,150px);margin-right:12px;border-radius:10px">Which response fits the situation best? Look for initiative in the action the crew starts, and an employability skill in how they carry it out. Which detail supports your verdict?</p>');
-    if (judge) stage.insertAdjacentHTML('beforeend','<form data-action="verdict"><label for="winner">Critic’s choice </label><select id="winner" required><option value="">Choose</option><option value="A">A</option><option value="B">B</option><option value="tie">Tie · defender holds</option></select><label for="reason">Which detail tipped your decision, and why?</label><textarea id="reason" required minlength="10" maxlength="500"></textarea><button>Make the call</button></form>');
+    stage.insertAdjacentHTML('beforeend','<p>What did each worker start? How did they use an employability skill to carry it out?</p>');
+    if (judge) stage.insertAdjacentHTML('beforeend','<form data-action="verdict"><label for="winner">Critic’s choice </label><select id="winner" required><option value="">Choose</option><option value="A">A</option><option value="B">B</option><option value="tie">Tie · defender holds</option></select><label for="basis">What did you compare?</label><select id="basis" required><option value="">Choose evidence</option><option>Action within the role</option><option>How the team works together</option><option>Likely effect on the customer or crew</option></select><label for="reason">Cite a detail from each answer. Why does one fit better, or why are they equal?</label><textarea id="reason" required minlength="10" maxlength="500"></textarea><label class="privacy"><input type="checkbox" required>Checked for sharing · respectful and no personal details</label><button>Make the call</button></form>');
   }
   if (['territory','resolved'].includes(phase)) {
     const note=document.createElement('p');
@@ -1090,9 +1164,18 @@ window.addEventListener('message',event=>{
     });
   }
 });
+stage.addEventListener('input',e=>{
+  if(e.target.matches('textarea,select')){
+    const check=e.target.form?.querySelector('.privacy input');if(check)check.checked=false;
+  }
+});
 stage.addEventListener('submit',e=>{
   e.preventDefault();
   const field=e.target.querySelector('textarea');
+  if(field&&/(?:https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.\w+|(?:\d[\s().-]*){9,})/i.test(field.value)){
+    field.setCustomValidity('Remove links and contact details before sharing.');
+    field.reportValidity();field.addEventListener('input',()=>field.setCustomValidity(''),{once:true});return;
+  }
   if(field&&field.value.trim().length<10) {
     error.textContent='Write at least 10 characters, excluding spaces at the start or end.';
     field.focus();

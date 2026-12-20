@@ -26,7 +26,7 @@ function campaign(){
  const no=(k,text)=>card(k,text,false);
  const benefits=()=>group('Find the benefits of initiative','Collect outcomes, leave actions',gains.map(k=>card(k,term(k))),[no(b,term(b))]);
  return [
- [group('Find initiative keywords','Catch both keywords',[card(0,'Proactive'),card(2,'Vocalising opinions')],[no(-1,'Waiting for directions'),no(-1,'Following instructions')])],
+ [group('Find initiative keywords','Catch both keywords',[card(0,term(0)),card(2,term(2))],[no(-1,'Waiting for directions'),no(-1,'Following instructions')])],
  [single(a,2),single(e,2)],
  [group('Go beyond assigned work','Catch both examples of initiative',[card(b,skills[b][3]),card(c,skills[c][4])],shuffle(routine).slice(0,2).map(t=>no(-1,t)))],
  [single(d)],
