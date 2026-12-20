@@ -1,3 +1,4 @@
+import {cleanLook,dress} from './studio-progress.mjs?v=studio1';
 import {WHOLE_AVATARS} from './whole-avatar-catalog.mjs?v=named-students-20261011';
 export const STORAGE_KEY = 'career-empire-3d-profiles-v2-tripo';
 export const SKIN = { porcelain:'#edc9af', sand:'#d2a075', warm:'#b7774f', copper:'#955d3e', mahogany:'#65432f', deep:'#39281f' };
@@ -52,6 +53,7 @@ export function normaliseProfile(value = {}) {
   if (Object.hasOwn(SKIN,value.skin)) profile.skin=value.skin;
   for (const key of Object.keys(DEFAULT_COLOURS)) if (/^#[0-9a-f]{6}$/i.test(value.colours?.[key] || '')) profile.colours[key]=value.colours[key];
   for (const key of Object.keys(profile.future)) profile.future[key]=String(value.future?.[key] || '').slice(0,500);
+  if(value.studioLook&&typeof value.studioLook==='object'){profile.studioLook=cleanLook(value.studioLook);if(profile.body==='pantstest')dress(profile,profile.studioLook);}
   return profile;
 }
 export const STARTERS = [normaliseProfile({id:'avery',name:'Avery',body:'antonio',skin:'warm',accessory:'backpack'}),normaliseProfile({id:'morgan',name:'Morgan',body:'b',skin:'deep',hair:'bob',bottom:'skirt',outer:'none',jumper:true,accessory:'glasses',colours:{hair:'#2a221d',top:'#e9e3dd',jumper:'#8a4260',bottom:'#354547',eye:'#895b2e'}})];
@@ -63,7 +65,7 @@ export function loadProfiles(storage) {
     const profiles=raw.profiles.slice(0,24).map(normaliseProfile).filter(p=>{if(seen.has(p.id))return false;seen.add(p.id);return true;});
     if (!profiles.length) throw new Error('Empty');
     return {profiles,activeId:profiles.some(p=>p.id===raw.activeId)?raw.activeId:profiles[0].id};
-  } catch { return {profiles:structuredClone(STARTERS),activeId:STARTERS[0].id}; }
+  } catch { return {profiles:structuredClone(STARTERS.slice(0,1)),activeId:STARTERS[0].id}; }
 }
 export function saveProfiles(storage,state) {
   const profiles=state.profiles.map(normaliseProfile);

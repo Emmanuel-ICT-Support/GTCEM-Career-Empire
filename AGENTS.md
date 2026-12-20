@@ -946,3 +946,13 @@ After positive preview feedback, Tania explicitly requests “send to live pleas
 12 November 2026 — Capabilities monitor release. A separate Careers Advice Centre monitor opens the public capabilities catalogue, with the authenticated Student Hub portfolio linked from there. Includes the one-page learner STAR form and the existing light teacher theme applied to the evidence matrix. Prepared against the deployed c787440 base; other working checkout edits were excluded.
 
 12 November 2026 — Campus map now marks Capabilities at the Careers Advice Centre. Local Chrome verified the marker and the monitor and shop routes. Release manifest verification passed.
+
+
+## Avatar Studio qualified candidate —20December2026
+
+CE-CHANGE-20261220-182/183. Review the138inherited source versions against the unchanged November release baseline. Restore recorded board-camera defaults and7.8unfocused orbit minimum in implementation; preserve original camera assertions and focused/seat presets. The earned wardrobe, synchronous completed-shift banking and exact manifest reconciliation remain scoped to this candidate. Native fictional1280/1366/390Studio and1280/390both-seat camera checks pass. No real sign-in, classroom, physical-device or institutional security acceptance follows from source tests. Keep product-change security classification and genuine exact-version receipts; Blueprint reporting-only reviews must not authorise a game push. Existing dirty owner CI and older development are preserved. Publication remains pending the actual product release gate and independent live verification.
+
+
+## Successor reconciliation —20December2026
+
+Tania requests complete current DET+CEWA/check reconciliation then Studio release. Preserve deployed27Novembercamera implementation and all14/16/20Decemberprivacy/auth/arcade work. Earlier20Novemberliteral camera tests are superseded only for pose/minimum by f11c0a6; retain frustum, angular, above-floor/promenade, standalone, input and focus safeguards. Add focused1.8/board4.2restoration checks. No camera runtime rollback. Cosmetic practice remains separate from competence, wages and real Portfolio evidence. The older-default24file stage is historical/withdrawn; qualify this successor against exact current source and native flows before genuine published receipts and normal guarded release. No school/institutional security acceptance inferred.

@@ -33,7 +33,8 @@ it('keeps captions visible without speech and clears on exit',()=>{
 });
 it('builds dusk layers, progresses on saved events and hides scenery indoors',()=>{
  vi.stubGlobal('window',{matchMedia:()=>({matches:false})});
- const loader=vi.spyOn(T.TextureLoader.prototype,'load').mockImplementation((url,ready)=>ready(new T.Texture()));
+ vi.stubGlobal('document',{createElement:()=>({getContext:()=>({fillRect(){},strokeRect(){},fillText(){},createRadialGradient(){return {addColorStop(){}}}})})});
+ const loader=vi.spyOn(T.TextureLoader.prototype,'load').mockImplementation((url,ready)=>ready(new T.Texture({width:1024,height:512})));
  try{
  const scene=new T.Scene(),harbour=waterfront(scene),root=scene.children[0];
  const levels=[{}, {accepted:true},{accepted:true,trials:[{outcome:{effective:true}}]},{paid:true}].map(s=>{
@@ -45,15 +46,18 @@ it('builds dusk layers, progresses on saved events and hides scenery indoors',()
 });
 it('centres the CBD away from a texture join and keeps the bank steady as the avatar walks',()=>{
  vi.stubGlobal('window',{matchMedia:()=>({matches:false})});
- const texture=new T.Texture(),loader=vi.spyOn(T.TextureLoader.prototype,'load').mockImplementation((url,ready)=>ready(texture));
+ vi.stubGlobal('document',{createElement:()=>({getContext:()=>({fillRect(){},strokeRect(){},fillText(){},createRadialGradient(){return {addColorStop(){}}}})})});
+ const texture=new T.Texture({width:1024,height:512}),loader=vi.spyOn(T.TextureLoader.prototype,'load').mockImplementation((url,ready)=>ready(texture));
  try{
   const scene=new T.Scene(),harbour=waterfront(scene),sky=scene.children[0].children[0];
   texture.updateMatrix();
   const centre=new T.Vector2(.5,.5).applyMatrix3(texture.matrix);
   expect(centre.x).toBeCloseTo(.60);
   expect(texture.wrapS).toBe(T.MirroredRepeatWrapping);
+  const camera=new T.PerspectiveCamera();
   for(const z of [21,10,4]){
-   harbour.tick(1,false,{position:{x:3,z}});
+   camera.position.set(3,0,z);
+   harbour.tick(1,false,camera);
    expect(sky.position.toArray()).toEqual([3,1.3,z]);
   }
  }finally{loader.mockRestore();vi.unstubAllGlobals();}

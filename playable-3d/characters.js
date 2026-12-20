@@ -5,8 +5,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {downloadAvatar} from './avatar-download.js?v=entry-load-20260921';
-import {SKIN} from './profiles.js?v=test-characters-20261013';
+import {SKIN} from './profiles.js?v=studio1';
 
+let customise;
 const loader = new GLTFLoader();
 const draco = new DRACOLoader();
 draco.setDecoderPath('./vendor/draco/');
@@ -157,6 +158,7 @@ export async function loadProfileKit(profile,onBaseReady) {
   onBaseReady?.();
   if(profile.body!=='pantstest')return kit;
   const pending=[];
+  if(profile.studioLook&&!customise)pending.push(import('./style.js?v=studio1').then(m=>{customise=m.customise}));
   if(profile.hairStyle && profile.hairStyle!=='none')pending.push(loadWardrobeItem(kit,'hair',profile.hairStyle,'hair-'+profile.hairStyle+'.glb'));
   if(profile.shoeStyle && profile.shoeStyle!=='none')pending.push(loadWardrobeItem(kit,'shoes',profile.shoeStyle,'shoes-'+profile.shoeStyle+'.glb'));
   if(profile.outer!=='none')pending.push(loadWardrobeItem(kit,'pants',profile.pantsStyle,'occupational-pants-'+profile.pantsStyle+'.glb'));
@@ -321,6 +323,13 @@ function createSimpleTripoCharacter(profile) {
   let disposed=false;
   const positioned = new THREE.Group();
   positioned.add(model);
+  const owned=new Set();
+  if(profile.body==='pantstest'&&profile.studioLook&&customise){
+    const existing=new Set();
+    positioned.traverse(n=>{if(n.isMesh){existing.add(n.geometry);existing.add(n.material)}});
+    customise(positioned)(profile.studioLook);
+    positioned.traverse(n=>{if(n.isMesh){if(!existing.has(n.geometry))owned.add(n.geometry);if(!existing.has(n.material))owned.add(n.material)}});
+  }
   return {
     model: positioned,
     mixer: anim.mixer,
@@ -332,7 +341,7 @@ function createSimpleTripoCharacter(profile) {
     dispose() {
       if(disposed)return;disposed=true;
       anim.disposeMixer();
-      if(wholeAvatar(profile.body)){
+      if(wholeAvatar(profile.body)||profile.studioLook){
         const skeletons=new Set();model.traverse(n=>{if(n.isSkinnedMesh)skeletons.add(n.skeleton);});
         for(const skeleton of skeletons)skeleton.dispose();
       }
@@ -340,6 +349,7 @@ function createSimpleTripoCharacter(profile) {
         if(material.userData.ownedCheckTexture)material.map?.dispose();
         material.dispose();
       }
+      for(const resource of owned)resource.dispose();
       positioned.removeFromParent();
       releaseKit(profile.body);
     }

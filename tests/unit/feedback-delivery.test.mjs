@@ -2,7 +2,7 @@ import {test} from 'vitest';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const source=fs.readFileSync(new URL('../../src/services/feedback-widget.js',import.meta.url),'utf8').replace('  function init() {','  windowObj.feedbackTest={submitFeedback,buildTeacherFeedbackMessage};\n  function init() {');
+const source=fs.readFileSync(new URL('../../src/services/feedback-widget.js',import.meta.url),'utf8').replace('  async function init() {','  windowObj.feedbackTest={submitFeedback,buildTeacherFeedbackMessage};\n  async function init() {');
 function fixture(client){
  const saved=[],sent=[];const window={location:{pathname:'/playable-3d/'},CareerEmpireSupabase:{getClient:async()=>client?.(sent)}};
  vm.runInNewContext(source,{window,document:{body:{dataset:{}},readyState:'loading',addEventListener(){}},localStorage:{getItem:()=>null,setItem:(...args)=>saved.push(args)},crypto:{randomUUID:()=> 'local-test'}});

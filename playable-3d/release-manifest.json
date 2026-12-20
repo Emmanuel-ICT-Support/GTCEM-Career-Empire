@@ -1,8 +1,8 @@
 {
-  "release": "archon-free-look-20261120",
+  "release": "avatar-studio-current-design-20261220",
   "gameUrl": "/playable-3d/",
-  "baseCommit": "97c8ac00cb8eb6dafe9a0454a89eedb83004e9d0",
-  "scope": "Archon-only camera free look, broader safe orbit and dual-touch pinch; retain shared close/reset view, camera rail, click-to-play, standalone art inputs, restaurant state/rules and released Market/teacher matrix. No backend/auth or real learner-data changes.",
+  "baseCommit": "864ccc83b29316c683f65b2221c3b9cf41533264",
+  "scope": "Earned Avatar Studio wardrobe and replay-safe cosmetic banking; preserve deployed camera, newer privacy/auth/arcade learning, existing profile/account/run boundaries. Reconcile exact current manifest identities and superseded camera test expectations with current behavioural safeguards.",
   "files": [
     {
       "path": "../Assets/EST Preparation/communication-portrait.mp4",
@@ -226,7 +226,7 @@
     },
     {
       "path": "../dashboards/student.html",
-      "sha256": "2934be29983ba5f8142099fc9d93694b3ba7632a3430b84eb5ee5473809968e8"
+      "sha256": "a16fe08cf0569f6703085fc888946649e67f86b1314d4ce25845d7e57fa68fbb"
     },
     {
       "path": "../dashboards/teacher-game-theme.css",
@@ -238,7 +238,7 @@
     },
     {
       "path": "../dashboards/teacher.html",
-      "sha256": "1f118c80ace834661aedd97e637421be1b0714a2bd07fd56a8fb7ff92feb704c"
+      "sha256": "0f37646016089cd71434dc71365804f6b7992fc1d9d1154015f554bb6bced6e2"
     },
     {
       "path": "../data/employability-skills.json",
@@ -306,47 +306,47 @@
     },
     {
       "path": "../modules/archon-careers/hosted/art/board-staff/juniper-cashier.glb",
-      "sha256": "1b0f4a199c72474b2ec7bba0a53da0eaedcf0402e7b1c73151c898858d387f2d"
+      "sha256": "06071f68ecaff7b60dd4814c473c2858a2702c06fba02927367c0839c0cb5368"
     },
     {
       "path": "../modules/archon-careers/hosted/art/board-staff/juniper-chef.glb",
-      "sha256": "8751b0f4c90dc8f75ce1167494003dec0ba029cc1b9d6d72c576e61d176a147a"
+      "sha256": "e2e7a7424b471445e36626d454d3264ea66b70af08640aec10a50f162120e973"
     },
     {
       "path": "../modules/archon-careers/hosted/art/board-staff/juniper-cleaner.glb",
-      "sha256": "6b325788be59d0a111babeb3299aa53edd79715edae5f2be73659436eeacc259"
+      "sha256": "248a068da4dc98ce633808f85f5e0aa5d4710bd2ffbe8583c2411be06f6be55c"
     },
     {
       "path": "../modules/archon-careers/hosted/art/board-staff/juniper-owner.glb",
-      "sha256": "c10de1f6f01de398901e8afdc616a60d755462f3d825686166f76ac249988f4e"
+      "sha256": "961c755e39ca3e36e45a08a3e74a55db5c847539050feee67523aff837ee5aa8"
     },
     {
       "path": "../modules/archon-careers/hosted/art/board-staff/juniper-waiter.glb",
-      "sha256": "6c5983234095b720b9de7d504cb9a2e7fdb5f6d20038d47b77b2b4d9320f12cb"
+      "sha256": "55cfd3d3c906ca9dec2a2380cae2a6484338521fc6cfbd6eb4aed338c174bd6b"
     },
     {
       "path": "../modules/archon-careers/hosted/art/board-staff/lantern-cashier.glb",
-      "sha256": "35816bbff63fa5f73495971cef820f804750b39faab3cecc93b24ef1a78743ad"
+      "sha256": "8257e984586168d33c35994223305a0ebdfe1755021f4f94451b7ea787eba546"
     },
     {
       "path": "../modules/archon-careers/hosted/art/board-staff/lantern-chef.glb",
-      "sha256": "d31c54b3ae1381c54c34fc24f62a5eced1d30c36b08d76f1a8e45b310e8a5311"
+      "sha256": "ba7e0a03a607da913daeac74fefde67089d190a049983ce34fecd000b4ddacd3"
     },
     {
       "path": "../modules/archon-careers/hosted/art/board-staff/lantern-cleaner.glb",
-      "sha256": "6ef00885c8bb3bab2dd83303351827f7f205bbc39945c06d690743b4a0aeefca"
+      "sha256": "7ac7dafdf7bf4d86750183880160f222c694b97481146a1779b621764feb9ba8"
     },
     {
       "path": "../modules/archon-careers/hosted/art/board-staff/lantern-owner.glb",
-      "sha256": "9e149d82eb17a144ea5a9fb244d1f3766a911209a73e934b23741c9e48d4355e"
+      "sha256": "242df17a0549516c2c082162aba2b2b2f368dcd6ba71f98f1a0a24266abb149a"
     },
     {
       "path": "../modules/archon-careers/hosted/art/board-staff/lantern-waiter.glb",
-      "sha256": "9279796c6cf4179c2cc94eeb9f822f0b57e385af6ffbd0e68b19277a43e3b0a7"
+      "sha256": "ff6b52a61011d3b896d31ba266ce6b27870e9700551746482a1b1709ef841b48"
     },
     {
       "path": "../modules/archon-careers/hosted/art/board-staff/manifest.json",
-      "sha256": "5f9655d98f91edc36ae228b7262a9ac52e4c4a7f3ff51cfb861d355a9ce74e01"
+      "sha256": "25bc3b5cf269420095ba54d6c6d6f52cd92e32437dc9c5dc97df7be5241c4ee7"
     },
     {
       "path": "../modules/archon-careers/hosted/art/hair-bob.glb",
@@ -414,7 +414,7 @@
     },
     {
       "path": "../modules/archon-careers/hosted/index.html",
-      "sha256": "f822fe8e10a854650a45aff4a40959a5dc5ce7817279e8a87222617f55386637"
+      "sha256": "2a41be78718230e22ad63e81108ca74ca5071fdcf5c13c79e93b230b65c36755"
     },
     {
       "path": "../modules/archon-careers/hosted/noodle-rivalry.css",
@@ -422,15 +422,15 @@
     },
     {
       "path": "../modules/archon-careers/hosted/noodle-story.mjs",
-      "sha256": "f6f4e1b875a058ce9ef742235633b46d93e91e8ee0f2138d1ed3c417f7caf289"
+      "sha256": "ac8dbc176f030d34e1b265ece12d77301b0257eb4ee9b1aac2bfba4270e54f34"
     },
     {
       "path": "../modules/archon-careers/hosted/parallel/gameplay/board-camera.mjs",
-      "sha256": "dbffbe3951775a9b6148d8dbf266dbcb21cbc5a52aff8bcd5dbdedee47099ea9"
+      "sha256": "1e4b978b720fd36864260461b4b169b82a462abd8327941f90aebd482c15b178"
     },
     {
       "path": "../modules/archon-careers/hosted/parallel/gameplay/match-client.mjs",
-      "sha256": "227e4274b471da6b6d3ae911b27d7e62efb8c8c8038c656b00ede5b1d3486960"
+      "sha256": "2267b32f4e5762be60a6cfb2da0933ee3974972f1d09514dad755ea2b23dd053"
     },
     {
       "path": "../modules/archon-careers/hosted/parallel/gameplay/player.css",
@@ -438,7 +438,7 @@
     },
     {
       "path": "../modules/archon-careers/hosted/parallel/gameplay/plaza-doors.mjs",
-      "sha256": "92d101ffefcbc3afb5eee32cf4a42d89310b536c63cfede5c681ab557b270533"
+      "sha256": "772b49f0452e5287c614ca980dc9d98e258b944561bed0fcfb06b00466ff5868"
     },
     {
       "path": "../modules/archon-careers/hosted/parallel/pieces/showcase-pieces.mjs",
@@ -446,15 +446,15 @@
     },
     {
       "path": "../modules/archon-careers/hosted/preview.html",
-      "sha256": "eb614147e0def1561f7c34bc34c551dce97c28cce933b487c05ca9d931071e89"
+      "sha256": "94c903b6a437adac8d88e57eb20969373d69fdbb5b2a0df23c95c9712114ac3b"
     },
     {
       "path": "../modules/archon-careers/hosted/preview.js",
-      "sha256": "652dfa97b03a081f60a6a784b9e808dea4474be7266aadcf362f43b1276b52e6"
+      "sha256": "a0204133235e55b7688a863e02c34656e9e0e6d254bad7a9a29b38d03eefa339"
     },
     {
       "path": "../modules/archon-careers/hosted/restaurant-scene.mjs",
-      "sha256": "6cc43cf922fb46bdeff304905da1f7db747405e0a2e5a3d7d31184d59c811f61"
+      "sha256": "1e9cfe6ab06abbd83828ebafafb5e3ff003cca600b08608bef8bd15840a86a9a"
     },
     {
       "path": "../modules/archon-careers/hosted/staff-faces.mjs",
@@ -466,7 +466,7 @@
     },
     {
       "path": "../modules/archon-careers/hosted/static-staff.mjs",
-      "sha256": "cd427d6ae73dbb8754553d6479a17fb83f2c6a1bfee42a92e7b435551adedfee"
+      "sha256": "5a99c385f0643ba0e68e95ca1fbe00b1468031bfb5ff0285350f92462f83b627"
     },
     {
       "path": "../modules/archon-careers/hosted/vendor/loaders/GLTFLoader.js",
@@ -554,7 +554,7 @@
     },
     {
       "path": "../modules/est-prep/index.html",
-      "sha256": "d9e73febdbd7b9b0623ea8f3f2a9229a175489d05d430c76917cfdabe92eac8c"
+      "sha256": "78c60ba67f19ae74950eb3312e3971b3c20b8c9e51056f2dbf751a26fd65b6e9"
     },
     {
       "path": "../modules/est-prep/vault-bridge-playtest.html",
@@ -574,7 +574,7 @@
     },
     {
       "path": "../modules/initiative/parallel/learning/lesson.mjs",
-      "sha256": "6d159cd7106ed39413fc53f1383a49fed22945cdfa5ec2964d4fd0825ea437c2"
+      "sha256": "5053752153d68fc8729f6f48d2f27a8138741ca50aa958b1127528561265c51f"
     },
     {
       "path": "../modules/initiative/parallel/learning/library.json",
@@ -594,7 +594,7 @@
     },
     {
       "path": "../src/services/feedback-widget.js",
-      "sha256": "90bad9446f2e31fcf75b36eac271b50de898222999ed709dd925aacd91a542b0"
+      "sha256": "e4fff9829dc9d06e96f0be6f6dbc1835c535961620a5a1a9c7db0e9a9d0c50ad"
     },
     {
       "path": "admin-preview.mjs",
@@ -606,7 +606,7 @@
     },
     {
       "path": "app.js",
-      "sha256": "1aa48a15dc74e85ea106407c7e3c3ca1034bb662de384f732ee420ca67b67e7d"
+      "sha256": "d46c74d7a16e589fca0917c4591fd7d24511905348a2f52579b55e6c5822e077"
     },
     {
       "path": "arcade-carnival.js",
@@ -1138,7 +1138,7 @@
     },
     {
       "path": "characters.js",
-      "sha256": "4a4341e07fd4f54e08b90ee5fe0178d47f121447b83ef81d6200c25ad5773705"
+      "sha256": "9dd8e9c1a7d2af71f22df9ba51424eddb091768a3fe92a16a854b36aad5715c0"
     },
     {
       "path": "classroom-gate.mjs",
@@ -1306,7 +1306,7 @@
     },
     {
       "path": "echo-state.js",
-      "sha256": "2ba0da51110fe75b631c85a3bdab62b81d7f8effe322a470c7d3441b1ffa2ac0"
+      "sha256": "807c79c9b2a3ad02fe1a651c7a5a63d7825567006cd2cb3016821b52293e86d7"
     },
     {
       "path": "environment.js",
@@ -1390,7 +1390,7 @@
     },
     {
       "path": "evidence-express.js",
-      "sha256": "9201e98c8dfc0287e8a705bd7371fd7bb72593623a5f6b2343c73238865f72d5"
+      "sha256": "871593f7f97e80b11fe624071e208015dd39a32c69afe7c613a8d1318b26be46"
     },
     {
       "path": "exploration-tools.css",
@@ -1422,7 +1422,7 @@
     },
     {
       "path": "guest-shell.mjs",
-      "sha256": "240e1e78c2025700fd9c9c1479bb84c08cfdc71e2bcadddcfbd1645bb04843f8"
+      "sha256": "96c0b755a41c697d179ded2ab1d2607b2fe839cd20c52879831f5142f359c5e9"
     },
     {
       "path": "header-controls.css",
@@ -1446,11 +1446,11 @@
     },
     {
       "path": "index.html",
-      "sha256": "528060ed34cfff6626c0d3d5864749bf6cb64f70c3573f55a8573b8657baf11e"
+      "sha256": "f6ad9e0bc270a5207717fcdb3aef257b26414a1f314baa4f8b4b63f5a783321c"
     },
     {
       "path": "initiative-field-guide.html",
-      "sha256": "063ebe50f63f1ccee2f63f25e24a70ad9be27b6885d2b9679ba99e3e57dc2971"
+      "sha256": "a6b1c05db4e513fc059699cc1874f4ef117cb8fd9730601301e66e7ce4ff2286"
     },
     {
       "path": "initiative-market.mjs",
@@ -1478,11 +1478,11 @@
     },
     {
       "path": "learning-resources.css",
-      "sha256": "977b6713e70bb8ea71c2ece0062e40176a0716d69d634bfc631f23d219abf6bf"
+      "sha256": "fe37798cc81530722fc78b48147b1d037c22e084da28f28dbe8ce00b59165ad4"
     },
     {
       "path": "learning-resources.js",
-      "sha256": "c3c490771f649ec05630d49bdcbefd1afc477bbfd23fe188b54eae2d66e12635"
+      "sha256": "fec542842efbe46774eee564b2b8e9cb897919111daa1aa816eb1865e64f34bb"
     },
     {
       "path": "locomotion.js",
@@ -1490,7 +1490,7 @@
     },
     {
       "path": "market-access-page.mjs",
-      "sha256": "15da44baddf3ce306488d573b94b5cb527cac2a5fbe789eda8dda63ed57144fe"
+      "sha256": "806bcee286db4a1fa04ddf9f36a5bff4a6573f86dc8ac7661bd886754bd6584b"
     },
     {
       "path": "market-access.css",
@@ -1526,7 +1526,7 @@
     },
     {
       "path": "market-entrance/market-entrance.mjs",
-      "sha256": "24e6959302042932f673dda7efc5e9bd10bbbb2f415344c71273e6e9b39a3b16"
+      "sha256": "d6611fe7399db0e15d7f95043e09878a63df1e3480bcc0113db570f4fd2708e5"
     },
     {
       "path": "market-entrance/market-trial.jpg",
@@ -1542,7 +1542,7 @@
     },
     {
       "path": "market-initiative.mjs",
-      "sha256": "f19310d86cc2e8f0b400a8effa30d2e2f2d109e817f62abcab00948f65940b18"
+      "sha256": "51e9e71016470e610d17532d564c06ceead378b167da9153a39a9d4cb470f3a7"
     },
     {
       "path": "market-learning-routes.mjs",
@@ -1550,15 +1550,15 @@
     },
     {
       "path": "market-surroundings.js",
-      "sha256": "6c5ee529f49d408cdd358e68900cce4aa210e64cb89cc59a91a6c64e9aca285e"
+      "sha256": "2e91d685a11fa6cfa1a1199ded7df1ebe60a6ad40c2e37f7323a5370d4f37a0a"
     },
     {
       "path": "market-teaching.mjs",
-      "sha256": "8b63c7a30a64132a0b1c922429d4d174a660c372bedc59baaba1c554073cea7f"
+      "sha256": "c64cd8ae4e7a79c55fa8b6b1ad1c292fd1a31196ea8ba91ee6acc7ad9bce2685"
     },
     {
       "path": "market-welcome.mjs",
-      "sha256": "84147d7baeacce3398b9a1629859e9512eec3b65357a75a76df9322fb3ef692d"
+      "sha256": "1de2f59f3fe7bab801370eb57648d29d0202179c1cb1bffdafc970ed815f0dd4"
     },
     {
       "path": "mobile-play.css",
@@ -1570,23 +1570,23 @@
     },
     {
       "path": "night-market-agency.js",
-      "sha256": "7d2f3d78ea6d92883bd42696b6e57359a42e6f2d8e77e914744bb033bd7ce5ae"
+      "sha256": "51265bd89731c58bdfad4cecfa5ca39941e59a3507dcf95d3cdb781835cd15d7"
     },
     {
       "path": "night-market-state.js",
-      "sha256": "fad73d5a22accf1bf53853b7bf380e509639cf14604c6ac71ea023062a1739fd"
+      "sha256": "c7664372bf8d34c648875c52d5281ca309f6a3fdc489ee836d47eda9ad09fdb8"
     },
     {
       "path": "night-market.css",
-      "sha256": "112992e58e1c0cd6f84fea111887e7e031a18ca38555ddb3a6dad7ad05205b86"
+      "sha256": "3b1ba27c36b49020fbc26c4fa6084494dc3657ae5a98905c3a747199767d0242"
     },
     {
       "path": "night-market.js",
-      "sha256": "844a108f4ca7856802858e8ed4608a948b5dd67dd7fd6ee2f57747e7f8297cd3"
+      "sha256": "d49b8b08460dd49f20132b6267f5a7cf8cc5f64859e4d8e810c6632b5e889b6d"
     },
     {
       "path": "opening-chapters-state.js",
-      "sha256": "80a5e52931c2add1ef86cb95d7cf916b35f4b69a5ddc5838df9a22a3fb3ad94c"
+      "sha256": "61c53c9b2e26401da53838f830861f28fb62b41bb7a465638eb9441b6b78b901"
     },
     {
       "path": "opening-chapters.js",
@@ -1602,7 +1602,7 @@
     },
     {
       "path": "orientation-tour.mjs",
-      "sha256": "ce3244a928f00a2ebb742f1640f20a72f7bb8ee7651e882718eb9ee1894c315b"
+      "sha256": "13f6da4b69f374a001d2912bcd29eb34042b8057e99b93b3b165cff8e1d98784"
     },
     {
       "path": "phone-assets.js",
@@ -1614,7 +1614,7 @@
     },
     {
       "path": "profiles.js",
-      "sha256": "774f7717d1fb0e864133e58a4bca43d50e43588bc6cba1b43037e4e9fb75b5d9"
+      "sha256": "3ba8ad44fd04c318e3a1fe03d44a7ec1f6306dd85c177802d81009969b0c3261"
     },
     {
       "path": "proximity-gate.mjs",
@@ -1787,6 +1787,22 @@
     {
       "path": "../dashboards/teacher-capability-demo.js",
       "sha256": "6390496f20f611846fa323290609f189f97f689877a258a1d69eeb4aef884a4d"
+    },
+    {
+      "path": "style.js",
+      "sha256": "cc47d0974c746dcaf57e93e7da48479896880ee9cb2f9bf54ad864e63057d70a"
+    },
+    {
+      "path": "wardrobe.js",
+      "sha256": "21d1dc7433e0eb61d21378dd46e7852d3e704ec3d6f0ea809a397c40fafc689c"
+    },
+    {
+      "path": "studio-progress.mjs",
+      "sha256": "c2bf09cdca9933ca831628cbf54db86fddd0159cea698c87ce8b96ab47d511b2"
+    },
+    {
+      "path": "studio-awards.mjs",
+      "sha256": "5d69a2ef860af3c035aa9d6ac0511e1564d0f4c777181a5374703592dc21ada5"
     }
   ],
   "estVideo": {

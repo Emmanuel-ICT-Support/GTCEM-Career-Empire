@@ -1,3 +1,4 @@
+import {access, rewardUI} from './studio-progress.mjs?v=studio1';
 import {createDestinationPreparation,isMarketSurface} from './destination-preparation.mjs?v=destination-loading-20261119';
 import {showMarketAccessLinks} from './market-access.mjs?v=destination-loading-20261119';
 import {careersPitch,careersLookHeight,careersPortfolioRoute} from './careers-view.mjs?v=portfolio-careers-core-20261113';
@@ -31,8 +32,8 @@ import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {createWorlds,sign} from './world.js?v=est-podium-pan-20261113';
 import {LEGACY,EST,CAREERS} from './destinations.js?v=demo-20260914';
-import {loadCharacterKit,loadProfileKit,createCharacter,createFallbackCharacter,isSimpleBody} from './characters.js?v=test-characters-20261013';
-import {loadProfiles,saveProfiles,normaliseProfile,OPTIONS,SKIN,PHASES,TEST_CHARACTER_INFO,COLOUR_PRESETS} from './profiles.js?v=test-characters-20261013';
+import {loadCharacterKit,loadProfileKit,createCharacter,createFallbackCharacter,isSimpleBody} from './characters.js?v=studio1';
+import {loadProfiles,saveProfiles,normaliseProfile,OPTIONS,SKIN,PHASES,TEST_CHARACTER_INFO,COLOUR_PRESETS} from './profiles.js?v=studio1';
 
 const $=id=>document.getElementById(id),canvas=$('scene');
 // Pixel readback synchronises the GPU. Reserve it for explicit visual diagnostics.
@@ -49,6 +50,15 @@ const gameSession=window.CareerEmpireGameRun;
 const gameStorage=adminReviewRequested?createPreviewStorage():(gameSession?.storage||localStorage);
 const journey=createJourneyStore(gameStorage);let discoveryHandover=null;
 const state=loadProfiles(isolatedDiscovery?reviewProfiles:gameStorage);
+let studioMask=0,studioMarketStorage;
+function studioAccess(){
+ return access({explored:!!journey.snapshot().discoveries.oval,mask:studioMask,review:adminReviewRequested})
+}
+async function refreshStudioRewards(){
+ const {bank,rewardStorage}=await import('./studio-awards.mjs?v=studio1')
+ studioMask=bank(gameStorage,studioMask)
+ studioMarketStorage??=rewardStorage(gameStorage,mask=>{studioMask|=mask})
+}
 let discovery=null,intro=null,explorationTools=null,revealCameraStart=null;
 let frameGate,surfaceUploads,softwarePresentation,portraitCapturePending=false,lastUploadWorldPose=null;
 let previewAssetsReady=false,presentedPreviewRequest=-1,submittedView=null;
@@ -302,10 +312,11 @@ function renderEditor(){
   document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===editorTab);b.setAttribute('aria-pressed',b.dataset.tab===editorTab);});
   const simple=isSimpleBody(draft.body);
   if(editorTab==='identity'){
-    const choices=WHOLE_AVATARS.map(({id,name})=>[id,name]);
+    const choices=studioAccess().choices;
     if(!choices.some(([id])=>id===draft.body))choices.unshift([draft.body,'Current: '+bodyName(draft.body)]);
     root.append(field('Name','name'),field('Character','body','select',choices));
-    const tests=document.createElement('details');
+    rewardUI(root,draft,studioAccess(),changeDraft,true);
+    if(adminReviewRequested){const tests=document.createElement('details');
     const summary=document.createElement('summary');summary.textContent='Test characters';tests.append(summary);const archiveNote=document.createElement('p');archiveNote.className='hint';archiveNote.textContent='Archived experiments with different capabilities. Choose a test to see what it supports.';tests.append(archiveNote);
     tests.addEventListener('toggle',async()=>{
       if(!tests.open || tests.dataset.loaded)return;
@@ -314,8 +325,8 @@ function renderEditor(){
         if(!tests.isConnected)return;
         tests.append(field('Test character','body','select',TEST_AVATARS));tests.dataset.loaded='ready';
       }catch{delete tests.dataset.loaded;const note=document.createElement('p');note.textContent='Could not load test choices. Close and reopen to retry.';tests.append(note);}
-    });root.append(tests);
-    if(TEST_CHARACTER_INFO[draft.body]){const note=document.createElement('p');note.className='hint';note.textContent=TEST_CHARACTER_INFO[draft.body].description;root.append(note);}
+    });root.append(tests);}
+    if(adminReviewRequested&&TEST_CHARACTER_INFO[draft.body]){const note=document.createElement('p');note.className='hint';note.textContent=TEST_CHARACTER_INFO[draft.body].description;root.append(note);}
     if(simple){
       if(WHOLE_AVATARS.some(item=>item.id===draft.body)){const note=document.createElement('p');note.className='hint';note.textContent='This whole character keeps their own appearance and animations.';root.append(note);}
     }else{
@@ -327,7 +338,9 @@ function renderEditor(){
       const eye=document.createElement('label');eye.className='binary-field';eye.append('Eye colour',colour('Eye colour','eye'));root.append(eye);
     }
   }else if(editorTab==='style'){
-    if(draft.body==='pantstest'){
+    if(draft.body==='pantstest'&&(!adminReviewRequested||draft.studioLook)){
+      rewardUI(root,draft,studioAccess(),changeDraft);
+    }else if(draft.body==='pantstest'){
       root.append(wardrobeCategoryCards());
       if(['hair','shoes'].includes(wardrobeSection)){root.append(garmentCards(wardrobeSection),accessoryColourControls(wardrobeSection));}
       if(wardrobeSection==='tops'){
@@ -500,7 +513,7 @@ async function setMode(next, entranceRoute){
       studioLoad ||= import('./studio.js?v=lazy-20260917').then(({createStudio})=>{
         ({studio,orbit}=createStudio(camera,canvas,{texture:worlds.town.environment}));
       }).catch(error=>{studioLoad=null;throw error;});
-      studioLoadPending=true;await Promise.all([studioLoad,loadCharacterKit(active().body).catch(()=>null)]);studioLoadPending=false;
+      studioLoadPending=true;await Promise.all([studioLoad,refreshStudioRewards(),loadCharacterKit(active().body).catch(()=>null)]);studioLoadPending=false;
       if(request!==modeRequest)return false;
       clearTimeout(toastTimer);$('toast').hidden=true;
     }catch{studioLoadPending=false;if(request===modeRequest)toast('Avatar Studio is getting ready. The studio is still setting things up. Explore Career Empire and pop back in a few minutes.');return false;}
@@ -629,7 +642,7 @@ async function requestMarket(entranceRoute){
 }
 async function openMarket(entranceRoute){
  if(marketOpening)return;requestDestination('market');const request=++marketTravelRequest,controller=new AbortController();marketTravelController=controller;marketOpening=true;marketRetryRoute=entranceRoute==='mara'?'mara':undefined;resetNavigationInput();actor?.setWalking(false);setMarketLoadState('loading','Opening Night Markets…');toast('Opening Night Markets…');
- try{if(!nightMarket){const moduleReady=marketModuleAttempt?import('./night-market.js?v=juniper22&retry='+marketModuleAttempt):import('./night-market.js?v=juniper22');const {createNightMarket}=await withAssetDeadline(moduleReady,15000,'The Market is taking too long to open. Try again.',controller.signal);if(request!==marketTravelRequest)return;nightMarket=createNightMarket({onTravel:point=>{resetNavigationInput();actor.model.position.set(point.x,point.y,point.z);actor.model.rotation.y=Math.PI;actor.setWalking(false);setLocation(point.x<-12?'Markets Administration':'Night Markets');yaw=point.yaw??0;aerial=false;$('aerial').setAttribute('aria-pressed','false');updateCamera(1,true);},captureBriefing:marketBriefingImage,currentLearner:()=>gameSession?.id&&state.activeId?gameSession.id+":"+state.activeId:null,archonLobbyUrl:globalThis.CareerEmpireMarketConfig?.archonLobbyUrl,campusGrass:worlds.campusGrass,campusPalette:worlds.campusPalette,storage:gameStorage,adminReview:adminReviewRequested,onPause:()=>{resetNavigationInput();actor.setWalking(false);},onClose:()=>{resetNavigationInput();canvas.focus();},onExit:returnTown});nightMarket.scene.environment=worlds.town.environment;nightMarket.scene.environmentIntensity=.3;}if(request!==marketTravelRequest)return;await setMode('market',entranceRoute);if(request===marketTravelRequest&&mode==='market'){setMarketLoadState('idle');toast('Night Markets ready. Choose how to practise initiative.');}if(adminReviewRequested&&request===marketTravelRequest&&mode==='market')nightMarket.visitDistrict(2);}
+ try{if(!nightMarket){const moduleReady=marketModuleAttempt?import('./night-market.js?v=juniper22&retry='+marketModuleAttempt):import('./night-market.js?v=juniper22');const [{createNightMarket}]=await withAssetDeadline(Promise.all([moduleReady,refreshStudioRewards()]),15000,'The Market is taking too long to open. Try again.',controller.signal);if(request!==marketTravelRequest)return;nightMarket=createNightMarket({onTravel:point=>{resetNavigationInput();actor.model.position.set(point.x,point.y,point.z);actor.model.rotation.y=Math.PI;actor.setWalking(false);setLocation(point.x<-12?'Markets Administration':'Night Markets');yaw=point.yaw??0;aerial=false;$('aerial').setAttribute('aria-pressed','false');updateCamera(1,true);},captureBriefing:marketBriefingImage,currentLearner:()=>gameSession?.id&&state.activeId?gameSession.id+":"+state.activeId:null,archonLobbyUrl:globalThis.CareerEmpireMarketConfig?.archonLobbyUrl,campusGrass:worlds.campusGrass,campusPalette:worlds.campusPalette,storage:studioMarketStorage,adminReview:adminReviewRequested,onPause:()=>{resetNavigationInput();actor.setWalking(false);},onClose:()=>{resetNavigationInput();canvas.focus();},onExit:returnTown});nightMarket.scene.environment=worlds.town.environment;nightMarket.scene.environmentIntensity=.3;}if(request!==marketTravelRequest)return;await setMode('market',entranceRoute);if(request===marketTravelRequest&&mode==='market'){setMarketLoadState('idle');toast('Night Markets ready. Choose how to practise initiative.');}if(adminReviewRequested&&request===marketTravelRequest&&mode==='market')nightMarket.visitDistrict(2);}
  catch(error){if(request!==marketTravelRequest)return;marketModuleAttempt++;console.warn('Market unavailable',error);setMarketLoadState('error','The market could not open. Retry entry or keep exploring.');toast('The market could not open. Retry entry or keep exploring.');}finally{if(request===marketTravelRequest){marketOpening=false;marketTravelController=null;}}
 }
 async function leaveMarketByGate(){
@@ -638,7 +651,7 @@ async function leaveMarketByGate(){
  catch{toast('Campus scenery is still preparing. Walk back through the gate to retry, or use Return to campus.');}
  finally{marketLeaving=false;}
 }
-function returnTown(){if(mode==='market'){leaveMarketByGate();}else if(mode==='studio')leaveStudio(()=>setMode('town'));else if(mode==='chapel')leaveChapel();else if(mode==='careers')destination('careers');else if(mode==='interior')destination('est');else setMode('town');}
+function returnTown(){if(mode==='market'){const old=studioAccess().tier;refreshStudioRewards().then(()=>{if(studioAccess().tier>old)toast('New Dress ups choices unlocked · visit Avatar Studio');}).catch(()=>{});leaveMarketByGate();}else if(mode==='studio')leaveStudio(()=>setMode('town'));else if(mode==='chapel')leaveChapel();else if(mode==='careers')destination('careers');else if(mode==='interior')destination('est');else setMode('town');}
 function destination(which){requestDestination(which);if(which==='chapel'){const go=()=>{setMode('town');enterChapel();};if(mode==='studio')leaveStudio(go);else go();return;}const go=async()=>{await setMode('town');if(which==='home'&&!campusReady){const request=modeRequest;try{await ensureCampus();}catch{return;}if(request!==modeRequest||mode!=='town')return;}if(!campusReady&&which!=='est'){worlds.teleport(false,-7,23.3);actor.model.position.copy(worlds.position(false));updateCamera(1,true);return;}worlds.teleport(false,which==='careers'?CAREERS.x:which==='est'?EST.x:ECC_HOME.x,which==='careers'?CAREERS.z:which==='est'?EST.z:ECC_HOME.z);actor.model.position.copy(worlds.position(false));actor.model.rotation.y=which==='est'?0:Math.PI;yaw=which==='careers'?CAREERS.yaw:which==='est'?EST.yaw:ECC_HOME.yaw;setLocation(which==='careers'?CAREERS.name:which==='est'?'EST Prep':'Home Base');updateCamera(1,true);};if(mode==='studio')leaveStudio(go);else go();}
 async function campusSpot(x,z,heading,angle=0){
   const marketApproach=heading==='Outside Night Markets';requestDestination(marketApproach?'market':heading==='Oval'?'oval':'campus');
@@ -1044,7 +1057,7 @@ let orientationHandoverSeen=false,orientationSummary=orientationHandoverCopy({ea
 async function showOrientationHandover(){
  if(!discovery?.snapshot().souvenir)return;
  journey.bank({...discovery.snapshot(),souvenir:discovery.photo()});await explorationTools?.completeOrientation();
- $('discovery-dialog').close();document.body.classList.add('guest-photo-finished');$('choose-helper').hidden=false;orientationHandoverSeen=true;discoveryHandover.show();if(helperPicker.selected().model)applySelectedCompanion();
+ $('discovery-dialog').close();document.body.classList.add('guest-photo-finished');$('choose-helper').hidden=false;orientationHandoverSeen=true;discoveryHandover.show();const banked=document.querySelector('#discovery-handover [data-banked]');if(banked)banked.append(' Eight ECC characters unlocked. Choose yours in Avatar Studio.');if(helperPicker.selected().model)applySelectedCompanion();
 }
 async function showOptionalOrientationTour({restore=false}={}){
  if(!discovery?.snapshot().souvenir)return;
@@ -1120,7 +1133,7 @@ async function boot(){
       if(mode==='market')setCampusNoticeVisible(false);
       else if(studioFirst){
         setCampusNoticeVisible(false);
-        setMode('studio').then(async opened=>{if(!opened){openCampusInBackground();return;}if(mode==='studio'){draft.body='pantstest';editorTab='style';renderEditor();updatePreview();}});
+        setMode('studio').then(async opened=>{if(!opened){openCampusInBackground();return;}if(mode==='studio'&&adminReviewRequested){draft.body='pantstest';editorTab='style';renderEditor();updatePreview();}});
       }
     }else {icons();const ready=marketRequested&&!adminReviewRequested?prepareEntry():ensureCampus();animate();await ready;}
     if(!marketRequested&&new URLSearchParams(location.search).get('view')==='chapel-interior')await enterChapel();
