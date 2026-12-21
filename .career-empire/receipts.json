@@ -1120,5 +1120,17 @@
       "modules/archon-careers/hosted/index.html": "100644:d5ce11f843eb0b247da8ef76e23a7de26606f7c5",
       "playable-3d/release-manifest.json": "100644:f38d6627a38a07772f0203179016a4a709027b78"
     }
+  },
+  {
+    "changeId": "CE-CHANGE-20261221-195",
+    "project": "game-initiative-release-20261111",
+    "integrationSha256": "a422723853edf7870c824f68d76b961b974c07443831ff3d74d0f559cf3ac2fd",
+    "recordSha256": "3f19340ff8f41fb1b3badb43e28a1eda7999dee4d8fd0d6a354f2979d90a4523",
+    "reviewedAt": "2026-12-21T10:13:26.439Z",
+    "reviewEvidence": "Checked three briefing choices, replies and outcomes at two widths, staged hashes and published review 195.",
+    "files": {
+      "playable-3d/night-market.js": "100644:91335e013ddc8cc61f6287534f66e4d9fef068a1",
+      "playable-3d/release-manifest.json": "100644:cea0f40f3c46046243c17d141a527004a314c8e1"
+    }
   }
 ]
