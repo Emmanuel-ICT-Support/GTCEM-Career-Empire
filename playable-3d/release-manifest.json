@@ -1,8 +1,8 @@
 {
-  "release": "night-markets-passport-20261220",
+  "release": "archon-instant-seat-20261221",
   "gameUrl": "/playable-3d/",
-  "baseCommit": "6a737f8ebd2933b96d81cb783a3b2bee92955785",
-  "scope": "Night Markets Passport, six arcade modes, Home Base print and optional Studio cosmetics. Preserves the deployed camera, Studio access rules and classroom boundaries.",
+  "baseCommit": "34c6ab2e0b5932a6ffc0e2a0752563a85fffedcd",
+  "scope": "Open Archon seat choices on first activation while game modules load.",
   "files": [
     {
       "path": "../Assets/EST Preparation/communication-portrait.mp4",
@@ -414,7 +414,7 @@
     },
     {
       "path": "../modules/archon-careers/hosted/index.html",
-      "sha256": "03942420a0f5dd5b49adb3add8331506b19506661ddbed7a1796789b21fea9cc"
+      "sha256": "1a6e6f5f27d5cfefa9fef400bdf5ea150fbda7a9ab92561da93de95eb29dfafa"
     },
     {
       "path": "../modules/archon-careers/hosted/noodle-rivalry.css",

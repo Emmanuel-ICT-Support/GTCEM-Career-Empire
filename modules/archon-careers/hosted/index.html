@@ -156,10 +156,10 @@ body:not(.choosing,.seated) #match-bar{display:none}
 <img src="./art/market-critic.jpg" alt="The Market Critic between Juniper’s Kitchen and Lantern Noodles" width="960" height="540">
 <div class="host-copy"><span class="step">01 &nbsp; Start here</span><h3>Market Critic</h3>
 <p>Create the game first. Share your market code with both owners, then open the gates when everyone is ready.</p>
-<button id="reserve" type="button">Create a game</button> <button id="soloPractice" type="button">Practise solo</button></div></div>
+<button id="reserve" type="button" disabled>Loading game…</button> <button id="soloPractice" type="button" disabled>Practise solo</button></div></div>
 <div class="join-path"><div><span class="step">02 &nbsp; Join next</span><h3>Noodle Bar Owners</h3>
 <p>Each owner enters the Critic’s market code on their own device. You’ll be assigned a noodle bar.</p></div>
-<form id="join"><label for="game-id">Market Code from the Market Critic</label><input id="game-id" name="id" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. NOODLES"> <button>Join game</button></form></div>
+<form id="join"><label for="game-id">Market Code from the Market Critic</label><input id="game-id" name="id" required maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. NOODLES"> <button disabled>Join game</button></form></div>
 <p class="recovery">Check your role and Market Code in <strong>☰ Menu</strong>. Closed the game? Choose <strong>Resume a saved game</strong> in the same browser.</p>
 </div><button id="cancel-entry" hidden>Back to seat choices</button>
 <details id="room-info" hidden><summary>Show Market Code</summary><div id="waiting-identity"></div></details>
@@ -168,6 +168,45 @@ body:not(.choosing,.seated) #match-bar{display:none}
   <summary>Copy your draft from the expired game</summary>
   <textarea aria-label="Draft from the expired game" readonly rows="4"></textarea>
 </details></section>
+<script>
+// Open the lobby before Passport or the match modules finish downloading.
+const stopArchonIntro = (() => {
+const lobby=document.querySelector('#lobby');
+const lobbyTitle=document.querySelector('#lobby-title');
+const gameplayPreview=document.querySelector('#gameplay-preview');
+const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
+const film=document.querySelector('#market-film'),caption=document.querySelector('#film-caption');
+const clip=gameplayPreview;
+const loadingIntro=document.getElementById('intro-status');
+const filmSource=clip.getAttribute('data-film');
+let filmActive=false;
+function revealFilm(){film.classList.add('revealed');loadingIntro.hidden=true;}
+clip.onload=()=>{if(filmActive)revealFilm()};
+clip.onerror=()=>{if(filmActive){revealFilm();caption.hidden=false;caption.textContent='Introduction unavailable. Choose your seat to continue.'}};
+function stopFilm(){
+ filmActive=false;clip.removeAttribute('src');clip.style.visibility='hidden';
+ film.classList.remove('revealed');
+}
+function standby(){stopFilm();caption.hidden=true;loadingIntro.hidden=false;}
+function beginFilm(explicit=false){
+ filmActive=true;clip.style.visibility='visible';
+ clip.src=motionPreference.matches&&!explicit?'./art/intro-still.jpg':filmSource;
+}
+document.querySelector('#replay-guide').addEventListener('click',e=>{
+ e.stopImmediatePropagation();document.body.classList.remove('choosing');standby();beginFilm(true);
+},true);
+standby();beginFilm();
+
+document.querySelector('#skip-film').onclick=()=>{
+  stopFilm();
+  document.body.classList.add('choosing');
+  lobby.scrollTop=0;
+  (lobbyTitle.offsetHeight ? lobbyTitle : document.querySelector('#replay-guide')).focus({preventScroll:true});
+};
+motionPreference.addEventListener('change',event=>{if(filmActive)beginFilm();});
+return stopFilm;
+})();
+</script>
 <div id="lobby-intro">
   <section class="rivalry-intro" aria-labelledby="rivalry-title">
     <p class="tag">SATURDAY LUNCH · PERTH MARKET DISTRICT</p>
@@ -275,6 +314,7 @@ body.playing #stage-area #stage form[data-action=verdict]{grid-template-columns:
  }
  function start(){i=marks=0;if(!d.open)d.showModal();draw()}
  document.getElementById('soloPractice').onclick=start;
+ document.getElementById('soloPractice').disabled=false;
 })();
 </script>
 <script type="module">
@@ -304,37 +344,6 @@ async function getHostedTransport() {
 
 const entry=document.querySelector('#entry');
 const lobbyIntro=document.querySelector('#lobby-intro');
-const gameplayPreview=document.querySelector('#gameplay-preview');
-const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
-const film=document.querySelector('#market-film'),caption=document.querySelector('#film-caption');
-const clip=gameplayPreview;
-const loadingIntro=document.getElementById('intro-status');
-const filmSource=clip.getAttribute('data-film');
-let filmActive=false;
-function revealFilm(){film.classList.add('revealed');loadingIntro.hidden=true;}
-clip.onload=()=>{if(filmActive)revealFilm()};
-clip.onerror=()=>{if(filmActive){revealFilm();caption.hidden=false;caption.textContent='Introduction unavailable. Choose your seat to continue.'}};
-function stopFilm(){
- filmActive=false;clip.removeAttribute('src');clip.style.visibility='hidden';
- film.classList.remove('revealed');
-}
-function standby(){stopFilm();caption.hidden=true;loadingIntro.hidden=false;}
-function beginFilm(explicit=false){
- filmActive=true;clip.style.visibility='visible';
- clip.src=motionPreference.matches&&!explicit?'./art/intro-still.jpg':filmSource;
-}
-document.querySelector('#replay-guide').addEventListener('click',e=>{
- e.stopImmediatePropagation();document.body.classList.remove('choosing');standby();beginFilm(true);
-},true);
-standby();beginFilm();
-
-document.querySelector('#skip-film').onclick=()=>{
-  stopFilm();
-  document.body.classList.add('choosing');
-  lobby.scrollTop=0;
-  lobbyTitle.focus({preventScroll:true});
-};
-motionPreference.addEventListener('change',event=>{if(filmActive)beginFilm();});
 const lobbyTitle=document.querySelector('#lobby-title');
 const cancelEntry=document.querySelector('#cancel-entry');
 let entering=false;
@@ -356,7 +365,7 @@ function saveSeats(records) {
   catch { lobbyError.textContent='This browser could not save your seat for later.'; }
 }
 function useSeat(value) {
-  stopFilm();
+  stopArchonIntro();
   releaseBoard();restoringBoard=false;
 
   lobbyIntro.hidden=true;
@@ -548,6 +557,9 @@ document.querySelector('#join').onsubmit=async event=>{
   if(!/^[A-Z]{2,12}$/.test(id)){lobbyError.textContent='Enter the word shown by your Market Critic.';return;}
   return enter(null,id);
 };
+document.querySelector('#reserve').textContent='Create a game';
+document.querySelector('#reserve').disabled=false;
+document.querySelector('#join button').disabled=false;
 const board = document.querySelector('#board');
 const stage = document.querySelector('#stage');
 const gameCode = document.querySelector('#game-code');
