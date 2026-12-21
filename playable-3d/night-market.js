@@ -925,15 +925,20 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
     ['Ask Sam to greet everyone',()=>show('The packing line stalls','Customers reach the counter sooner, but nobody is packing. Sam needs a hand.',[['Try a different role',stationAction]])],
     ['Take over payments',()=>show('Mara','“Leave the till with me. What else needs doing?”',[['Talk to Sam',stationAction]])]
    ]);
-   case 'huddle':return show('Brief the crew','Four prepaid orders, two walk-ups. Where do you think service might slow down?',[
-    ['At pickup. I want to try a sign.',()=>brief('sign')],['At the front. I want to split the queues.',()=>brief('side')],['At the bench. I want Sam packing.',()=>brief('pack')]
+   case 'huddle':return show('Brief the crew','Four customers paid by phone. Two need to order. Both groups use the front counter, and Sam greets arrivals. What will you change first?',[
+    ['Keep pickup at the front and put a sign on the counter.',()=>brief('sign')],['Move pickup to the side so the front is just for orders.',()=>brief('side')],['Have Sam pack orders instead of greeting customers.',()=>brief('pack')]
    ]);
    case 'lead':return supervisorBench();
   }
  }
  function brief(idea){
   setDuty('lead',{plan:idea});
-  show('Mara · Your call','“Let’s see if the customers and the crew both benefit. Try your idea at the workbench.”',[['Go to the workbench',close]]);
+  const briefing={
+   sign:'We’ll mark pickup with a sign. Both groups will still come to the same counter.',
+   side:'I’ll take orders at the front. Phone customers will collect at the side.',
+   pack:'Sam will help me pack. Who will direct customers when they arrive?'
+  };
+  show('Mara · Your call','“'+briefing[idea]+' Try it at the workbench.”',[['Go to the workbench',close]]);
  }
  function supervisorBench(){
   rushPlan??={sign:progress.plan==='sign'?'pickup':'none',position:'counter',collection:progress.plan==='side'?'side':'front',helper:progress.plan==='pack'?'packing':'greet'};

@@ -2,7 +2,7 @@
   "release": "archon-instant-seat-20261221",
   "gameUrl": "/playable-3d/",
   "baseCommit": "34c6ab2e0b5932a6ffc0e2a0752563a85fffedcd",
-  "scope": "Open Archon seat choices on first activation while game modules load.",
+  "scope": "Open Archon seat choices on first activation while game modules load. Clarify the difference between a counter sign, a separate pickup point and moving Sam to packing.",
   "files": [
     {
       "path": "../Assets/EST Preparation/communication-portrait.mp4",
@@ -1582,7 +1582,7 @@
     },
     {
       "path": "night-market.js",
-      "sha256": "50283e725eb78bd929af0efd662576a24d86891f9b3e8fcf9dc0fef445154eb1"
+      "sha256": "58c98e80a274eed7795a9c9db188c70eec488b57aed41da0b3ef180078627273"
     },
     {
       "path": "opening-chapters-state.js",
