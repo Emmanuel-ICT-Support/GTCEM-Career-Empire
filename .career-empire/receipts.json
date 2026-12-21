@@ -1108,5 +1108,17 @@
       "tests/e2e/market-entry-flow.spec.js": "100644:d1cab8b93201b182d4785d9feff41794ab507d65",
       "tests/unit/festival-passport.test.mjs": "100644:75fb8745a698166a04f95a34272ee14c2605a719"
     }
+  },
+  {
+    "changeId": "CE-CHANGE-20261221-194",
+    "project": "game-initiative-release-20261111",
+    "integrationSha256": "87378693b8a2256e3d0e9b5523579e16bf865696bbe3ca17697f6f420a07e1fa",
+    "recordSha256": "0d141fdc77307f3127a05037f76749b1fe5594928958ba975497bb1c381b799a",
+    "reviewedAt": "2026-12-21T10:05:47.196Z",
+    "reviewEvidence": "Checked delayed module first activation on four layouts, film replay, solo practice, staged hashes and published review 194.",
+    "files": {
+      "modules/archon-careers/hosted/index.html": "100644:d5ce11f843eb0b247da8ef76e23a7de26606f7c5",
+      "playable-3d/release-manifest.json": "100644:f38d6627a38a07772f0203179016a4a709027b78"
+    }
   }
 ]
