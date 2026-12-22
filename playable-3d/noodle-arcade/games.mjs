@@ -1311,7 +1311,8 @@ function stack(){
   tune([64,67,71,76,79,83,88]);lightShow();
   $('footer').replaceChildren();btn($('footer'),'View results',receipt);
  }
- begin(new URLSearchParams(location.search).get('shift')==='benefits'?'benefits':'recall');
+ const requestedShift=new URLSearchParams(location.search).get('shift');
+ begin(['benefits','transfer'].includes(requestedShift)?requestedShift:'recall');
 }
 const actions=[
  ['Restock before the rush','Check supplies before opening'],

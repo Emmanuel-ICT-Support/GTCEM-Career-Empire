@@ -23,8 +23,8 @@ export function dress(profile,value){
 }
 export function access({explored,mask=0,review=false}){
  const count=Array.from({length:5},(_,i)=>!!(mask&(1<<i))).filter(Boolean).length
- const tier=review?4:!explored?0:count===5?4:count>=3?3:count?2:1
- const choices=WHOLE_AVATARS.filter(x=>tier||x.id===roster[0]).map(x=>[x.id,x.name])
+ const tier=review?4:count===5?4:count>=3?3:count?2:explored?1:0
+ const choices=WHOLE_AVATARS.filter(x=>review||explored||x.id===roster[0]).map(x=>[x.id,x.name])
  return {choices,count,tier,hair:tier>=2,uniform:tier>=3,complete:tier>=4}
 }
 export function rewardUI(root,draft,rights,change,identity=false){

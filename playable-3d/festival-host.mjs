@@ -16,8 +16,8 @@ export function openFestival(host,back){
  d.style.cssText='width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;margin:0;border:0;background:#061d28';
  frame.style.cssText='display:block;width:100%;height:100%;border:none';
  frame.title='Night Markets Passport';frame.referrerPolicy='no-referrer';
- frame.marketPassport={...host,close:()=>d.close(),archon:()=>d.close('archon')};
+ frame.marketPassport={...host,close:()=>d.close(),archon:()=>d.close('archon'),juniper:()=>d.close('juniper')};
  frame.src=new URL('./noodle-arcade/passport.html',import.meta.url).href;
- d.onclose=()=>{d.remove();if(d.returnValue==='archon')host.archon();else back()};
+ d.onclose=()=>{d.remove();if(d.returnValue==='archon')host.archon();else if(d.returnValue==='juniper')host.juniper();else back()};
  d.append(frame);document.body.append(d);d.showModal()
 }

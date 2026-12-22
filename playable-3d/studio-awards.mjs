@@ -1,14 +1,14 @@
 import {decodeSave,marketComplete,MARKET_KEY} from './night-market-state.js?v=shift16'
 import {practiceEvidence} from './market-teaching.mjs?v=juniper22'
 export const KEY='ce-studio-practice-v1'
-export function bank(storage,prior=0){
+export function bank(storage,prior=0,practice={}){
  let mask=prior
  try{
   const saved=Number(storage.getItem(KEY))
   if(Number.isInteger(saved)&&saved>=0&&saved<32)mask|=saved
   const s=decodeSave(storage.getItem(MARKET_KEY))
   if(s.revision===3&&marketComplete(s)){
-   practiceEvidence(s).forEach((row,i)=>{if(row.length)mask|=1<<i})
+   practiceEvidence({...s,practice}).forEach((row,i)=>{if(row.length)mask|=1<<i})
    if(mask!==saved)storage.setItem(KEY,String(mask))
   }
  }catch{}
