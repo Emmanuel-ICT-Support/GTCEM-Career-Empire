@@ -15,12 +15,16 @@ function grid(n){board.className='grid';board.style.gridTemplateColumns='repeat(
 function save(){try{(festival.host?.storage||localStorage).setItem('ce.noodle.arcade.v1',JSON.stringify(log))}catch{}}
 function credit(i){const key='phrase'+i;log[key]=(log[key]||0)+1;save()}
 let openingBalance=0;
-function start(i){if(i===3)return counterService();if(i===2)return location.replace(new URL('./defend-the-quay/',location.href));if(i===0)return memory();if(i===1)return stack();reset();document.body.dataset.game=games[i];document.body.dataset.stall=stall;openingBalance=log.tips||0;active=i;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles';$('title').textContent=games[i];$('intro').textContent=rules[i];const label=document.createElement('label');label.textContent='Your stall ';const select=document.createElement('select');for(const name of ["Juniper’s Kitchen",'Lantern Noodles'])select.add(new Option(name,name,false,name===stall));select.onchange=()=>{stall=select.value;document.body.dataset.stall=stall;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles'};label.append(select);if(i!==0)ctl.append(label);
+function start(i){if(i===3)return counterService();if(i===2)return location.replace(new URL('./defend-the-quay/',location.href));if(i===0)return memory();if(i===1){
+ const q=new URLSearchParams(location.search);
+ if(q.get('mode')==='dinner-rush'||q.get('shift')==='transfer'||q.get('mode')==='classic')return stack();
+ return location.replace('./wok-catch.html'+(q.get('shift')==='benefits'?'?shift=benefits':''));
+}reset();document.body.dataset.game=games[i];document.body.dataset.stall=stall;openingBalance=log.tips||0;active=i;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles';$('title').textContent=games[i];$('intro').textContent=rules[i];const label=document.createElement('label');label.textContent='Your stall ';const select=document.createElement('select');for(const name of ["Juniper’s Kitchen",'Lantern Noodles'])select.add(new Option(name,name,false,name===stall));select.onchange=()=>{stall=select.value;document.body.dataset.stall=stall;rival=stall==='Lantern Noodles'?'Juniper’s Kitchen':'Lantern Noodles'};label.append(select);if(i!==0)ctl.append(label);
  const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='My arcade practice';details.append(summary);details.ontoggle=()=>{if(details.open){details.replaceChildren(summary);pairs.forEach((p,i)=>{const line=document.createElement('p');line.textContent=p.join(' ')+' · '+(log['phrase'+i]||0)+' correct matches';details.append(line)})}};ctl.append(details);
  const sound=$('market-sound');document.querySelector('header').append(sound);sound.onclick=toggleMusic;
  [memory,stack,invaders,counterService][i]()}
 function benefitLink(parent){
- const link=document.createElement('a');link.href='./?game=wok-stack&shift=benefits';link.textContent='Practise benefits in Wok Stack';parent.append(link);
+ const link=document.createElement('a');link.href='./?game=wok-stack&shift=benefits';link.textContent='Practise benefits in Wok Catch';parent.append(link);
 }
 function finish(result,bonus=0,keepCards=false){
  const earnings=(log.tips||0)-openingBalance;
@@ -1265,7 +1269,9 @@ function stack(){
    const recipe=['Ginger broth','Jade noodles','Golden laksa','Quay special'][['guided','recall','benefits','transfer'].indexOf(mode)];
    const fresh=!F.has('recipe'+mode);F.data['recipe'+mode]=true;
    if(mode==='transfer'&&first===5)F.data.transfer=true;
-   stats.festival=F.award(1,mode==='transfer'&&first===5);
+   if(F.has('transfer')&&F.has('dish'))F.data.signature=true;
+   if(F.has('signature')&&F.has('festival')&&F.has('pin'))F.data.journey=true;
+   F.save();stats.festival=F.has('transfer')?'Beyond the market complete':'Practice saved';
    stats.dish=(fresh?'Recipe unlocked · ':'Served · ')+recipe;
    $('kitchen').dataset.pan=stats.shifts>=3?'gold':'jade';if(mode==='recall')stats.best=Math.max(stats.best,first);
    if(mode!=='guided')stats.records[mode]=Math.max(stats.records[mode],first);
@@ -1436,7 +1442,7 @@ function counterService(){
    add('b',clean?'You reported making the link without a model.':'Try a fresh explanation without a model next time.');
    add('p','Next lesson, without notes, explain how a worker at a busy library could show initiative and why that would help. Ask a partner to identify the link.');
    btn(slip,'New shift',()=>{n=paid=first=0;miss=false;reviewList=[];choose()});const notes=add('a','Initiative notes');notes.href='../initiative-field-guide.html';
-   const link=add('a','Practise benefits in Wok Stack →');link.href='./?game=wok-stack&shift=benefits';slip.focus();return;
+   const link=add('a','Practise benefits in Wok Catch →');link.href='./?game=wok-stack&shift=benefits';slip.focus();return;
   }
   F.effect(bell,['🍜 Pickup ready','🥟 Crew ready','🍲 Bookings open'][n],'toss');
   if(clean)first++;const tip=clean?2:1;paid+=tip;tipJar(tip);n++;order=[];miss=false;
