@@ -1,9 +1,9 @@
 (()=>{
  const base=new URL('.',document.currentScript.src);
- const routes=['?game=concentration','?game=wok-stack','?game=wok-stack&mode=dinner-rush','defend-the-quay/','?game=counter-rush','../../modules/archon-careers/hosted/'];
+ const routes=['?game=concentration','wok-catch.html','?game=wok-stack&mode=dinner-rush','defend-the-quay/','?game=counter-rush','../../modules/archon-careers/hosted/'];
  const games=[
  ['Concentration','Win three pairs','Recall a full phrase first try','rivalry-gate.jpg'],
- ['Wok Stack','Serve five customers','Get 5 first tries in Beyond the market','market-online-18.jpg'],
+ ['Wok Catch','Silver in the first three rounds','Gold in the first three rounds','market-online-18.jpg'],
  ['Dinner Rush','Serve a bowl and finish','Outscore the rival kitchen','noodle-rivalry-hd-poster.jpg'],
  ['Market Invaders','Awaken the dragon','Leave every decoy untouched',''],
  ['Counter Rush','Finish a four-ticket shift','Self-check without a model','market-critic.jpg'],
@@ -77,7 +77,7 @@
    const goal=document.createElement('span');goal.className='fpGoal';
    goal.textContent=star?'Gold earned · Replay':stamped?bonus:task;
    b.append(label,status,goal);
-   b.onclick=()=>i===1&&stamped&&!star?location.assign(new URL('?game=wok-stack&shift=transfer',base)):go(i);grid.append(b)
+   b.onclick=()=>go(i);grid.append(b)
   });
   q('.fpFoot small').textContent=volatile?'Temporary practice':host?.persistent?'Saved for this profile on this device':'This session only';
   function toggle(n){
@@ -105,7 +105,7 @@
      if(won)tile.append(badge,label,text);
      else{
       const activity=document.createElement('strong');
-      activity.textContent=target==='juniper'?'Juniper’s shift':target==='transfer'?'Wok Stack':games[target]?.[0]||'Passport';
+      activity.textContent=target==='juniper'?'Juniper’s shift':target==='transfer'?'Beyond the market':games[target]?.[0]||'Passport';
       text.textContent=name+' →';tile.append(activity,text)
      }
      if(!won){
@@ -142,6 +142,6 @@
    const a=e.target.closest('a');a.target='_blank';a.rel='noopener'
   }
   if(host&&e.target.closest('a[href*="marketReturn"]')){e.preventDefault();host.close()}},true);
- window.festival={link,award,open,effect,data,has,save,store,host,go};
+ window.festival={link,award,open,effect,data,has,save,store,host,go,get temporary(){return volatile}};
  if(host?.pin){badge('pin');if(has('festival')&&has('signature'))badge('journey');save()}
 })();
