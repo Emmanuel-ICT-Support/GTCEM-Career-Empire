@@ -148,7 +148,7 @@ body:not(.choosing,.seated) #match-bar{display:none}
   <div id="start-film" aria-labelledby="intro-film-title">
     <h2 id="intro-film-title">Noodle Bar Rivalry</h2>
     <div id="market-film"><span id="intro-status" role="status">Loading introduction…</span><img id="gameplay-preview" style="display:block;width:100%;background:#11282d" data-film="./art/market-online-18.gif" alt="How to play Noodle Bar Rivalry, with on-screen instructions"><span id="film-caption" hidden></span></div>
-    <div class="mode-links"><strong>3 players · 3 devices</strong><button id="skip-film" type="button">Choose your seat</button></div>
+    <div class="mode-links"><strong>3 players · 3 devices</strong><template id="seat-action"><button id="skip-film" type="button">Choose your seat</button></template></div>
   </div>
  <button id="replay-guide" type="button">Watch introduction</button> <button id="rules-button" type="button">Game guide</button><h2 id="lobby-title" tabindex="-1">Choose your role</h2>
 <div class="lobby-paths" id="entry">
@@ -197,12 +197,16 @@ document.querySelector('#replay-guide').addEventListener('click',e=>{
 },true);
 standby();beginFilm();
 
-document.querySelector('#skip-film').onclick=()=>{
+// A streamed page must never expose an inert seat button.
+const slot=document.querySelector('#seat-action');
+const seatButton=slot.content.querySelector('#skip-film');
+seatButton.onclick=()=>{
   stopFilm();
   document.body.classList.add('choosing');
   lobby.scrollTop=0;
   (lobbyTitle.offsetHeight ? lobbyTitle : document.querySelector('#replay-guide')).focus({preventScroll:true});
 };
+slot.replaceWith(seatButton);
 motionPreference.addEventListener('change',event=>{if(filmActive)beginFilm();});
 return stopFilm;
 })();
