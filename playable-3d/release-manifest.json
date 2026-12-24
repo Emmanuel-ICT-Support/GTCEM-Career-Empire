@@ -1,8 +1,8 @@
 {
-  "release": "night-markets-passport-20261220",
+  "release": "market-initiative-rewards-20261221",
   "gameUrl": "/playable-3d/",
-  "baseCommit": "6a737f8ebd2933b96d81cb783a3b2bee92955785",
-  "scope": "Night Markets Passport, six arcade modes, Home Base print and optional Studio cosmetics. Preserves the deployed camera, Studio access rules and classroom boundaries.",
+  "baseCommit": "34c6ab2e0b5932a6ffc0e2a0752563a85fffedcd",
+  "scope": "Instant Archon seats, clear crew briefing, Avatar Studio progression and playable Passport rewards.",
   "files": [
     {
       "path": "../Assets/EST Preparation/communication-portrait.mp4",
@@ -414,7 +414,7 @@
     },
     {
       "path": "../modules/archon-careers/hosted/index.html",
-      "sha256": "03942420a0f5dd5b49adb3add8331506b19506661ddbed7a1796789b21fea9cc"
+      "sha256": "1a6e6f5f27d5cfefa9fef400bdf5ea150fbda7a9ab92561da93de95eb29dfafa"
     },
     {
       "path": "../modules/archon-careers/hosted/noodle-rivalry.css",
@@ -606,7 +606,7 @@
     },
     {
       "path": "app.js",
-      "sha256": "c884f3894ca23fa131abcccfe1bfa2ca6b694be3ad947aa1234273010555001a"
+      "sha256": "4fab286b5f5324aeb52ab8f9b9123d7746b982dfd6e1c23007a12b082a87e7f1"
     },
     {
       "path": "arcade-carnival.js",
@@ -1422,7 +1422,7 @@
     },
     {
       "path": "guest-shell.mjs",
-      "sha256": "7c7d9d9c9a434d00e4a5f21b216ab7bbd593616287885601625fd975c720a911"
+      "sha256": "7d989e8d0607b7704252a6ee32e3ffb1f35a19ce0fb2485f513108049c36f74a"
     },
     {
       "path": "header-controls.css",
@@ -1446,7 +1446,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "9dd45e555aad7f7afdaba318c4cf69237f53cd91c5e300f70cf2c5eb9b8e0278"
+      "sha256": "25b1c70ae8749be5bd34fab10a0d1a6bc2b82573d9e489166af87ac38615b391"
     },
     {
       "path": "initiative-field-guide.html",
@@ -1578,11 +1578,11 @@
     },
     {
       "path": "night-market.css",
-      "sha256": "3b1ba27c36b49020fbc26c4fa6084494dc3657ae5a98905c3a747199767d0242"
+      "sha256": "34a72da09f17320086cd77052ced0a2705a3c0724e03c48db4de10ae21b85af0"
     },
     {
       "path": "night-market.js",
-      "sha256": "50283e725eb78bd929af0efd662576a24d86891f9b3e8fcf9dc0fef445154eb1"
+      "sha256": "b95dcd1fbe754792ada41ce1dd34b496410a830f3f47324d77e4fafa8084315c"
     },
     {
       "path": "opening-chapters-state.js",
@@ -1798,11 +1798,11 @@
     },
     {
       "path": "studio-progress.mjs",
-      "sha256": "89cfe8174b60a2e19f52cda08074ddcc1a747e36f686125632944db550a67986"
+      "sha256": "08f89891f28ee541318611e7cb014c03262a55f1905de063262fb75814639fac"
     },
     {
       "path": "studio-awards.mjs",
-      "sha256": "5d69a2ef860af3c035aa9d6ac0511e1564d0f4c777181a5374703592dc21ada5"
+      "sha256": "c3842ee4d857c71a4c403ca2f091bbe64b17646094559a66db1713ccbd0338f9"
     },
     {
       "path": "../economy-lab/scene.mjs",
@@ -1810,7 +1810,7 @@
     },
     {
       "path": "festival-host.mjs",
-      "sha256": "06ee9d75b0aba8252418026970e6a255a3fee04238f13e25fe7fa158f3a1c94e"
+      "sha256": "57a61f544118eaacecc055f55257181e2b799c2fcaeb4fa8846a103da4f0c28e"
     },
     {
       "path": "noodle-arcade/defend-the-quay/game.js",
@@ -1822,15 +1822,15 @@
     },
     {
       "path": "noodle-arcade/games.mjs",
-      "sha256": "46d8cd599c75f0964b023f6de138ee79734add6a284e5d19793894175ec800f6"
+      "sha256": "5e41d513feba257a24e484d7656447530fd84faa386ce88b279eec7711e73f59"
     },
     {
       "path": "noodle-arcade/index.html",
-      "sha256": "1b479bd5421fb63c688182138f0ac017ccb3399e578e5c089e873b32a29750c4"
+      "sha256": "abfcbf604c57ddbc956925285e7329d1eaf4c4706b7fcffcc7d0a2a4449ac1ac"
     },
     {
       "path": "noodle-arcade/passport.css",
-      "sha256": "1160b126fba4bbf5a75918592f75b73dd8fbebf92748a8aeab5c740c22728e0f"
+      "sha256": "b54ba1738d5cf3836021356d051500d0b9e0714fcf10538779b9cb2d78c148cb"
     },
     {
       "path": "noodle-arcade/passport.html",
@@ -1838,7 +1838,7 @@
     },
     {
       "path": "noodle-arcade/passport.js",
-      "sha256": "55b2cd145d9dcf62e2d5e7e9f4fd6b6205a0a955e098598a059d01f31db90351"
+      "sha256": "10a5b35babf0c36fcf4721bc999289cfe191532c875b7fc102bc1d8311627446"
     }
   ],
   "estVideo": {

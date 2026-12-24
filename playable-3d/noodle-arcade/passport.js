@@ -3,11 +3,11 @@
  const routes=['?game=concentration','?game=wok-stack','?game=wok-stack&mode=dinner-rush','defend-the-quay/','?game=counter-rush','../../modules/archon-careers/hosted/'];
  const games=[
  ['Concentration','Win three pairs','Recall a full phrase first try','rivalry-gate.jpg'],
- ['Wok Stack','Serve five customers','Get five first tries beyond the market','market-online-18.jpg'],
+ ['Wok Stack','Serve five customers','Get 5 first tries in Beyond the market','market-online-18.jpg'],
  ['Dinner Rush','Serve a bowl and finish','Outscore the rival kitchen','noodle-rivalry-hd-poster.jpg'],
  ['Market Invaders','Awaken the dragon','Leave every decoy untouched',''],
- ['Counter Rush','Finish a four-ticket shift','Self-check a fresh answer without a model','market-critic.jpg'],
- ['Careers Archon','Finish a match or three solo verdicts','Win a match or ace all solo verdicts','archon-gameplay-poster.jpg']
+ ['Counter Rush','Finish a four-ticket shift','Self-check without a model','market-critic.jpg'],
+ ['Careers Archon','Finish a match or three solo verdicts','Win or ace 3 solo verdicts','archon-gameplay-poster.jpg']
  ];
  const goals={souvenir:['🏮','Quay lantern','Earn your first stamp'],pin:['✦','Initiative pin','Show five behaviours at Juniper’s and collect pay'],recall:['◉','Gold frames','Recall the full phrase first try in Concentration'],rival:['🏆','Rivalry cup','Beat the chef, win Dinner Rush or win Archon'],dragon:['🐉','Dragon print','Awaken the dragon'],signature:['🎨','Sunset colours','Get five first tries in Beyond the market and self-check a fresh Counter Rush answer without a model'],festival:['🎆','Festival legend','Stamp all six games'],comeback:['↗','Comeback','Win after falling behind'],judge:['⚖','Market critic','Make three first-try solo calls or adjudicate a match'],journey:['★','Initiative honour','Earn the pin, signature colours and six stamps']};
  let host;
@@ -55,28 +55,72 @@
   const q=s=>d.querySelector(s),buttons=d.querySelectorAll('button');
   const leave=()=>{if(hub){if(host)return host.close();location.assign(new URL('../?experience=night-market&marketReturn=1',base))}else d.close()};
   buttons[0].onclick=leave;d.oncancel=e=>{e.preventDefault();leave()};d.onclose=()=>d.remove();
-  q('.fpTrack').textContent=progress()+'    •    '+count()+'/6 stamps    •    '+(data.day===today?'Daily lantern earned':'Today’s challenge · '+games[daily][0]);
+  const track=q('.fpTrack'),meter=document.createElement('progress');
+  meter.max=6;meter.value=count();meter.setAttribute('aria-label','Games stamped');
+  const gold=games.filter((_,i)=>has('s'+i)).length;
+  track.append(Math.round(count()/6*100)+'% stamped · '+count()+'/6 games',meter);
+  const stars=document.createElement('span');stars.textContent='★ '+gold+'/6 gold';track.append(stars);
+  const dailyLabel=document.createElement('small');
+  dailyLabel.textContent=data.day===today?'Daily lantern earned':'Today · '+games[daily][0];track.append(dailyLabel);
   const grid=q('.fpGrid'),panel=q('section');
   games.forEach(([name,task,bonus,img],i)=>{
    const b=document.createElement('button');b.className='fpGame';b.dataset.won=has('g'+i);
    b.style.backgroundImage='linear-gradient(0deg,#041b27 3%,#041b27bb 40%,#041b2705 93%),url("'+new URL(img?'../../modules/archon-careers/hosted/art/'+img:'defend-the-quay/dragon.webp',base)+'")';
-   const mark=document.createElement('i');mark.setAttribute('aria-hidden','true');mark.textContent=has('s'+i)?'★':has('g'+i)?'✓':('0'+(i+1));
+   const stamped=has('g'+i),star=has('s'+i);
+   const status=document.createElement('span');status.className='fpStatus';
+   for(const [earned,text] of [[stamped,'Stamp'],[star,'Gold']]){
+    const item=document.createElement('span');item.dataset.earned=earned;
+    item.textContent=(earned?(text==='Stamp'?'✓ ':'★ '):'○ ')+text;status.append(item)
+   }
    const label=document.createElement('strong');label.textContent=name;
    b.setAttribute('aria-label',name+' · '+(has('s'+i)?'Gold earned · Replay':has('g'+i)?'Stamped · '+bonus:task));
-   b.append(mark,label,document.createTextNode(has('s'+i)?'Gold earned · Replay':has('g'+i)?bonus:task));b.onclick=()=>go(i);grid.append(b)
+   const goal=document.createElement('span');goal.className='fpGoal';
+   goal.textContent=star?'Gold earned · Replay':stamped?bonus:task;
+   b.append(label,status,goal);
+   b.onclick=()=>i===1&&stamped&&!star?location.assign(new URL('?game=wok-stack&shift=transfer',base)):go(i);grid.append(b)
   });
   q('.fpFoot small').textContent=volatile?'Temporary practice':host?.persistent?'Saved for this profile on this device':'This session only';
   function toggle(n){
    const show=panel.hidden||panel.dataset.view!==n;
-   panel.dataset.view=n;panel.hidden=!show;grid.hidden=show;panel.replaceChildren();
+   panel.dataset.view=n;panel.hidden=!show;grid.hidden=show;panel.replaceChildren();panel.className='';
    buttons[1].textContent=show&&n==='book'?'View games':'My rewards';buttons[2].textContent=show&&n==='friend'?'View games':'Challenge a friend';
    if(!show)return;
    if(n==='book'){
+    panel.className='fpRewards';
+    const tally=document.createElement('strong');
+    tally.textContent=Object.keys(goals).filter(has).length+' / '+Object.keys(goals).length+' rewards · Choose a grey tile to play';
+    if(Object.keys(goals).every(has))tally.textContent='All rewards earned!';
+    panel.append(tally);
+    const missing=games.findIndex((_,i)=>!has('g'+i));
+    const signature=has('transfer')?4:'transfer';
+    const next={souvenir:0,pin:'juniper',recall:0,rival:2,dragon:3,signature,festival:missing,comeback:2,judge:5,
+     journey:!has('pin')?'juniper':!has('signature')?signature:missing};
     for(const [id,[icon,name,hint]] of Object.entries(goals)){
-     const p=document.createElement('p');p.className=has(id)?'got':'';
-     p.textContent=icon+' '+name+' · '+(has(id)?'Collected':hint);panel.append(p)
+     const won=has(id),target=next[id],tile=document.createElement(won?'div':'button');
+     tile.className='fpReward'+(won?' got':'');tile.title=hint;
+     const badge=document.createElement('span');badge.textContent=icon;badge.setAttribute('aria-hidden','true');
+     const label=document.createElement('strong');label.textContent=name;
+     const text=document.createElement('small');
+     text.textContent=won?'✓ Earned':target==='juniper'?'Juniper’s shift →':target==='transfer'?'Beyond the market →':games[target]?.[0]+' →';
+     if(won)tile.append(badge,label,text);
+     else{
+      const activity=document.createElement('strong');
+      activity.textContent=target==='juniper'?'Juniper’s shift':target==='transfer'?'Wok Stack':games[target]?.[0]||'Passport';
+      text.textContent=name+' →';tile.append(activity,text)
+     }
+     if(!won){
+      tile.type='button';tile.setAttribute('aria-label',name+' · '+hint+' · '+text.textContent);
+      tile.onclick=()=>{
+       if(target==='juniper'){
+        if(host?.juniper)return host.juniper();
+        return location.assign(new URL('../?experience=night-market&marketRoute=mara',base))
+       }
+       if(target==='transfer')return location.assign(new URL('?game=wok-stack&shift=transfer',base));
+       if(target>=0)go(target)
+      }
+     }
+     panel.append(tile)
     }
-    const note=document.createElement('small');note.textContent='Use earned frames and colours in Dress ups once Juniper’s shift unlocks it. Stamps are practice, never marks.';panel.append(note);
     if(has('dragon')&&host){const b=document.createElement('button');b.textContent=data.display?'Take print down':'Hang print at Home Base';b.onclick=()=>{data.display=!data.display;save();d.classList.toggle('decorated',data.display);b.textContent=data.display?'Take print down':'Hang print at Home Base'};panel.append(b)}
    }else{
     const p=document.createElement('p');p.textContent='Play '+games[daily][0]+' on your own devices. Compare one choice each. Swap roles and try this without the screen.';panel.append(p);

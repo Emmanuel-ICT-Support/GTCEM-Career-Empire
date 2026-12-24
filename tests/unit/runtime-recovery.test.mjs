@@ -9,10 +9,14 @@ const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve
 
 function marketHarness(){
  const pending=[],urls=[],modes=[],messages=[],nodes=new Map();let created=0;const node=id=>{if(!nodes.has(id))nodes.set(id,{hidden:true,textContent:''});return nodes.get(id);};
- const kit={createNightMarket:()=>{created++;return {scene:{}};}};
+ const kit={createNightMarket:({openStudio,marketStudioReward})=>{
+  expect(openStudio).toBe(context.openStudio);
+  expect(marketStudioReward).toBe(context.marketStudioReward);
+  created++;return {scene:{}};
+ }};
  const source=app.slice(app.indexOf('async function openMarket('),app.indexOf('async function leaveMarketByGate(){')).replace(/import\(([^)]+)\)/g,'importMarket($1)');
  const cancel=app.slice(app.indexOf('function cancelMarketOpening('),app.indexOf('// Capture only the already-loaded market scene'));
- const context={refreshStudioRewards:async()=>{},studioMarketStorage:{},mode:'town',requestDestination(){},showMarketAccessLinks(){},document:{},$:node,adminReviewRequested:false,AbortController,withAssetDeadline,importMarket:url=>{urls.push(url);const p=deferred();pending.push(p);return p.promise;},resetNavigationInput(){},actor:{setWalking(){}},toast:m=>messages.push(m),setMode:async mode=>{context.mode=mode;modes.push(mode);},worlds:{town:{environment:{}},campusGrass:{},campusPalette:{}},marketBriefingImage(){},gameStorage:{},returnTown(){},console:{warn(){}}};
+ const context={openStudio:vi.fn(),marketStudioReward:vi.fn(),refreshStudioRewards:async()=>{},studioMarketStorage:{},mode:'town',requestDestination(){},showMarketAccessLinks(){},document:{},$:node,adminReviewRequested:false,AbortController,withAssetDeadline,importMarket:url=>{urls.push(url);const p=deferred();pending.push(p);return p.promise;},resetNavigationInput(){},actor:{setWalking(){}},toast:m=>messages.push(m),setMode:async mode=>{context.mode=mode;modes.push(mode);},worlds:{town:{environment:{}},campusGrass:{},campusPalette:{}},marketBriefingImage(){},gameStorage:{},returnTown(){},console:{warn(){}}};
  const api=vm.runInNewContext('let marketOpening=false,marketTravelRequest=0,marketTravelController=null,marketModuleAttempt=0,marketRetryRoute,nightMarket=null;'+cancel+source+';({openMarket,cancelMarketOpening,state:()=>({opening:marketOpening,attempt:marketModuleAttempt})});',context);
  return {api,pending,urls,modes,messages,kit,nodes,node,created:()=>created};
 }

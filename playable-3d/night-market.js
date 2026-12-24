@@ -19,7 +19,7 @@ import {marketSurroundings} from './market-surroundings.js?v=shift16';
 const money=n=>'$'+(n/100).toFixed(2);
 import {openFestival,passportStore} from './festival-host.mjs';
 // Campus materials and locally optimised NPCs; practice state remains independent.
-export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{},campusPalette,campusGrass,captureBriefing,adminReview=false,festivalProfile=()=>"guest",currentLearner=()=>null,archonLobbyUrl}){
+export function createNightMarket({storage,openStudio,marketStudioReward,onPause,onClose,onExit,onTravel=()=>{},campusPalette,campusGrass,captureBriefing,adminReview=false,festivalProfile=()=>"guest",currentLearner=()=>null,archonLobbyUrl}){
  const publicAdminReview=adminReview===true,reviewMode=publicAdminReview||new URLSearchParams(location.search).get('market-review')==='1';
  const reviewData=new Map();
  if(reviewMode)storage={getItem:k=>reviewData.get(k)??null,setItem:(k,v)=>reviewData.set(k,v),removeItem:k=>reviewData.delete(k)};
@@ -158,7 +158,7 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   rim.position.set(x,.871,z);scene.add(rim);
   marker.userData.rim=rim;changeLabel(marker,'Table '+(i+1));
   marker.userData.napkinMarker=true;
-  return {x,z,radius:1.85,napkins,marker,label:'Fill napkin holder · table '+(i+1),action:act(tableKeys[i],i===0?startCustomerVisit:()=>resumeWork(i===2?'All three holders are full.':'The second holder is full.'))};
+  return {x,z,radius:1.85,napkins,marker,label:'Fill napkin holder · table '+(i+1),action:act(tableKeys[i],i===0?startCustomerVisit:()=>resumeWork(i===2?'All three holders are full.':did('help')?'The second holder is full.':'Sam stops packing again to search through a pile of different-sized bags.'))};
  });
  const keepsake=new THREE.Group();box(.3,.5,.3,0,.3,0,'#efc36b',keepsake);orb(.14,0,.65,0,'#ffdf98',keepsake,true);keepsake.position.set(-8.7,1.08,.35);scene.add(keepsake);
  const plant=new THREE.Group();scene.add(plant);plant.position.set(-8,1.08,.35);box(.27,.25,.27,0,.125,0,'#ba8159',plant);box(.04,.42,.04,0,.4,0,'#4b7855',plant);for(const x of [-.12,.12])orb(.15,x,.52,0,'#79a767',plant);plant.visible=false;
@@ -172,7 +172,7 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
 
  for(const x of [5.5,8.5]){box(.09,2.5,.09,x,1.25,7,'#b39a77');lanterns.push(orb(.2,x,2.5,7,'#ffd578',scene,true));}
 
- const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./night-market.css?v=juniper22',import.meta.url).href;document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./night-market.css?v=juniper22&rewards=2',import.meta.url).href;document.head.append(css);
  if(!document.querySelector('[data-ce-market-entrance-style]')){const style=document.createElement('link');style.rel='stylesheet';style.dataset.ceMarketEntranceStyle='1';style.href=new URL('./market-entrance/entrance.css?v=market-initiative-entry-20261116',import.meta.url).href;document.head.append(style);const hostStyle=document.createElement('style');hostStyle.textContent='#market-dialog.market-entrance{width:1180px;max-width:calc(100vw - 28px);max-height:calc(100dvh - 30px);padding:0;overflow-y:auto}#market-dialog.market-entrance :is(h2,h3,h4,p,figure,ul,ol){margin:0}#market-dialog.market-entrance .ce-market-picklist h2{font:700 clamp(2rem,3.3vw,3.4rem)/.98 Georgia,serif;margin:.04em 0 .55em;letter-spacing:-.045em;color:#24574d}#market-dialog.market-entrance p{font:inherit}#market-dialog.market-entrance .ce-market-masthead h3{margin-bottom:.16em}#market-dialog.market-entrance .ce-market-choice{border-radius:.3rem}';document.head.append(hostStyle);}
  const hud=document.createElement('section');hud.id='market-hud';hud.hidden=true;hud.setAttribute('aria-label','Live Music and Night Markets practice');
  hud.innerHTML='<details id="market-card"><summary>Your first gig <span aria-hidden="true">⌄</span></summary><div class="market-card-details"><div class="market-kicker">NIGHT MARKETS / LOCAL PRACTICE</div><h2>Your first gig</h2><div class="market-balance" id="market-balance"></div><div class="market-tools"><button id="market-journal">Journal & map</button><button id="market-exit">Return to campus</button></div><p class="market-status" id="market-status" role="status"></p></div></details><p id="market-objective" aria-live="polite"></p><button id="market-reception" hidden>Visit Reception</button><button id="market-test" hidden>Watch a test group</button><button id="market-notes" class="shift-next" hidden>Initiative notes</button><button id="market-replay" hidden>My shift summary</button>';
@@ -310,7 +310,7 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   if(!missing.length)return s.paid?shiftComplete():agencyMara();
   const choices=[];
   if(s.paid){
-   const next=progress.trusted?'Shift 3 · Rush supervisor':'Shift 2 · Trusted crew';
+   const next=progress.supervised?'Replay rush supervisor':progress.trusted?'Shift 3 · Rush supervisor':'Shift 2 · Trusted crew';
    choices.push([progress.duty?'Resume my shift':next,()=>beginDuty(!!progress.trusted)]);
   }else{
    const routes=[learning.stock,s.trials.length<12?agencySetup:null,learning.opportunities,learning.helpCrew,learning.train];
@@ -570,7 +570,10 @@ export function createNightMarket({storage,onPause,onClose,onExit,onTravel=()=>{
   if(!progress.trained)a.push([did('training')?'Practise checking order numbers':'Ask to learn another job',act('training',()=>trainingRound(checkIn))]);
   a.push(['Step back into the market',()=>resumeWork()]);if(!did('proposal'))a.push([did('report')?'Suggest a change for the queue':'Mention the queue',reportQueue]);if(did('proposal'))a.unshift(['Try the change we discussed',trialShift]);
   if(!did('proposal'))a.unshift(a.pop());
-  show('Mara · Tables ready','“Thanks for letting me know. That’s all three tables sorted. Before you go, did anything else catch your eye?”',a);
+  if(!did('help'))a.push(['Check in with Sam about the bags',offerSamHelp]);
+  const cue=!did('help')?' Sam keeps stopping to find the right bag.':'';
+  const training=!progress.trained&&!did('training')?' I still have to check the order numbers before pickup.':'';
+  show('Mara · Tables ready','“Thanks for sorting the tables!'+cue+training+' Anything else before you go?”',a);
  }
  function gigSummary(){
   const actions={customerAnswer:'checked with Mara and gave the customer directions',customerRefer:'directed a customer to Mara',ask:'checked what the customer needed',help:'helped Sam sort bags',stock:'flagged low stock before it ran out',training:'asked to learn a new duty',report:'spoke up about the queue',proposal:'suggested a change'};
@@ -741,6 +744,31 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   }
   return shiftComplete();
  }
+ function crewScene(result,stage='rush'){
+  const tables=stage==='tables',team=stage==='team';
+  const clear=result?.pickup===4&&result.ordering===2&&result.packed===6;
+  const scene=make('section','jk-scene');
+  const complete=tables||team||clear;
+  scene.dataset.resolved=String(complete);
+  const rail=make('div','jk-rail');rail.setAttribute('aria-hidden','true');
+  const labels=tables?['🍽️','🍽️','🍽️']:team?['🧾','🛍️','🤝']:['📱','📱','📱','📱','🚶','🚶'];
+  labels.forEach((icon,i)=>{
+   const reached=complete||(i<4?i<result.pickup:i-4<result.ordering);
+   const spot=make('span',reached?'lit':'');
+   spot.style.setProperty('--seat',i);
+   spot.append(make('i','',tables?'◌':team?'⏳':'😟'),make('b','',clear?'😊':reached?icon:'😕'));
+   rail.append(spot);
+  });
+  const caption=tables?'Mara · “Three tables ready for the next families. Thanks!”':
+   team?'Sam · “You sorted the bags. I could keep packing!”':
+   clear?'🍜  Sam · “Look! They’re eating already. We did it!”':
+   result.packed<6?'Sam · “I’ve still got '+(6-result.packed)+' to pack.”':
+   result.pickup<4?'Customer · “My bag’s ready. Where do I collect it?”':
+   'Customer · “I’m still waiting to order.”';
+  scene.append(rail,make('strong','',caption));
+  if(result&&!clear)scene.append(make('small','',result.pickup+' found pickup · '+result.ordering+' could order · '+result.packed+' bags ready'));
+  dialog.querySelector('.market-body').before(scene);
+ }
  function serviceReceipt(state){
   const latest=state.trials.at(-1),previous=state.trials.at(-2);
   if(!latest)return;
@@ -777,6 +805,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
    ['Talk it through and hand over',()=>{if(inspect())consolidation();else journal();}],
    ...(!publicAdminReview?[['Finish shift · review later',finishQueueShift]]:[])
   ],(cause||'The bell rang while phone customers were waiting in the ordering line.')+' '+(s.trials.length===12?'That was the last group. What would you tell Mara?':'What might you change? Your pay stays the same.'));
+  crewScene(t.outcome);
   serviceReceipt(s);
   const extras=[['stock','Next rush · packing bench',learning.stock],['help','Help Sam sort supplies',learning.helpCrew],['training','Ask Mara for training',learning.train]];
   quietActions([...extras.filter(([id])=>!did(id==='training'?'training':id)&&!s.initiativeEvidence.some(e=>e.action===id||id==='training'&&e.action==='training')).map(([,name,fn])=>[name,fn]),['Compare trials and reflect',caseNote],['Investigate at the stall',close]]);
@@ -881,7 +910,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   lead:[4.21,-1.74,'Run the new rush','The workbench is beside the stage.']
  };
  function setDuty(duty,fields={}){
-  const before=experienceState();before.practice={...progress};remember({...fields,duty});sync();celebrateChange(before,'duty');
+  const before=experienceState();before.practice={...progress};remember({...fields,duty});if(store.state.paid&&!reviewMode)marketStudioReward?.(progress);sync();celebrateChange(before,'duty');
  }
  function trainingRound(done,repeat=false){
   const number=repeat?20:19;
@@ -921,19 +950,24 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
    ]);
    case 'team':return show('Sam · Two jobs at once','“I’ve got the noodles. People keep asking me about pickup and I still need to sort those bags.”',[
     ['Offer to sort the bags while Sam packs',()=>{setDuty(null,{team:true,trusted:true});show('Trusted crew · Shift 2 complete','Sam gets the bags out on time. Mara hands you the next roster. “Want to coordinate the rush?”',[
-     ['Take the supervisor shift',()=>beginDuty(true)],['Back to my shift summary',shiftComplete]])}],
+     ['Take the supervisor shift',()=>beginDuty(true)],['Finish here',close],['Back to my shift summary',shiftComplete]]);crewScene(null,'team')}],
     ['Ask Sam to greet everyone',()=>show('The packing line stalls','Customers reach the counter sooner, but nobody is packing. Sam needs a hand.',[['Try a different role',stationAction]])],
     ['Take over payments',()=>show('Mara','“Leave the till with me. What else needs doing?”',[['Talk to Sam',stationAction]])]
    ]);
-   case 'huddle':return show('Brief the crew','Four prepaid orders, two walk-ups. Where do you think service might slow down?',[
-    ['At pickup. I want to try a sign.',()=>brief('sign')],['At the front. I want to split the queues.',()=>brief('side')],['At the bench. I want Sam packing.',()=>brief('pack')]
+   case 'huddle':return show('Brief the crew','Four customers paid by phone. Two need to order. Both groups use the front counter, and Sam greets arrivals. What will you change first?',[
+    ['Keep pickup at the front and put a sign on the counter.',()=>brief('sign')],['Move pickup to the side so the front is just for orders.',()=>brief('side')],['Have Sam pack orders instead of greeting customers.',()=>brief('pack')]
    ]);
    case 'lead':return supervisorBench();
   }
  }
  function brief(idea){
   setDuty('lead',{plan:idea});
-  show('Mara · Your call','“Let’s see if the customers and the crew both benefit. Try your idea at the workbench.”',[['Go to the workbench',close]]);
+  const briefing={
+   sign:'We’ll mark pickup with a sign. Both groups will still come to the same counter.',
+   side:'I’ll take orders at the front. Phone customers will collect at the side.',
+   pack:'Sam will help me pack. Who will direct customers when they arrive?'
+  };
+  show('Mara · Your call','“'+briefing[idea]+' Try it at the workbench.”',[['Go to the workbench',close]]);
  }
  function supervisorBench(){
   rushPlan??={sign:progress.plan==='sign'?'pickup':'none',position:'counter',collection:progress.plan==='side'?'side':'front',helper:progress.plan==='pack'?'packing':'greet'};
@@ -955,13 +989,14 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   setDuty(won?null:'lead',{test:true,supervised:won||progress.supervised,lastRush:outcome,winning:won?lastPlan:progress.winning});
   if(won){rushPlan=null;celebrationTime=12;service.levelUp(practiceEvidence(experienceState()).filter(row=>row.length).length,true);tone(true)}
   show(won?(recovered?'Comeback · Rush cleared':'Rush supervisor · All six served'):'What held things up?',won?'Mara pins the new setup to the roster. “Everyone got through and Sam kept up. Where else could you try that idea?”':outcome.facts.slice(3).join(' ')||'The phone customers couldn’t tell which queue to join.',[
-   ...(won?[]:[['Change my setup',supervisorBench]]),['My shift summary',shiftComplete]
+   ...(won?[['Finish here',close],['Make a difference',()=>realExample()]]:[['Change my setup',supervisorBench]]),['My shift summary',shiftComplete]
   ],'Extra practice · your first shift results stay in your journal.');
+  crewScene(outcome);
   serviceReceipt({trials:history});
  }
  function options(){
   const s=store.state;
-  const a=[[progress.duty?'Resume '+(['lead','huddle'].includes(progress.duty)?'shift 3':'shift 2'):progress.trusted?'Shift 3 · Rush supervisor':'Shift 2 · Trusted crew',()=>beginDuty(!!progress.trusted)],
+  const a=[[progress.duty?'Resume '+(['lead','huddle'].includes(progress.duty)?'shift 3':'shift 2'):progress.supervised?'Replay rush supervisor':progress.trusted?'Shift 3 · Rush supervisor':'Shift 2 · Trusted crew',()=>beginDuty(!!progress.trusted)],
    ['One more rush · quick stories',()=>encoreCase()],['Market arcade',()=>showInitiativeEntrance('games')],
    ['Portfolio · use a real example',realExample],
    ['My practice certificate (PDF)',()=>downloadCertificate(roundLearning(experienceState()))],['Back to Initiative activities',()=>showInitiativeEntrance()]];
@@ -981,6 +1016,19 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
    ['My shift summary',shiftComplete]
   ])};
   ticket.append(amount,pass);
+  if(!reviewMode&&s.paid&&openStudio&&marketStudioReward){
+   const rights=marketStudioReward(progress);
+   if(rights.hair){
+    const upgrade=make('button','jk-studio');
+    upgrade.type='button';
+    const reward=rights.complete?'Full wardrobe · 16 outfits':rights.uniform?'Work outfits and hairstyles':'Dress ups · hairstyles and colours';
+    upgrade.append(make('small','','GAME UPGRADE · AVATAR STUDIO'),make('strong','',reward),
+     make('span','','You showed initiative in '+rights.count+(rights.count===1?' way':' ways')+'. You choose how your character looks.'),
+     make('span','','Customise my character →'));
+    upgrade.onclick=()=>{close();openStudio()};
+    ticket.append(upgrade);
+   }
+  }
   dialog.querySelector('.market-body').before(ticket);
   dialog.querySelector('.market-kicker').textContent='JUNIPER CREW   /   '+count+' OF 5 PRACTISED'+(reviewMode?'   /   REVIEW ONLY':'');
  }
@@ -1040,11 +1088,17 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   if(state.trials.length&&!progress.trusted)line=(state.trials.length>1&&queueCleared(state)?'Comeback! ':'')+impact(state.trials.at(-1));
   if(!state.trials.length&&!progress.trusted&&!count)line='“All three tables ready. Thanks!” You earned your pay. On the next shift, what might need attention before someone asks?';
   if(count===5&&!progress.supervised)line='Golden noodle crest unlocked! '+line;
+  const nextDuty=progress.duty?'Resume bonus practice':progress.trusted?'Lead the rush':'Join the trusted crew';
   show('Juniper’s Kitchen · shift complete',line,[
+   ['Finish here',close],
+   ...(!reviewMode&&!publicAdminReview&&(!progress.supervised||progress.duty)?[[nextDuty,()=>beginDuty(!!progress.trusted)]]:[]),
+   ['Make a difference',()=>realExample()],
    ...(guideReady(state)?[['What’s left to try?',badgeGuide]]:[]),
    [progress.review?'Replay the five behaviours':'Review the five behaviours',()=>teaching.debrief({restart:!!progress.review})],
-   ['Initiative notes',openInitiativeNotes],['Make a difference',()=>realExample()],['Choose my next challenge',options]
+   ['Initiative notes',openInitiativeNotes],['Choose my next challenge',options]
   ]);
+  const sceneResult=progress.supervised&&progress.winning?evaluatePlan(progress.winning):progress.trusted?null:state.trials.at(-1)?.outcome;
+  crewScene(sceneResult,sceneResult?'rush':progress.trusted?'team':'tables');
   rewardTicket(state,count);
   const summary=make('details','quay-learning');
   summary.append(make('summary','',count+' of 5 practised · See my actions'));
@@ -1065,7 +1119,11 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   }
   actions.before(badges,summary);
   if(progress.supervised)serviceReceipt({trials:[{outcome:evaluatePlan(progress.winning)}]});else serviceReceipt(state);
-  actions.lastChild.classList.add('jk-next');
+  actions.firstChild.classList.add('jk-next');
+  const ending=make('div','jk-ending');
+  ending.append(actions.firstChild);
+  if(actions.firstChild.textContent===nextDuty||progress.supervised)ending.append(actions.firstChild);
+  dialog.querySelector('.jk-scene').after(ending);
   dialog.scrollTop=0;
  }
  const secrets=[
@@ -1363,6 +1421,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   dialog.classList.remove('juniper-talk');
   const passport=()=>{
    const host={storage:passportStore(storage,festivalProfile()),persistent:!!storage.persistent&&!reviewMode,
+    juniper:()=>{if(!store.state.paid)return showInitiativeEntrance('mara');dialog.classList.remove('market-entrance');badgeGuide()},
     get pin(){try{return Number(storage.getItem('ce-studio-practice-v1'))===31}catch{return false}},
     archon:()=>{
      choices.byId.archon();

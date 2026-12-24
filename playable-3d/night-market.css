@@ -177,6 +177,9 @@ body:has(#market-dialog[open]) #experience.in-market #interact{display:none!impo
 #market-dialog .jk-ticket,#market-dialog .jk-balances{display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(125deg,#123438,#11534e 65%,#16433b);border-radius:13px;color:#fff6dd;overflow:hidden;border:1px solid #dbb45e}
 #market-dialog .jk-ticket button,#market-dialog .jk-balances strong{display:grid;text-align:left;gap:3px;padding:11px 15px;background:none;border:none;color:#fff5d4;border-radius:0}
 #market-dialog .jk-ticket button+button{border-left:2px dashed #eac9738c}
+#market-dialog .jk-ticket button.jk-studio{grid-column:1/-1;border-left:0;border-top:2px dashed #eac9738c;background:#092f35;white-space:normal}
+#market-dialog .jk-ticket button.jk-studio:hover{background:#164e4e}
+#market-dialog .jk-studio span:last-child{color:#94f2d8;font-weight:800}
 #market-dialog .jk-ticket small{font:700 10px system-ui;letter-spacing:1.3px}
 #market-dialog .jk-ticket strong{font:700 clamp(19px,3.3vh,26px) Georgia;color:#ffdc84}
 #market-dialog .jk-ticket span{font:600 13px system-ui}
@@ -237,4 +240,23 @@ body:has(#market-dialog[open]) #experience.in-market #interact{display:none!impo
  #market-dialog:has(.jk-ticket) .jk-ticket small{letter-spacing:.4px}
  #market-dialog:has(.jk-ticket)>.jk-five{padding:6px 0}
  #market-dialog .jk-detail img{max-width:34px;height:auto}
+}
+
+/* The lights show where customers got through. Packing is counted separately. */
+#market-dialog .jk-scene{background:linear-gradient(120deg,#102d36,#23524b);color:#fff5d8;border-radius:14px;padding:9px 12px;text-align:center;margin:6px 0}
+.jk-scene strong,.jk-scene small{display:block;font-size:clamp(14px,2vw,16px);line-height:1.3}
+.jk-rail,.jk-ending{display:flex;justify-content:center;gap:8px}
+.jk-rail{margin:1px auto 5px;max-width:350px}
+.jk-rail span{flex:1;display:grid;border-top:2px solid #879694;padding-top:4px;font-size:22px;position:relative}
+.jk-rail span:before{content:"";position:absolute;top:-4px;left:calc(50% - 4px);width:8px;height:8px;border-radius:50%;background:#879694}
+.jk-rail .lit:before{background:#ffe08c;box-shadow:0 0 10px 2px #ffc143}
+.jk-rail i,.jk-rail b{grid-area:1/1;font-style:normal;line-height:1.25}
+.jk-rail i{opacity:0}
+#market-dialog .jk-ending button{flex:1;min-height:44px;background:#22574f;color:#fff9e9;font-size:16px;padding:7px;border:2px solid #40736b;border-radius:12px;font-weight:700}
+#market-dialog .jk-ending button:first-child{background:#edf2e3;color:#19443e}
+@media(prefers-reduced-motion:no-preference){
+ .jk-rail i{animation:jk-before .38s calc(var(--seat)*.08s) both}
+ .jk-rail b,.jk-rail .lit:before{animation:jk-after .4s calc(.26s + var(--seat)*.08s) both}
+ @keyframes jk-before{from{opacity:1}to{opacity:0;transform:translateX(5px)}}
+ @keyframes jk-after{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 }

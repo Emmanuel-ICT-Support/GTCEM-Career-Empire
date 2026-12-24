@@ -1,5 +1,5 @@
 import {collection} from './festival-host.mjs';
-import {access, rewardUI} from './studio-progress.mjs?v=studio1&festival=1';
+import {access, rewardUI} from './studio-progress.mjs?v=studio1&festival=2';
 import {createDestinationPreparation,isMarketSurface} from './destination-preparation.mjs?v=destination-loading-20261119';
 import {showMarketAccessLinks} from './market-access.mjs?v=destination-loading-20261119';
 import {careersPitch,careersLookHeight,careersPortfolioRoute} from './careers-view.mjs?v=portfolio-careers-core-20261113';
@@ -51,13 +51,21 @@ const gameSession=window.CareerEmpireGameRun;
 const gameStorage=adminReviewRequested?createPreviewStorage():(gameSession?.storage||localStorage);
 const journey=createJourneyStore(gameStorage);let discoveryHandover=null;
 const state=loadProfiles(isolatedDiscovery?reviewProfiles:gameStorage);
-let studioMask=0,studioMarketStorage;
+let studioMask=0,studioMarketStorage,bankPractice;
+function marketStudioReward(practice){
+ if(!adminReviewRequested&&bankPractice)studioMask=bankPractice(gameStorage,studioMask,practice);
+ return studioAccess();
+}
 function studioAccess(){
  return {...access({explored:!!journey.snapshot().discoveries.oval,mask:studioMask,review:adminReviewRequested}),passport:collection(gameStorage,state.activeId)}
 }
 async function refreshStudioRewards(){
- const {bank,rewardStorage}=await import('./studio-awards.mjs?v=studio1')
- studioMask=bank(gameStorage,studioMask)
+ const {bank,rewardStorage}=await import('./studio-awards.mjs?v=studio2')
+ bankPractice=bank;
+ const learner=gameSession?.id&&state.activeId?gameSession.id+':'+state.activeId:'guest';
+ let practice={};
+ try{practice=JSON.parse(gameStorage.getItem('ce-juniper-festival-v1:'+encodeURIComponent(learner))||'{}')}catch{}
+ studioMask=bank(gameStorage,studioMask,practice)
  studioMarketStorage??=rewardStorage(gameStorage,mask=>{studioMask|=mask})
 }
 let discovery=null,intro=null,explorationTools=null,revealCameraStart=null;
@@ -496,7 +504,7 @@ function prepareNextTask(now){
  const lease=destinationPreparation.begin(next,performance.now());if(!lease)return;
  preparing=true;
  const job=next==='studio'?Promise.all([import('./studio.js?v=lazy-20260917'),loadCharacterKit(active().body)])
-  :next==='market'?import('./night-market.js?v=juniper22&festival=1').then(()=>import('./market-characters.js?v=market-admin-20261012')).then(m=>m.prepareMarketCharacters(()=>!document.hidden&&state.activeId===profileId&&destinationPreparation.isCurrent('market')))
+  :next==='market'?import('./night-market.js?v=juniper22&festival=2').then(()=>import('./market-characters.js?v=market-admin-20261012')).then(m=>m.prepareMarketCharacters(()=>!document.hidden&&state.activeId===profileId&&destinationPreparation.isCurrent('market')))
   :next==='oval'?ensureCampus()
   :next==='campus'&&((mode==='town'&&now-entryReadyAt>15)||(mode==='market'&&nightMarket?.snapshot().visuals.ready===nightMarket?.snapshot().visuals.total))?ensureCampus():null;
  if(!job){preparing=false;destinationPreparation.finish(lease,performance.now(),false);return;}
@@ -643,7 +651,7 @@ async function requestMarket(entranceRoute){
 }
 async function openMarket(entranceRoute){
  if(marketOpening)return;requestDestination('market');const request=++marketTravelRequest,controller=new AbortController();marketTravelController=controller;marketOpening=true;marketRetryRoute=entranceRoute==='mara'?'mara':undefined;resetNavigationInput();actor?.setWalking(false);setMarketLoadState('loading','Opening Night Markets…');toast('Opening Night Markets…');
- try{if(!nightMarket){const moduleReady=marketModuleAttempt?import('./night-market.js?v=juniper22&festival=1&retry='+marketModuleAttempt):import('./night-market.js?v=juniper22&festival=1');const [{createNightMarket}]=await withAssetDeadline(Promise.all([moduleReady,refreshStudioRewards()]),15000,'The Market is taking too long to open. Try again.',controller.signal);if(request!==marketTravelRequest)return;nightMarket=createNightMarket({onTravel:point=>{resetNavigationInput();actor.model.position.set(point.x,point.y,point.z);actor.model.rotation.y=Math.PI;actor.setWalking(false);setLocation(point.x<-12?'Markets Administration':'Night Markets');yaw=point.yaw??0;aerial=false;$('aerial').setAttribute('aria-pressed','false');updateCamera(1,true);},captureBriefing:marketBriefingImage,festivalProfile:()=>state.activeId,currentLearner:()=>gameSession?.id&&state.activeId?gameSession.id+":"+state.activeId:null,archonLobbyUrl:globalThis.CareerEmpireMarketConfig?.archonLobbyUrl,campusGrass:worlds.campusGrass,campusPalette:worlds.campusPalette,storage:studioMarketStorage,adminReview:adminReviewRequested,onPause:()=>{resetNavigationInput();actor.setWalking(false);},onClose:()=>{resetNavigationInput();canvas.focus();},onExit:returnTown});nightMarket.scene.environment=worlds.town.environment;nightMarket.scene.environmentIntensity=.3;}if(request!==marketTravelRequest)return;await setMode('market',entranceRoute);if(request===marketTravelRequest&&mode==='market'){setMarketLoadState('idle');toast('Night Markets ready. Choose how to practise initiative.');}if(adminReviewRequested&&request===marketTravelRequest&&mode==='market')nightMarket.visitDistrict(2);}
+ try{if(!nightMarket){const moduleReady=marketModuleAttempt?import('./night-market.js?v=juniper22&festival=2&retry='+marketModuleAttempt):import('./night-market.js?v=juniper22&festival=2');const [{createNightMarket}]=await withAssetDeadline(Promise.all([moduleReady,refreshStudioRewards()]),15000,'The Market is taking too long to open. Try again.',controller.signal);if(request!==marketTravelRequest)return;nightMarket=createNightMarket({openStudio,marketStudioReward,onTravel:point=>{resetNavigationInput();actor.model.position.set(point.x,point.y,point.z);actor.model.rotation.y=Math.PI;actor.setWalking(false);setLocation(point.x<-12?'Markets Administration':'Night Markets');yaw=point.yaw??0;aerial=false;$('aerial').setAttribute('aria-pressed','false');updateCamera(1,true);},captureBriefing:marketBriefingImage,festivalProfile:()=>state.activeId,currentLearner:()=>gameSession?.id&&state.activeId?gameSession.id+":"+state.activeId:null,archonLobbyUrl:globalThis.CareerEmpireMarketConfig?.archonLobbyUrl,campusGrass:worlds.campusGrass,campusPalette:worlds.campusPalette,storage:studioMarketStorage,adminReview:adminReviewRequested,onPause:()=>{resetNavigationInput();actor.setWalking(false);},onClose:()=>{resetNavigationInput();canvas.focus();},onExit:returnTown});nightMarket.scene.environment=worlds.town.environment;nightMarket.scene.environmentIntensity=.3;}if(request!==marketTravelRequest)return;await setMode('market',entranceRoute);if(request===marketTravelRequest&&mode==='market'){setMarketLoadState('idle');toast('Night Markets ready. Choose how to practise initiative.');}if(adminReviewRequested&&request===marketTravelRequest&&mode==='market')nightMarket.visitDistrict(2);}
  catch(error){if(request!==marketTravelRequest)return;marketModuleAttempt++;console.warn('Market unavailable',error);setMarketLoadState('error','The market could not open. Retry entry or keep exploring.');toast('The market could not open. Retry entry or keep exploring.');}finally{if(request===marketTravelRequest){marketOpening=false;marketTravelController=null;}}
 }
 async function leaveMarketByGate(){

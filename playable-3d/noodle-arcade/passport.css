@@ -54,3 +54,38 @@ body[data-service=kitchen] #stall-scene,body[data-service=restaurant] #stall-sce
 #pass .bowl:before{display:none}
 @media(max-height:750px){body[data-game=Recipe] #slip{padding:12px 18px}#slip h2{font-size:1.4em}#slip p,#slip label,#slip b{margin:.4em 0}body[data-game=Recipe] #pass h1{font-size:27px}}
 @media(prefers-reduced-motion:reduce){.fpBurst{display:none}}
+
+.festivalBook .fpTrack{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fpTrack progress{accent-color:#64dfc1;flex:1;min-width:85px;height:14px}
+.festivalBook button.fpGame[data-won=false]{filter:grayscale(1)}
+.festivalBook button.fpGame[data-won=false]:is(:hover,:focus-visible){filter:grayscale(.65)}
+.festivalBook section.fpRewards:not([hidden]){grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.fpRewards>strong,.fpRewards>button:not(.fpReward){grid-column:1/-1}
+.festivalBook .fpRewards .fpReward{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;margin:0;padding:12px 5px;text-align:center;min-width:0;min-height:112px;box-sizing:border-box;border:1px solid #89959c;border-radius:13px;background:#303a40;color:white;font:700 16px/1.2 system-ui;letter-spacing:normal;white-space:normal;text-transform:none}
+.festivalBook .fpReward span{font:28px/1.2 system-ui;filter:grayscale(1);color:#ddd}
+.festivalBook .fpReward strong{font:700 16px/1.2 system-ui;color:inherit}
+.festivalBook .fpReward small{font:600 12px/1.3 system-ui;letter-spacing:normal;color:#eef4f5}
+.festivalBook .fpRewards .got{background:linear-gradient(150deg,#126152,#103c41);border-color:#fdcc72;color:#ffe4a0}
+.festivalBook .got span{filter:none;color:#ffce73}
+.festivalBook .got small{color:#a6ffe1}
+.festivalBook button.fpReward:is(:hover,:focus-visible){background:#405966;outline:3px solid #67efd8;outline-offset:1px}
+@media(max-width:800px){.festivalBook section.fpRewards:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.festivalBook .fpRewards .fpReward{min-height:88px;padding:6px 2px;gap:3px}.festivalBook .fpReward strong{font-size:14px}.festivalBook .fpReward span{font-size:22px}.festivalBook .fpTrack{gap:5px}.fpTrack small{width:100%}}
+
+.festivalBook .fpTrack>span{color:#ffe49c;font-weight:700}
+.festivalBook button.fpGame{align-items:center;text-align:center;justify-content:flex-end;gap:6px;height:auto;min-height:clamp(165px,27dvh,220px);padding:42px 8px 10px;white-space:normal;text-transform:none;letter-spacing:normal}
+.festivalBook button.fpGame strong{margin:0;line-height:1.12;text-wrap:balance}
+.festivalBook .fpStatus{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.festivalBook .fpStatus span{border-radius:14px;background:#0b222feb;color:#ebf2f4;border:1px solid #8c9ba0;font:650 13px/1.2 system-ui;padding:3px 8px;text-shadow:none}
+.festivalBook .fpStatus span[data-earned=true]{background:#ffe195;border-color:#ffe195;color:#173537}
+.festivalBook .fpGoal{font:550 14px/1.2 system-ui;text-wrap:balance;min-height:2.4em;display:grid;align-items:center}
+.festivalBook button.fpReward{filter:grayscale(1)}
+.festivalBook button.fpReward:is(:hover,:focus-visible){filter:none}
+@media(max-width:700px){
+.festivalBook button.fpGame{min-height:152px;padding:32px 4px 8px;gap:4px}
+.festivalBook .fpStatus span{padding:3px 5px;font-size:12px}
+.festivalBook .fpGoal{font-size:13px}
+.festivalBook .fpTrack{font-size:14px}
+.fpTrack progress{order:2;flex-basis:100%;height:9px}
+.fpTrack small{order:3}
+.fpTrack>span{margin-left:auto}
+}

@@ -1108,5 +1108,53 @@
       "tests/e2e/market-entry-flow.spec.js": "100644:d1cab8b93201b182d4785d9feff41794ab507d65",
       "tests/unit/festival-passport.test.mjs": "100644:75fb8745a698166a04f95a34272ee14c2605a719"
     }
+  },
+  {
+    "changeId": "CE-CHANGE-20261221-194",
+    "project": "game-initiative-release-20261111",
+    "integrationSha256": "87378693b8a2256e3d0e9b5523579e16bf865696bbe3ca17697f6f420a07e1fa",
+    "recordSha256": "0d141fdc77307f3127a05037f76749b1fe5594928958ba975497bb1c381b799a",
+    "reviewedAt": "2026-12-21T10:05:47.196Z",
+    "reviewEvidence": "Checked delayed module first activation on four layouts, film replay, solo practice, staged hashes and published review 194.",
+    "files": {
+      "modules/archon-careers/hosted/index.html": "100644:d5ce11f843eb0b247da8ef76e23a7de26606f7c5",
+      "playable-3d/release-manifest.json": "100644:f38d6627a38a07772f0203179016a4a709027b78"
+    }
+  },
+  {
+    "changeId": "CE-CHANGE-20261221-195",
+    "project": "game-initiative-release-20261111",
+    "integrationSha256": "a422723853edf7870c824f68d76b961b974c07443831ff3d74d0f559cf3ac2fd",
+    "recordSha256": "3f19340ff8f41fb1b3badb43e28a1eda7999dee4d8fd0d6a354f2979d90a4523",
+    "reviewedAt": "2026-12-21T10:13:26.439Z",
+    "reviewEvidence": "Checked three briefing choices, replies and outcomes at two widths, staged hashes and published review 195.",
+    "files": {
+      "playable-3d/night-market.js": "100644:91335e013ddc8cc61f6287534f66e4d9fef068a1",
+      "playable-3d/release-manifest.json": "100644:cea0f40f3c46046243c17d141a527004a314c8e1"
+    }
+  },
+  {
+    "changeId": "CE-CHANGE-20261221-196",
+    "project": "game-initiative-release-20261111",
+    "integrationSha256": "d98e40b294fbd01e11a7272f2aa33c87031a66e935129ea1cd3a4763432de679",
+    "recordSha256": "008d6ab1beea2aa93795f5d928cccda6bdd00e7d8c54390326dc0ef2a9bb2077",
+    "reviewedAt": "2026-12-22T19:24:07.331Z",
+    "reviewEvidence": "Checked shift rewards, Studio save, practice tiers, Passport grid and direct activity links, staged hashes and published review 196.",
+    "files": {
+      "playable-3d/app.js": "100644:9dd6fcf746d8d453c4255779278c71282b0d0398",
+      "playable-3d/festival-host.mjs": "100644:f3ad265cf0673303b78ecfb47455448e1d173804",
+      "playable-3d/guest-shell.mjs": "100644:febab92d3e7a81ee1fc3f7bfb9b7d50a7755f9bb",
+      "playable-3d/index.html": "100644:9145303df17ecb0cb503e08af6996f68c6bf4e5a",
+      "playable-3d/night-market.css": "100644:73fb38f82e363579043d68bee564837e68bcf967",
+      "playable-3d/night-market.js": "100644:08d9cfa3143bcfe321da6f979e4d0e2f40eccabe",
+      "playable-3d/noodle-arcade/games.mjs": "100644:87112cf8b957c36d7523d835e00912dce1586172",
+      "playable-3d/noodle-arcade/index.html": "100644:f043fb0c23f9b5ab981060de65b257dd1617d260",
+      "playable-3d/noodle-arcade/passport.css": "100644:0c2cd9ab0b9078cdbada6a9b721f737a69945e17",
+      "playable-3d/noodle-arcade/passport.js": "100644:667f4e2d14d355ecd1e1bdb53abfa9b425d23ba1",
+      "playable-3d/release-manifest.json": "100644:363725a0f4b160e5f9ed9bec39b8a03a40e6265a",
+      "playable-3d/studio-awards.mjs": "100644:6533e9b9b2337badd383b40448f3e322c06a5a62",
+      "playable-3d/studio-progress.mjs": "100644:b5b9dc2548d1c0041e3a5c5455e08682caae05df",
+      "tests/unit/runtime-recovery.test.mjs": "100644:73e1af92b2237bee4758b9e79e3c6f6e203c9b63"
+    }
   }
 ]
