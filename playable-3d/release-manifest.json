@@ -1,8 +1,8 @@
 {
-  "release": "market-initiative-rewards-20261221",
+  "release": "archon-seat-stream-20261224",
   "gameUrl": "/playable-3d/",
   "baseCommit": "34c6ab2e0b5932a6ffc0e2a0752563a85fffedcd",
-  "scope": "Instant Archon seats, clear crew briefing, Avatar Studio progression and playable Passport rewards.",
+  "scope": "Attach the seat action before showing its button on a partially delivered page. Preserve Festival progress and controls.",
   "files": [
     {
       "path": "../Assets/EST Preparation/communication-portrait.mp4",
@@ -414,7 +414,7 @@
     },
     {
       "path": "../modules/archon-careers/hosted/index.html",
-      "sha256": "1a6e6f5f27d5cfefa9fef400bdf5ea150fbda7a9ab92561da93de95eb29dfafa"
+      "sha256": "c8158f9ad366998b3d034a6ac6cdc7e4515f3fde7883f47b30f3bf98020f86c9"
     },
     {
       "path": "../modules/archon-careers/hosted/noodle-rivalry.css",
