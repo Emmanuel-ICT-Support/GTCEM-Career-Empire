@@ -1156,5 +1156,17 @@
       "playable-3d/studio-progress.mjs": "100644:b5b9dc2548d1c0041e3a5c5455e08682caae05df",
       "tests/unit/runtime-recovery.test.mjs": "100644:73e1af92b2237bee4758b9e79e3c6f6e203c9b63"
     }
+  },
+  {
+    "changeId": "CE-CHANGE-20261224-197",
+    "project": "game-initiative-release-20261111",
+    "integrationSha256": "4a9758818d79dc60bc93dacd48a26c4a2ce56d1beb1f5184bdf57f2cf7accf37",
+    "recordSha256": "c5915b5cede8f4ed258b18fbc7ecbda8c9ca98fa7b8d3902f115151cd84f8bc3",
+    "reviewedAt": "2026-12-24T03:46:56.776Z",
+    "reviewEvidence": "Checked delayed module first activation on four layouts, film replay, solo practice, staged hashes and published review 197.",
+    "files": {
+      "modules/archon-careers/hosted/index.html": "100644:43121883bf2046e31541b5f69eb289e163611f99",
+      "playable-3d/release-manifest.json": "100644:a49c91528125169770d7a5f5ffbbf7e52e298cd4"
+    }
   }
 ]
