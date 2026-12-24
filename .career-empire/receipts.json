@@ -1168,5 +1168,20 @@
       "modules/archon-careers/hosted/index.html": "100644:43121883bf2046e31541b5f69eb289e163611f99",
       "playable-3d/release-manifest.json": "100644:a49c91528125169770d7a5f5ffbbf7e52e298cd4"
     }
+  },
+  {
+    "changeId": "CE-CHANGE-20261224-200",
+    "project": "game-initiative-release-20261111",
+    "integrationSha256": "b28c4dc0ab974b1e874b366f32589f003b0028f594182faee113e0532f7d619a",
+    "recordSha256": "c970cb0e469029ffe2f373e15cc2be11ccaf9a8623dc306414e06a42a80fb47f",
+    "reviewedAt": "2026-12-24T11:55:27.835Z",
+    "reviewEvidence": "Checked Wok Catch rounds, stamps, legacy routes, 460 staged hashes and published review 200.",
+    "files": {
+      "playable-3d/noodle-arcade/games.mjs": "100644:a9ae093c3f9e426e9d68cfac6e3dbcc6c6d364f4",
+      "playable-3d/noodle-arcade/passport.js": "100644:b1f0501821276495534bf58a9c61b482a9e6a007",
+      "playable-3d/noodle-arcade/wok-catch.html": "100644:7f736767b6f2d39ac905004a0fd7a8273a2e46a0",
+      "playable-3d/release-manifest.json": "100644:3d410116a1ebd58d1c84d678b99b2f942a78f382",
+      "tests/e2e/market-entry-flow.spec.js": "100644:718ae821da8f4e044e317ab00ab60915fcdcdbb3"
+    }
   }
 ]
