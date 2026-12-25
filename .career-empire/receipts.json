@@ -1183,5 +1183,19 @@
       "playable-3d/release-manifest.json": "100644:3d410116a1ebd58d1c84d678b99b2f942a78f382",
       "tests/e2e/market-entry-flow.spec.js": "100644:718ae821da8f4e044e317ab00ab60915fcdcdbb3"
     }
+  },
+  {
+    "changeId": "CE-CHANGE-20261225-201",
+    "project": "game-initiative-release-20261111",
+    "integrationSha256": "5c66f6bb1793a392090e8b7e232c38f0a6b6bfbc13c168bb51ebbf30b7dfe150",
+    "recordSha256": "8846ab98783ff51bd7f6ee5bd0dbad1d70611f8db50fc4e047bc9651216520f0",
+    "reviewedAt": "2026-12-25T00:13:32.711Z",
+    "reviewEvidence": "Checked recall boards, signs, stamps, earlier routes, 460 staged hashes and published review 201.",
+    "files": {
+      "playable-3d/noodle-arcade/games.mjs": "100644:7e48c52a17fd92a91657b0d1abbb41e25c083646",
+      "playable-3d/noodle-arcade/index.html": "100644:5e03f5e9fd61c01b16b70222987d7510df8ec2fc",
+      "playable-3d/noodle-arcade/passport.js": "100644:35560b802bd4c026b80268cc471f960cf2ccd6bb",
+      "playable-3d/release-manifest.json": "100644:fbedc00785a87e03e46946ef0aee1c2446f11587"
+    }
   }
 ]
