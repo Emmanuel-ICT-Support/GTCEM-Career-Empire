@@ -1438,7 +1438,7 @@ if(!s.accepted)return show('Stall setup','Speak to Mara about the role and workp
   const gates=dialog.querySelector('[data-market-route="archon"]');
   if(gates){
    gates.querySelector('strong').textContent='Games';
-   gates.querySelector('span').textContent='Night Markets Passport · six games including Dinner Rush';
+   gates.querySelector('span').textContent='Night Markets Passport · Remember, recognise, connect and defend';
   }
   if(!dialog.open)dialog.showModal();dialog.scrollTop=0;title.focus({preventScroll:true});
  }

@@ -1,8 +1,8 @@
 {
-  "release": "festival-concentration-20261225",
+  "release": "festival-arcade-20261225",
   "gameUrl": "/playable-3d/",
-  "baseCommit": "cfcf90280a0f8886c4d93d75f773b2b811e0c04b",
-  "scope": "Concentration recall boards and signs. Preserve Wok Catch, earlier shifts and Passport rewards.",
+  "baseCommit": "75035eac2e578b0ed6ec739662a6fb371eb68d80",
+  "scope": "Combined recall boards, simplified results, Passport and Wok Catch guidance.",
   "files": [
     {
       "path": "../Assets/EST Preparation/communication-portrait.mp4",
@@ -1582,7 +1582,7 @@
     },
     {
       "path": "night-market.js",
-      "sha256": "b95dcd1fbe754792ada41ce1dd34b496410a830f3f47324d77e4fafa8084315c"
+      "sha256": "6cb797f8030f5c0c9340c5b89e9d7e60cf92deb91fde4505f76921493b31e80a"
     },
     {
       "path": "opening-chapters-state.js",
@@ -1822,15 +1822,15 @@
     },
     {
       "path": "noodle-arcade/games.mjs",
-      "sha256": "3c97677125ad074cce230325e2a33ac51d40dee6be78deabe850e35208155170"
+      "sha256": "a1974c9b3b8af7e0e7bd58c9bdc5955ea466eb5c74369f05e1c3c007e2b16662"
     },
     {
       "path": "noodle-arcade/index.html",
-      "sha256": "1f9d2a072f3336116a2dd1ac556ebe266d78115ca3980b4fd80905368cd3e402"
+      "sha256": "a0ee98a118216127e00597b247c0f4b2f7841fb9fd8e41e48112200b7a0cf657"
     },
     {
       "path": "noodle-arcade/passport.css",
-      "sha256": "b54ba1738d5cf3836021356d051500d0b9e0714fcf10538779b9cb2d78c148cb"
+      "sha256": "5c7333e816f0aa588f72e4ada395d79905db3f8e1a4a9e73af36f7a6422eac92"
     },
     {
       "path": "noodle-arcade/passport.html",
@@ -1838,11 +1838,15 @@
     },
     {
       "path": "noodle-arcade/passport.js",
-      "sha256": "5c57f3b284ca7895be71105efdf151a0c64392d3c6ca88372fb01def2121b503"
+      "sha256": "ba8a1a4af5aa99a71133982bed85fce453aa608155ee0b85f25cadf2bd5b03d3"
     },
     {
       "path": "noodle-arcade/wok-catch.html",
-      "sha256": "799f3db5391114c6a02ccb0b08c3e87ca042eee8885463cadca413d11718f8c8"
+      "sha256": "c8bb0d7fabde722b44390a31be4cf05ac31c38514bf4a25f095dd6084ca1fc91"
+    },
+    {
+      "path": "noodle-arcade/cherry-glaze.png",
+      "sha256": "71262ecf697cd9f62f3b7b541d09a9698e4dcb802c836bcf44194e1528697809"
     }
   ],
   "estVideo": {

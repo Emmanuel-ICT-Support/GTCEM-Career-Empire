@@ -26,7 +26,12 @@ for(const method of['walk','button'])test(`fresh/repeat ${method} completes, pre
  await activate(page,page.locator('[data-market-route="archon"]'));
  const book=page.frameLocator('iframe[title="Night Markets Passport"]');
  await expect(book.getByRole('heading',{name:'Night Markets Passport'})).toBeVisible();
- await expect(book.locator('.fpGame strong')).toHaveText(['Concentration','Wok Catch','Dinner Rush','Market Invaders','Counter Rush','Careers Archon']);
+ await expect(book.locator('.fpGame strong')).toHaveText(['Concentration','Wok Catch','Connect','Careers Archon']);
+ await expect(book.locator('.connect')).toBeDisabled();
+ await expect(book.locator('.wokCard .fpGoal')).toContainText('benefits');
+ await activate(page,book.getByText('Extra games & medal rules'));
+ await expect(book.locator('.extraGame')).toHaveText(['Dinner Rush','Market Invaders','Counter Rush']);
+ await activate(page,book.getByText('Extra games & medal rules'));
  await activate(page,book.getByRole('button',{name:'My rewards'}));
  await expect(book.locator('section')).toContainText('Initiative pin');
  await activate(page,book.getByRole('button',{name:'View games'}));
