@@ -2,14 +2,14 @@
  const base=new URL('.',document.currentScript.src);
  const routes=['?game=concentration','wok-catch.html','?game=wok-stack&mode=dinner-rush','defend-the-quay/','?game=counter-rush','../../modules/archon-careers/hosted/'];
  const games=[
- ['Concentration','Win three pairs','Recall a full phrase first try','rivalry-gate.jpg'],
+ ['Concentration','Win a round','Win and recall a behaviour first try','rivalry-gate.jpg'],
  ['Wok Catch','Silver in the first three rounds','Gold in the first three rounds','market-online-18.jpg'],
  ['Dinner Rush','Serve a bowl and finish','Outscore the rival kitchen','noodle-rivalry-hd-poster.jpg'],
  ['Market Invaders','Awaken the dragon','Leave every decoy untouched',''],
  ['Counter Rush','Finish a four-ticket shift','Self-check without a model','market-critic.jpg'],
  ['Careers Archon','Finish a match or three solo verdicts','Win or ace 3 solo verdicts','archon-gameplay-poster.jpg']
  ];
- const goals={souvenir:['🏮','Quay lantern','Earn your first stamp'],pin:['✦','Initiative pin','Show five behaviours at Juniper’s and collect pay'],recall:['◉','Gold frames','Recall the full phrase first try in Concentration'],rival:['🏆','Rivalry cup','Beat the chef, win Dinner Rush or win Archon'],dragon:['🐉','Dragon print','Awaken the dragon'],signature:['🎨','Sunset colours','Get five first tries in Beyond the market and self-check a fresh Counter Rush answer without a model'],festival:['🎆','Festival legend','Stamp all six games'],comeback:['↗','Comeback','Win after falling behind'],judge:['⚖','Market critic','Make three first-try solo calls or adjudicate a match'],journey:['★','Initiative honour','Earn the pin, signature colours and six stamps']};
+ const goals={souvenir:['🏮','Quay lantern','Earn your first stamp'],pin:['✦','Initiative pin','Show five behaviours at Juniper’s and collect pay'],recall:['◉','Gold frames','Recall a behaviour first try in Concentration'],rival:['🏆','Rivalry cup','Beat the chef, win Dinner Rush or win Archon'],dragon:['🐉','Dragon print','Awaken the dragon'],signature:['🎨','Sunset colours','Get five first tries in Beyond the market and self-check a fresh Counter Rush answer without a model'],festival:['🎆','Festival legend','Stamp all six games'],comeback:['↗','Comeback','Win after falling behind'],judge:['⚖','Market critic','Make three first-try solo calls or adjudicate a match'],journey:['★','Initiative honour','Earn the pin, signature colours and six stamps']};
  let host;
  try{host=window.frameElement?.marketPassport}catch{}
  let store=host?.storage,volatile=false;

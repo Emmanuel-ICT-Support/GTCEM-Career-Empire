@@ -274,7 +274,7 @@ function paintStall(){
 function welcomeCrowd(){
  round.guest=profile.visits%visitors.length;
  round.guestUsed=false;round.reputation=0;
- round.customers=shuffled([0,1,2,3,4]);
+ round.customers=shuffled([0,1,2,3,4]).slice(0,round.deck.length);
  $('waiting').replaceChildren();
  for(const k of round.customers){
   const seat=document.createElement('div');seat.className='seat';
@@ -333,7 +333,7 @@ function serveCustomer(chef){
  lineUp.append(customer);customer.classList.add('fed');
  const end=customer.getBoundingClientRect();
  F.effect(chef?$('opponent'):$('stall-scene'),chef?'🥢 Rival serves':'🍜 × '+r.orders,'toss');
- if(r.orders===2&&r.other===2){F.effect($('mode'),'★ Showdown');$('taunt').textContent='Showdown · one last bowl!';accent([53,60,65,69])}
+ if(r.orders===r.other&&r.orders*2===r.deck.length-1){F.effect($('mode'),'★ Showdown');$('taunt').textContent='Showdown · one last bowl!';accent([53,60,65,69])}
  document.body.dataset.service=['cart','van','kitchen','restaurant'][Math.min(r.orders,3)];
  const side=chef?$('opponent'):$('stall-scene');
  side.querySelector('.reaction').textContent=chef?'Order up!':r.streak===3?'On fire!':'Nice one!';
@@ -357,9 +357,10 @@ function awardSign(i,grade){
  save();
 }
 function reputationPage(back){
- const box=panel('Initiative progress');
+ const box=panel('Behaviour medals');
+ btn(box,'All nine recall signs',recallBoard);
  hero(box,ranks[standing()][1]);rankTrack(box);
- line(box,'Select a behaviour for a workplace example.').className='hint';
+ line(box,'These five medals track application. Recall signs track all nine terms.').className='hint';
  const groups=document.createElement('div');groups.className='skills-list';box.append(groups);
  pairs.forEach((p,i)=>{
   const item=detail(groups,p.join(' ')),head=item.children[0],grade=profile.signs[i],checks=profile.applied[i];
@@ -427,12 +428,13 @@ function memory(){
  <strong>CAREER EMPIRE</strong><button id="records">My stall</button><button id="market-sound" aria-pressed="false">♫ Sound off</button></header>
  <div class="reflections" aria-hidden="true"></div><main><div class="sky"><i></i><i></i><h1>Concentration</h1><i></i><i></i></div>
  <section class="arena">
- <aside id="stall-scene"><div class="crew-art"><span class="reaction"></span></div><h2></h2><strong id="ours"></strong><div id="your-queue" class="queue"></div><span id="fame"></span><small id="next-rank"></small><div id="fans"></div><div id="signs"></div><button id="skills">Initiative progress</button><p id="cheer"></p><div id="till"></div></aside>
+ <aside id="stall-scene"><div class="crew-art"><span class="reaction"></span></div><h2></h2><strong id="ours"></strong><div id="your-queue" class="queue"></div><span id="fame"></span><small id="next-rank"></small><div id="fans"></div><div id="signs"></div><button id="skills">Behaviour medals</button><p id="cheer"></p><div id="till"></div></aside>
  <section class="table"><div class="score"><button id="choose">Stall & level</button><div class="race"><strong id="mode"></strong><div id="waiting" aria-label="Customers waiting"></div></div><button id="peek">🥢 Peek</button></div>
  <div id="call" role="status"></div><div id="deck"></div><div id="trail"></div><button id="visitor"></button></section>
  <aside id="opponent"><div class="crew-art"><span class="reaction"></span></div><h2></h2><strong id="theirs"></strong><div id="chef-queue" class="queue"></div><p id="taunt"></p><div id="streak"></div></aside>
  </section></main><dialog id="sheet"></dialog>`;
  $('market-sound').onclick=toggleMusic;
+ recallControls();
  $('choose').onclick=menu;
  $('skills').onclick=reputationPage;
  $('records').onclick=showRecords;
@@ -440,7 +442,7 @@ function memory(){
  $('sheet').oncancel=e=>{if(!round)e.preventDefault()};
  document.addEventListener('visibilitychange',()=>{if(round)round.last=performance.now()});
  setInterval(tick,200);
- begin(Math.min(4,profile.level||0),false,false);
+ begin(0,false,false,new URLSearchParams(location.search).get('deck')==='mix'?0:3);
 }
 function panel(title){
  const sheet=$('sheet');sheet.oncancel=null;sheet.className='';sheet.replaceChildren();sheet.scrollTop=0;
@@ -465,7 +467,7 @@ function showRecords(){
  const records=detail(box,'Personal bests & badges');
  for(const [key,record] of Object.entries(profile.records)){
   const [index,rush,daily]=key.split('-');
-  line(records,levels[index]+(key.endsWith('-race')?'':' · Original board')+(rush==='true'?' · Rush':'')+(daily==='true'?' · Daily':'')+' · Best '+record.orders+' orders in '+record.flips+' flips');
+  line(records,(index.startsWith('mix')?mixes[Number(index.slice(3))]:levels[index])+(key.includes('chef0')?' · Easy':key.includes('chef2')?' · Expert':'')+(key.endsWith('-race')?'':' · Original board')+(rush==='true'?' · Rush':'')+(daily==='true'?' · Daily':'')+' · Best '+record.orders+' orders in '+record.flips+' flips');
  }
  line(records,profile.badges.join(' · ')||'Complete a round to earn your first badge.');
  line(box,'Card backs').className='hint';
@@ -478,7 +480,11 @@ function showRecords(){
 }
 function menu(){
  const box=panel('Choose your shift');
- line(box,'First to three customers wins. Serve two yourself to unlock the next shift. Head chef also needs one first-try check on your own order. Your tips stay in your jar.');
+ const opponent=document.createElement('select');opponent.setAttribute('aria-label','Rival style');
+ ['Easy · forgetful chef','Classic · remembers your flips','Expert · long memory'].forEach((name,i)=>opponent.add(new Option(name,i,false,i===(profile.rivalStyle??1))));
+ opponent.onchange=()=>{profile.rivalStyle=Number(opponent.value);save()};
+ line(box,'Rival for the next round');box.append(opponent);
+ line(box,'In these shifts, the first to three customers wins. Serve two yourself to unlock the next shift. Head chef also needs one first-try check on your own order. Your tips stay in your jar.');
  const team=document.createElement('select');team.setAttribute('aria-label','Your stall');
  crews.forEach((name,i)=>team.add(new Option(name,i,false,i===profile.team)));box.append(team);
  const rush=document.createElement('input');rush.type='checkbox';
@@ -493,7 +499,7 @@ function menu(){
  btn(box,'Daily · '+levels[dailyLevel]+(profile.day===today()?' ✓':' +$3'),()=>launch(dailyLevel,true));
  btn(box,'Back',()=>box.close());
 }
-function begin(level,rush,daily){document.body.dataset.service='cart';
+function begin(level,rush,daily,mix=null,target=null){document.body.dataset.service='cart';
  clearTimeout(turnTimer);
  stall=crews[profile.team];rival=crews[1-profile.team];
  document.body.dataset.team=profile.team;document.body.dataset.back=profile.back;
@@ -504,32 +510,36 @@ function begin(level,rush,daily){document.body.dataset.service='cart';
  $('mode').textContent=(daily?'Daily · ':'')+levels[level];
  $('deck').replaceChildren();
  $('peek').textContent='🥢 Peek';
- const deck=pairs.map((p,i)=>{
+ const selection=mix===null?null:boardSelection(mix,target);
+ const deck=selection?.deck??pairs.map((p,i)=>{
   if(level===0)return p;
   const options=level===4?outside[i]:scenarios[i];
   return [p.join(' '),level===1?definitions[i]:options[pick(options.length)]];
  });
- round={level,rush,daily,deck,exposed:new Set(),checks:0,seen:new Set(),memory:[],taken:new Set(),missed:new Set(),first:null,
+ document.querySelectorAll('[data-mix]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.mix)===mix)));
+ round={level,rush,daily,deck,mix,target,terms:mix>=3,style:profile.rivalStyle??1,ids:selection?.ids??[0,1,2,3,4],exposed:new Set(),checks:0,seen:new Set(),memory:[],taken:new Set(),missed:new Set(),first:null,
   chef:false,locked:false,ended:false,orders:0,other:0,flips:0,earned:0,streak:0,peek:true,seconds:75,last:performance.now(),started:false};
  welcomeCrowd();
- round.cards=shuffled(Array.from({length:12},(_,n)=>n)).map((id,index)=>{
+ $('deck').dataset.terms=round.terms?deck.length:'';
+ round.cards=shuffled(Array.from({length:round.terms?deck.length*2:12},(_,n)=>n)).map((id,index)=>{
   const card=btn($('deck'),'',()=>play(index));card.className='gate';
   card.setAttribute('aria-label','Reveal gate '+(index+1));
   return {id,card};
  });
  $('cheer').textContent=level===3?'Match, then tell initiative from assigned work.':'A match keeps your turn.';
- $('taunt').textContent='I remember the cards you show me!';
- $('call').textContent=level===0?'Match two halves of a phrase. Miss and the chef plays.':level===1?'Match each behaviour to its meaning.':'Match each behaviour to an action.';
+ $('taunt').textContent=['I only remember two cards!','I remember the cards you show me!','I remember nine. Watch my picks!'][round.style];
+ $('call').textContent=round.terms?'Match the two halves of each phrase. Win by matching the most pairs.':target!==null?'Last ticket · '+recallTopics[target].name:selection?'Match each term to its clue. First to three wins.':level===0?'Match two halves of a phrase. Miss and the chef plays.':level===1?'Match each behaviour to its meaning.':'Match each behaviour to an action.';
  $('peek').onclick=peek;
  score();
 }
+function mixName(r){return r.mix===null?levels[r.level]:mixes[r.mix]}
 function score(){
  const r=round;
- $('ours').textContent='YOU   '+r.orders+' / 3';
- $('theirs').textContent='CHEF   '+r.other+' / 3';
- const tied=!r.ended&&r.orders===2&&r.other===2;
+ $('ours').textContent='YOU   '+r.orders+' / '+(r.terms?r.deck.length:3);
+ $('theirs').textContent='CHEF   '+r.other+' / '+(r.terms?r.deck.length:3);
+ const tied=!r.ended&&r.orders===r.other&&r.orders*2===r.deck.length-1;
  document.body.classList.toggle('decider',tied);
- $('mode').textContent=r.ended?'Final score':tied?'Last customer · Next pair wins':(r.daily?'Daily · ':'')+levels[r.level]+' · First to 3';
+ $('mode').textContent=r.ended?'Final score':tied?'Last customer · Next pair wins':(r.daily?'Daily · ':'')+mixName(r)+(r.terms?' · '+(r.orders+r.other)+'/'+r.deck.length+' pairs':' · First to 3');
  $('till').textContent='+$'+r.earned+' earned · $'+log.tips+' in jar';
  $('streak').textContent='Best streak '+profile.streak;
  for(const {card} of r.cards){
@@ -557,7 +567,7 @@ function later(fn,ms){
 function face(n){
  const {id,card}=round.cards[n];
  if(id<10&&!round.exposed.has(id>>1)){
-  round.exposed.add(id>>1);profile.encounters[id>>1]++;save();
+  round.exposed.add(id>>1);const topic=round.ids[id>>1];if(topic<5)profile.encounters[topic]++;save();
  }
  const text=id===10?'Noodle bowl':id===11?'Territory tile':round.deck[id>>1][id%2];
  card.textContent=text;card.setAttribute('aria-label',text);card.className='gate face';card.disabled=true;
@@ -579,7 +589,7 @@ function peek(){
 }
 function remember(n){
  const r=round;
- r.memory=[...r.memory.filter(k=>k!==n),n].slice(-([3,4,5,6,7][r.level]));
+ r.memory=[...r.memory.filter(k=>k!==n),n].slice(-([2,3+r.level,9][r.style]));
 }
 // A face-down card can only be identified from a public reveal.
 function chefPick(){
@@ -636,11 +646,11 @@ function play(n,chef=false){
  r.taken.add(n);r.taken.add(other);
  for(const position of [other,n]){
   const card=r.cards[position].card;card.classList.add('served');card.style.setProperty('--pair',colours[i]);
-  card.dataset.owner=chef?'Chef':'You';card.textContent=symbols[i]+' '+card.textContent;enamel(card,i,chef?1-profile.team:profile.team);
+  card.dataset.owner=chef?'Chef':'You';card.textContent=signIcons[r.ids[i]]+' '+card.textContent;enamel(card,i,chef?1-profile.team:profile.team);
  }
  $('call').textContent=r.deck[i].join(r.level?' · ':' ');
  if(chef){
-  r.other++;if(r.other>r.orders)r.trailed=true;$('taunt').textContent=r.other===3?'Good game!':r.level<2||r.chain?'Your turn. Can you catch me?':'I’ve got another go!';
+  r.other++;if(r.other>r.orders)r.trailed=true;$('taunt').textContent=r.other+r.orders===r.deck.length?'Good game!':r.level<2||r.chain?'Your turn. Can you catch me?':'I’ve got another go!';
   r.missed.add(i);
  }else{
   r.orders++;r.streak++;r.missed.delete(i);
@@ -649,16 +659,17 @@ function play(n,chef=false){
   if(r.mystery)unlock('Mystery order');r.mystery=false;
   const reward=rewardVisitor(perfect);
   const amount=r.baseTip+reward.cash;
-  profile.practice[i]++;profile.stars+=reward.stars;r.reputation+=reward.stars;profile.streak=Math.max(profile.streak,r.streak);
+  const topic=r.ids[i],lit=glowSign(topic);
+  if(topic<5)profile.practice[topic]++;
+  profile.stars+=reward.stars;r.reputation+=reward.stars;profile.streak=Math.max(profile.streak,r.streak);
   if(perfect)unlock('Perfect pair');
   if(r.streak===3){if(soundBus)[72,76,79,84].forEach((pitch,j)=>marketTone(pitch,soundContext.currentTime+j*.1,.35,.1));unlock('Wok on fire');document.body.classList.add('fire')}
   $('cheer').textContent=(r.streak===3?'Wok on fire! ':perfect?'Perfect pair! ':'Order served! ')+'+$'+amount;
-  awardSign(i,r.level>=2?2:1);paintStall();
-  r.earned+=amount;credit(i);tipJar(amount);celebrateGates(i,false);
+  if(topic<5)awardSign(topic,r.level>=2?2:1);
+  if(lit)$('cheer').textContent='Sign lit · '+recallTopics[topic].name;
+  paintStall();
+  r.earned+=amount;if(topic<5)credit(topic);tipJar(amount);celebrateGates(i,false);
  }
- F.effect(chef?$('opponent'):$('stall-scene'),chef?'🥢 Rival serves':'🍜 × '+r.orders,'toss');
- if(r.orders===2&&r.other===2){F.effect($('mode'),'★ Showdown');$('taunt').textContent='Showdown · one last bowl!';accent([53,60,65,69])}
- document.body.dataset.service=['cart','van','kitchen','restaurant'][Math.min(r.orders,3)];
  const side=chef?$('opponent'):$('stall-scene');
  burstAt(side.querySelector('.crew-art'),chef?7:r.streak===3?22:12);
  side.classList.remove('crew-cheer');void side.offsetWidth;side.classList.add('crew-cheer');
@@ -667,11 +678,12 @@ function play(n,chef=false){
   marketTone(95,soundContext.currentTime+.27,.22,.048);
  }
  serveCustomer(chef);
+ pairMoment(r.cards[other].card,r.cards[n].card,chef);
  score();
  later(()=>{
   document.body.classList.remove('fire');
   const resume=()=>{
-   if(r.orders===3||r.other===3){endRound(false);return}
+   if(r.terms?r.orders+r.other===r.deck.length:r.orders===3||r.other===3){endRound(false);return}
    r.chain=chef?(r.chain||0)+1:0;
    const again=chef&&r.level>=2&&r.chain<2;
    if(!again)r.chain=0;
@@ -703,11 +715,11 @@ function checkWork(i,resume,chef){
 function endRound(timedOut){
  const r=round;if(r.ended)return;r.ended=true;clearTimeout(turnTimer);
  for(const {card} of r.cards)card.disabled=true;
- const won=r.orders>=3,complete=!timedOut;
+ const won=r.terms?!timedOut&&r.orders>r.other:r.orders>=3,complete=!timedOut;
  const qualified=complete&&r.orders>=2&&(r.level<3||r.checks>0);
- const advanced=qualified&&r.level===profile.level&&r.level<4;
- for(let i=0;i<5;i++)if(!r.taken.has(r.cards.findIndex(c=>c.id===2*i)))r.missed.add(i);
- const key=[r.level,r.rush,r.daily,'race'].join('-');
+ const advanced=r.mix===null&&qualified&&r.level===profile.level&&r.level<4;
+ for(let i=0;i<r.deck.length;i++)if(!r.taken.has(r.cards.findIndex(c=>c.id===2*i)))r.missed.add(i);
+ const key=[r.mix===null?r.level:'mix'+r.mix,r.rush,r.daily,...(r.style===1?[]:['chef'+r.style]),'race'].join('-');
  const previous=profile.records[key];
  const best=won&&complete&&(!previous||r.orders>previous.orders||r.orders===previous.orders&&r.flips<previous.flips);
  if(best)profile.records[key]={orders:r.orders,flips:r.flips};
@@ -716,7 +728,7 @@ function endRound(timedOut){
  if(won&&r.guest===6){unlock('Golden crown');$('visitor').textContent='👑 Golden crown collected!'}
  if(won){profile.wins++;unlock('Market Favourite');document.body.classList.add('favourite')}
  if(advanced)profile.level++;
- if(qualified)unlock(levels[r.level]);
+ if(qualified)unlock(mixName(r));
  if(won&&!r.other)unlock('Clean sweep');
  const dailyBonus=qualified&&r.daily&&profile.day!==today()?3:0;
  if(dailyBonus)profile.day=today();
@@ -747,18 +759,20 @@ function endRound(timedOut){
  line(box,(bonus?'Includes $'+bonus+' bonus · ':'')+r.flips+' flips'+(best?' · New personal best!':''));
  if(advanced)line(box,'Unlocked · '+levels[r.level+1]);
  else if(!qualified)line(box,timedOut?'Try an untimed shift to practise.':r.orders<2?'Serve two customers yourself to complete this level.':'Get one check right first go on your own order to complete this level.');
- if(qualified&&r.level<4&&profile.level>r.level)btn(box,'Next · '+levels[r.level+1],()=>{box.close();begin(r.level+1,false,false)});
- btn(box,'Rematch',()=>{box.close();begin(r.level,r.rush,r.daily)});
+ if(r.mix===null&&qualified&&r.level<4&&profile.level>r.level)btn(box,'Next · '+levels[r.level+1],()=>{box.close();begin(r.level+1,false,false)});
+ btn(box,'Rematch',()=>{box.close();begin(r.level,r.rush,r.daily,r.mix,r.target)});
+ btn(box,r.mix===3?'3 benefits':r.mix===4?'5 behaviours':'Examples',()=>playMix(r.mix===3?4:r.mix===4?3:0));btn(box,'Recall signs',recallBoard);
  btn(box,'See board',()=>box.close());
  btn(box,'Choose shift',menu);benefitLink(box);
  if(standing()>priorTier)line(box,'New title · '+ranks[standing()][1]+' · '+ranks[standing()][2]);
  if(r.newGuest)line(box,'Collected · '+r.newGuest);
- line(box,'You matched '+r.orders+' of 5 behaviours'+(r.level>=3?' · '+r.checks+' first-try checks on your orders':''));
+ line(box,'You matched '+r.orders+(r.mix===null?' of 5 behaviours':' of '+r.deck.length+' pairs')+(r.level>=3?' · '+r.checks+' first-try checks on your orders':''));
  btn(box,'Initiative progress',()=>reputationPage(showReceipt));
  if(r.missed.size){
   const review=document.createElement('details');
-  const label=document.createElement('summary');label.textContent='Review '+r.missed.size+' with fresh examples';review.append(label);
+  const label=document.createElement('summary');label.textContent='Review '+r.missed.size+(r.terms?' phrases':' with fresh examples');review.append(label);
   for(const i of r.missed){
+   if(r.terms){line(review,r.deck[i].join(" "));continue}if(r.mix!==null){const entry=recallTopics[r.ids[i]];line(review,entry.name+' · '+entry.clues.find(c=>c!==r.deck[i][1]));continue}
    const example=(r.level===4?outside[i]:scenarios[i]).find(x=>x!==r.deck[i][1]);
    line(review,pairs[i].join(' ')+' · '+example);
   }
@@ -770,25 +784,34 @@ function endRound(timedOut){
  }
  $('peek').disabled=false;$('peek').textContent='Results';
  $('peek').onclick=showReceipt;
- const target=[...r.missed][0]??pick(5),answer=pairs[target].join(' '),cue=outside[target].find(x=>x!==r.deck[target][1]);
+ const target=r.target??r.ids[[...r.missed].sort((a,b)=>gradeOf(r.ids[a])-gradeOf(r.ids[b]))[0]??pick(r.ids.length)],topic=recallTopics[target],answer=r.terms?r.deck[r.ids.indexOf(target)].join(' '):topic.name;
+ const halves=r.deck[r.ids.indexOf(target)];
+ const starts=target===7?'Increased e… (one word missing)':halves[0]+' …';
+ const cue=r.terms?(lamps[target]?.cue===starts?'… '+halves[1]:starts):topic.prompts.find(x=>x!==lamps[target]?.cue&&x!==r.deck[r.ids.indexOf(target)][1])??topic.prompts.find(x=>x!==r.deck[r.ids.indexOf(target)][1]);
  const test=panel('Last ticket · from memory');test.className='recallTest';
- line(test,cue+'. Which full initiative phrase fits best? Say it or type it without the cards.');
+ if(r.terms)line(test,'Complete the phrase “'+cue+'” — say or type the whole '+(target<5?'behaviour':'benefit')+'.');
+ else line(test,cue.replace(/\.$/,'')+'. '+(target<5?'Which behaviour?':target===5?'Which skill?':'Which benefit?')+' Say it or type the full term.');
  const input=document.createElement('input');input.placeholder='Full phrase';input.autocomplete='off';input.setAttribute('aria-label','Initiative phrase');test.append(input);
  let tried=false;
  const status=line(test,'');status.setAttribute('role','status');
  function reveal(label){
   test.replaceChildren();line(test,label).className='payout';
-  line(test,answer+' · '+definitions[target]+'.');
+  line(test,r.terms?answer:answer+' · '+topic.clues[0]+'.');
   if(input.value.trim())line(test,'You wrote “'+input.value.trim()+'”');
-  line(test,'Where else could you do this at school?');
+  if(!r.terms)line(test,target>5?'What action could lead to that benefit?':'Where else could you do this at school?');
+  if(!r.terms&&target>=5)line(test,'Recall a behaviour first try to earn the Passport gold frames.');
+  if(gradeOf(target)===2)line(test,'For gold, try a new clue after 24 hours.');
   btn(test,'See results',showReceipt).focus();
  }
  const norm=t=>t.toLowerCase().replace(/[^a-z]+/g,' ').trim();
  const check=btn(test,'Check phrase',()=>{
   if(!norm(input.value))return input.focus();
-  if(norm(input.value)===norm(answer)){if(!tried){
+  if([answer,...(topic.aliases??[])].some(term=>norm(input.value)===norm(term))){if(!tried){
+   const earned=glowSign(target,cue);
+   if(earned)r.signResult=earned;
+   if(target<5){
    if(won)passport=F.award(0,true,['recall']);else{F.data.recall=true;F.save();passport='Gold frames'}
-  }reveal(tried?'✓ Recalled on retry':'✓ Exact phrase first try');accent([67,71,76]);return}
+  }}reveal(tried?'✓ Recalled on retry':r.signResult||'✓ Exact phrase first try');accent([67,71,76]);return}
   tried=true;status.textContent='Different wording. Try the full curriculum phrase or compare your idea.';input.focus();
  });
  input.onkeydown=e=>{if(e.key==='Enter')check.click()};
@@ -1453,6 +1476,108 @@ function counterService(){
 }
 document.addEventListener('keydown',e=>{if(!document.querySelector('dialog.festivalBook')&&keys?.[e.key]&&!(document.body.dataset.game==='Wok Stack'&&(e.repeat||e.target.tagName==='SELECT'||$('sheet').open))){e.preventDefault();keys[e.key]()}});
 tipJar(0);
+// Keep the original five behaviour medals and their application checks independent.
+const recallTopics=[
+ ...pairs.map((pair,id)=>({name:pair.join(' '),clues:[definitions[id],...scenarios[id]],prompts:outside[id]})),
+ {name:'Initiative',clues:['Act on a need without being told','See a need and take a useful step','Spot a problem and act within your role'],prompts:['Name the skill: a worker notices a problem and acts without waiting for instructions.','Name the overall skill: a volunteer sees what needs doing and takes a safe first step.']},
+ {name:benefits[0],clues:['Credit and a say in decisions','Praised and trusted to plan shifts','Your idea earns you more say'],prompts:[benefitsBank[5][1],benefitsBank[1][1]]},
+ {name:benefits[1],clues:['Same work in less time','More orders with the same crew and time','Less wasted effort per order'],prompts:[benefitsBank[5][2],benefitsBank[1][2]]},
+ {name:'To create work opportunities',clues:['An interview for a new role','A chance of promotion','An offer of paid work'],prompts:[benefitsBank[5][3],benefitsBank[1][3]],aliases:['Creating work opportunities','Create work opportunities','To create work opportunities',benefits[2]]}
+];
+const mixes=['Examples','Benefits with clues','Initiative','5 behaviours','3 benefits'];
+const signOrder=[5,0,1,2,3,4,6,7,8];
+const signIcons=['◆','↗','✦','♥','↑','☀','★','◷','⚑'];
+const signGrades=['Unlit','Bronze','Silver','Gold'];
+const lamps=profile.recallSigns??={};
+const gradeOf=id=>lamps[id]?.grade??(id<5&&profile.practice[id]>0?1:0);
+const dayGap=86400000;
+function boardSelection(mix,target){
+ if(mix===3)return {ids:[0,1,2,3,4],deck:pairs};
+ if(mix===4)return {ids:[6,7,8],deck:[['Increased empowerment','and recognition'],['Increased','efficiency'],['To create','work opportunities']]};
+ const previous=profile.lastClues??{};
+ const sample=ids=>shuffled(ids).sort((a,b)=>(a===target?-1:b===target?1:0)||Number(previous[a]!=null)-Number(previous[b]!=null)||gradeOf(a)-gradeOf(b));
+ const actions=sample([0,1,2,3,4]),results=sample([6,7,8]);
+ const ids=mix===1?[...results,...actions.slice(0,2)]:mix===2?[5,...actions.slice(0,4)]:[5,...actions.slice(0,2),...results.slice(0,2)];
+ const latest={};
+ const deck=ids.map(id=>{
+  const topic=recallTopics[id];
+  const choices=topic.clues.filter(c=>c!==previous[id]);
+  latest[id]=choices[pick(choices.length)];
+  return [topic.name,latest[id]];
+ });
+ profile.lastClues=latest;
+ return {ids,deck};
+}
+function glowSign(id,cue){
+ const old=gradeOf(id);
+ if(!cue&&old)return;
+ const previous=lamps[id];
+ let grade=Math.max(1,old);
+ if(cue&&grade<2)grade=2;
+ else if(cue&&grade===2&&Date.now()-previous.at>=dayGap&&cue!==previous.cue)grade=3;
+ if(grade===old)return;
+ lamps[id]={grade,at:Date.now(),cue};
+ save();drawSigns();
+ const icon=$('lights').children[signOrder.indexOf(id)];
+ if(motionOK())icon.animate([{transform:'scale(.8)'},{transform:'scale(1.55)',boxShadow:'0 0 17px gold'},{transform:'scale(1)'}],{duration:640});
+ return signGrades[grade]+' · '+recallTopics[id].name;
+}
+function drawSigns(){
+ const strip=$('lights');strip.replaceChildren();
+ let count=0;
+ for(const id of signOrder){
+  const g=gradeOf(id),icon=document.createElement('span');
+  icon.dataset.lit=g;icon.textContent=signIcons[id];icon.title=recallTopics[id].name+' · '+signGrades[g];
+  strip.append(icon);if(g)count++;
+ }
+ $('lightCount').textContent='Signs '+count+'/9';
+ $('myLights').setAttribute('aria-label','Recall signs · '+count+' of 9 lit. Choose a topic');
+}
+function playMix(mix,target){
+ const launch=()=>{$('sheet').close();begin(mix>=3?0:1,false,false,mix,target)};
+ if(!round.started||round.ended)return launch();
+ const box=panel('Start a fresh board?');
+ line(box,'Your tips and signs stay. This race will end.');
+ btn(box,'Keep playing',()=>box.close());btn(box,'Start fresh',launch);
+}
+function recallBoard(){
+ const box=panel('Light the nine signs');box.className='lightPanel';
+ const close=btn(box,'×',()=>box.close());close.className='closeLights';close.setAttribute('aria-label','Close signs');
+ line(box,'Choose a sign for a fresh board and a final ticket on that topic.');
+ const grid=document.createElement('div');grid.className='signGrid';box.append(grid);
+ for(const id of signOrder){
+  const b=btn(grid,'',()=>playMix(id===5?0:id>5?4:3,id));
+  b.dataset.lit=gradeOf(id);
+  for(const [tag,text] of [['i',signIcons[id]],['strong',recallTopics[id].name],['small',signGrades[gradeOf(id)]+'  ›']]){
+   const el=document.createElement(tag);el.textContent=text;b.append(el);
+  }
+ }
+ line(box,'Bronze · Match a pair. Silver · Type the term first try. Gold · Recall it first try from a different clue after 24 hours. Signs never expire.');
+ btn(box,'Examples',()=>playMix(0));btn(box,'Back',()=>{$('sheet').close()});
+}
+function recallControls(){
+ const bar=document.createElement('section');bar.id='recallBar';bar.setAttribute('aria-label','Practice decks');
+ bar.innerHTML='<button id="myLights"><span id="lights" aria-hidden="true"></span><b id="lightCount"></b></button>';
+ document.querySelector('.arena').before(bar);
+ $('myLights').onclick=recallBoard;
+ for(const i of [3,4,0]){const label=mixes[i];
+  const b=btn(bar,label,()=>playMix(i));b.dataset.mix=i;
+ }
+ drawSigns();
+}
+function pairMoment(a,b,chef){
+ const r=round;
+ const goal=$(chef?'chef-queue':'your-queue').lastElementChild;
+ if(!motionOK())return;
+ const center=el=>{const q=el.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]};
+ const [x,y]=center(a),[u,v]=center(b);
+ for(const [node,dir] of [[a,1],[b,-1]]){
+  node.animate([{transform:'scale(.96)'},{offset:.4,transform:'translate('+dir*(u-x)*.09+'px,'+dir*(v-y)*.09+'px) scale(1.03)',filter:'brightness(1.35)',boxShadow:'0 0 24px #ffe36f'},{transform:'none'}],{duration:480});
+ }
+ flight(a,goal,0,60);flight(b,goal,1,110);
+ if(!chef&&r.streak>=2)flight(b,goal,2,210);
+}
+
 const routes=['concentration','wok-stack','market-invaders','counter-rush'];
 start(Math.max(0,routes.indexOf(new URLSearchParams(location.search).get('game'))));
 
