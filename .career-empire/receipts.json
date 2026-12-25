@@ -1216,5 +1216,20 @@
       "playable-3d/release-manifest.json": "100644:12e96143be998486a837c3e026ea2098be11adb7",
       "tests/e2e/market-entry-flow.spec.js": "100644:58e15bb0434d0eb2a943eb941eaaf0638574122f"
     }
+  },
+  {
+    "changeId": "CE-CHANGE-20261225-203",
+    "project": "game-initiative-release-20261111",
+    "integrationSha256": "98b4902108afdac23e76f73925ea4e0e65a74ee072901260e9bdc027cb1f60b2",
+    "recordSha256": "9745474aafb0f2199385f9601e6980fa2055a0f696b3c5196c19fa714e973a1a",
+    "reviewedAt": "2026-12-25T06:27:11.696Z",
+    "reviewEvidence": "Checked four Connect boards, stamp, recovery, profile Passport, 462 staged hashes and published review 203.",
+    "files": {
+      "playable-3d/noodle-arcade/connect.html": "100644:3ee6bcbd7b36f0b892d4cc1eba77659e1afaf04e",
+      "playable-3d/noodle-arcade/passport.js": "100644:9f64ace5d5f7343f1cff7a57329c58c3623007b5",
+      "playable-3d/release-manifest.json": "100644:952cb6ea1cf4de54e3a14d829ca9f31648f2bd22",
+      "tests/e2e/market-entry-flow.spec.js": "100644:a2abea34a053876058a2c99d2050e5bcfad5c077",
+      "tests/unit/festival-passport.test.mjs": "100644:65afb8c3f355cd361dd19a85e8d288261ff2c5be"
+    }
   }
 ]

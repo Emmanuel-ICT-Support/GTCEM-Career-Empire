@@ -1,8 +1,8 @@
 {
-  "release": "festival-arcade-20261225",
+  "release": "festival-connect-20261225",
   "gameUrl": "/playable-3d/",
-  "baseCommit": "75035eac2e578b0ed6ec739662a6fb371eb68d80",
-  "scope": "Combined recall boards, simplified results, Passport and Wok Catch guidance.",
+  "baseCommit": "410f4eecb521b97a6333151857449ca4316beb5c",
+  "scope": "Connect, four Passport games and legacy stamp preservation.",
   "files": [
     {
       "path": "../Assets/EST Preparation/communication-portrait.mp4",
@@ -1838,7 +1838,7 @@
     },
     {
       "path": "noodle-arcade/passport.js",
-      "sha256": "ba8a1a4af5aa99a71133982bed85fce453aa608155ee0b85f25cadf2bd5b03d3"
+      "sha256": "fb134d495c061fe4b818fb2b47414f64d368eb953de74ffb8b81473e3adfc8d3"
     },
     {
       "path": "noodle-arcade/wok-catch.html",
@@ -1847,6 +1847,10 @@
     {
       "path": "noodle-arcade/cherry-glaze.png",
       "sha256": "71262ecf697cd9f62f3b7b541d09a9698e4dcb802c836bcf44194e1528697809"
+    },
+    {
+      "path": "noodle-arcade/connect.html",
+      "sha256": "3c8bc6ed7aa59ebc5ca7ea412e66dca302ec796a69e4c66ca780046f5952dcd2"
     }
   ],
   "estVideo": {
