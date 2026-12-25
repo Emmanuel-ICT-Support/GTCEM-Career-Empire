@@ -1,8 +1,8 @@
 {
-  "release": "festival-wok-catch-20261224",
+  "release": "festival-concentration-20261225",
   "gameUrl": "/playable-3d/",
-  "baseCommit": "236202962c1853ff872137658d9f7fb273d14ed1",
-  "scope": "Wok Catch recognition practice, Passport integration and preserved Beyond the market access.",
+  "baseCommit": "cfcf90280a0f8886c4d93d75f773b2b811e0c04b",
+  "scope": "Concentration recall boards and signs. Preserve Wok Catch, earlier shifts and Passport rewards.",
   "files": [
     {
       "path": "../Assets/EST Preparation/communication-portrait.mp4",
@@ -1822,11 +1822,11 @@
     },
     {
       "path": "noodle-arcade/games.mjs",
-      "sha256": "697c472ef67dcf6460098cb3e2d5f63a2c7cb2451f4210ce139ccace960debb3"
+      "sha256": "3c97677125ad074cce230325e2a33ac51d40dee6be78deabe850e35208155170"
     },
     {
       "path": "noodle-arcade/index.html",
-      "sha256": "abfcbf604c57ddbc956925285e7329d1eaf4c4706b7fcffcc7d0a2a4449ac1ac"
+      "sha256": "1f9d2a072f3336116a2dd1ac556ebe266d78115ca3980b4fd80905368cd3e402"
     },
     {
       "path": "noodle-arcade/passport.css",
@@ -1838,7 +1838,7 @@
     },
     {
       "path": "noodle-arcade/passport.js",
-      "sha256": "39e0db7b26543e3a0345b3a38b8f2c50d7dacde055c7a9400ead0218ac5fdb83"
+      "sha256": "5c57f3b284ca7895be71105efdf151a0c64392d3c6ca88372fb01def2121b503"
     },
     {
       "path": "noodle-arcade/wok-catch.html",
