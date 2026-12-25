@@ -72,7 +72,7 @@ test('Assisted practice stamps the visit without granting the independent access
 test('Interrupted or invalid records cannot create additional Passport stamps',()=>{
  const s=memory();s.setItem('ce.festival.1','{')
  const f=play(s)
- for(const id of [-1,6,null,'0',1.5])f.award(id,true,['recall'])
+ for(const id of [-1,7,null,'0',1.5])f.award(id,true,['recall'])
  expect(f.has('souvenir')).toBe(false)
  expect(f.has('recall')).toBe(false)
  f.award(3,false,['dragon']);expect(play(s).has('dragon')).toBe(true)
@@ -84,4 +84,14 @@ test('The dragon print belongs to one Home Base profile and can be taken down',(
  expect(collection(s,'morgan').display).toBeUndefined()
  f.data.display=false;f.save()
  expect(collection(s,'avery')).toMatchObject({dragon:true,display:false})
+})
+
+test('Connect adds its own stamp without replacing any original stamp',()=>{
+ const s=memory(),f=play(s)
+ for(let i=0;i<5;i++)f.award(i)
+ f.award(6,true)
+ expect(play(s).has('s6')).toBe(true)
+ expect(f.has('festival')).toBe(false)
+ f.award(5)
+ expect(f.has('festival')).toBe(true)
 })
