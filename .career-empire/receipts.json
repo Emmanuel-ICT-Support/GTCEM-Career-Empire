@@ -1197,5 +1197,24 @@
       "playable-3d/noodle-arcade/passport.js": "100644:35560b802bd4c026b80268cc471f960cf2ccd6bb",
       "playable-3d/release-manifest.json": "100644:fbedc00785a87e03e46946ef0aee1c2446f11587"
     }
+  },
+  {
+    "changeId": "CE-CHANGE-20261225-202",
+    "project": "game-initiative-release-20261111",
+    "integrationSha256": "cf298f7d565f666b36373737aae7a312a36ada3efe9deba3603db6bcce4917fc",
+    "recordSha256": "d6206b0f803ef48cbfabaf3716a0b020dde15fc9f84ac0cc16140bf737fb926c",
+    "reviewedAt": "2026-12-25T01:20:15.716Z",
+    "reviewEvidence": "Checked recall boards, signs, stamps, earlier routes, 461 staged hashes and published review 202.",
+    "files": {
+      "playable-3d/night-market.js": "100644:b3f5333ccd7e7237d29b92d78b5704c1484162ba",
+      "playable-3d/noodle-arcade/cherry-glaze.png": "100644:a9374c10bf0feedecf27a4874c9c1dc8f3fff83a",
+      "playable-3d/noodle-arcade/games.mjs": "100644:6e11bc92615f69e522abc7a58b54794ead822f06",
+      "playable-3d/noodle-arcade/index.html": "100644:0d1dd1c0195662b23b76ee907fe6fed5c7e6f23e",
+      "playable-3d/noodle-arcade/passport.css": "100644:8a8deda2985bbaa6fd67105bcb350d28eb83d50b",
+      "playable-3d/noodle-arcade/passport.js": "100644:bda804f2c0c35fff5915bb77f2dd97e3f7b14818",
+      "playable-3d/noodle-arcade/wok-catch.html": "100644:a7eb9fe68217859198e2ab4f233c17c555127f1b",
+      "playable-3d/release-manifest.json": "100644:12e96143be998486a837c3e026ea2098be11adb7",
+      "tests/e2e/market-entry-flow.spec.js": "100644:58e15bb0434d0eb2a943eb941eaaf0638574122f"
+    }
   }
 ]

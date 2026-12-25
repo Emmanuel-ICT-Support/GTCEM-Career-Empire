@@ -89,3 +89,13 @@ body[data-service=kitchen] #stall-scene,body[data-service=restaurant] #stall-sce
 .fpTrack small{order:3}
 .fpTrack>span{margin-left:auto}
 }
+
+dialog.festivalBook .fpGrid:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+dialog.festivalBook .fpGame.wokCard{background-repeat:no-repeat;background-size:auto 49%,cover;background-position:center 4%,center}
+dialog.festivalBook button.fpGame{min-height:clamp(182px,28vh,265px);filter:none;background-color:#15374a}
+dialog.festivalBook .fpGame.connect{background:radial-gradient(ellipse at top,#24615b,#081e2a);border:1px dashed #78c0ba;opacity:1;cursor:default;color:#d0eee6}
+dialog.festivalBook .connect:before{content:'◇ ─ ◇';font:32px Georgia;color:#9adad0}
+dialog.festivalBook details{margin:8px auto 14px;text-align:center}
+dialog.festivalBook summary{cursor:pointer;color:#a4e5df;padding:7px}
+dialog.festivalBook .extraGame{background:#11333e!important;color:#ffda88;margin:4px}
+@media(max-width:700px){dialog.festivalBook button.fpGame{min-height:208px;padding:72px 5px 9px}dialog.festivalBook .fpGame.wokCard{background-size:93% auto,cover}dialog.festivalBook .connect:before{position:absolute;top:25px}}

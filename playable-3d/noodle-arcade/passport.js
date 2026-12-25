@@ -3,11 +3,11 @@
  const routes=['?game=concentration','wok-catch.html','?game=wok-stack&mode=dinner-rush','defend-the-quay/','?game=counter-rush','../../modules/archon-careers/hosted/'];
  const games=[
  ['Concentration','Win a round','Win and recall a behaviour first try','rivalry-gate.jpg'],
- ['Wok Catch','Silver in the first three rounds','Gold in the first three rounds','market-online-18.jpg'],
+ ['Wok Catch','Silver in the first three rounds','Gold in the first three rounds','cherry-glaze.png'],
  ['Dinner Rush','Serve a bowl and finish','Outscore the rival kitchen','noodle-rivalry-hd-poster.jpg'],
  ['Market Invaders','Awaken the dragon','Leave every decoy untouched',''],
  ['Counter Rush','Finish a four-ticket shift','Self-check without a model','market-critic.jpg'],
- ['Careers Archon','Finish a match or three solo verdicts','Win or ace 3 solo verdicts','archon-gameplay-poster.jpg']
+ ['Careers Archon','Finish a match or three solo verdicts','Win or ace 3 solo verdicts','market-online-18.jpg']
  ];
  const goals={souvenir:['🏮','Quay lantern','Earn your first stamp'],pin:['✦','Initiative pin','Show five behaviours at Juniper’s and collect pay'],recall:['◉','Gold frames','Recall a behaviour first try in Concentration'],rival:['🏆','Rivalry cup','Beat the chef, win Dinner Rush or win Archon'],dragon:['🐉','Dragon print','Awaken the dragon'],signature:['🎨','Sunset colours','Get five first tries in Beyond the market and self-check a fresh Counter Rush answer without a model'],festival:['🎆','Festival legend','Stamp all six games'],comeback:['↗','Comeback','Win after falling behind'],judge:['⚖','Market critic','Make three first-try solo calls or adjudicate a match'],journey:['★','Initiative honour','Earn the pin, signature colours and six stamps']};
  let host;
@@ -26,13 +26,14 @@
   if(has('festival'))return 'Market legend';
   return ['Street cart','Lantern cart','Noodle van','Quay kitchen','Waterfront restaurant','Festival host'][count()]
  }
- const daily=Math.floor((Date.now()+8*3600000)/86400000)%6;
+ const main=[0,1,5],stamps=()=>main.filter(i=>has('g'+i)).length;
+ const daily=main[Math.floor((Date.now()+8*3600000)/86400000)%main.length];
  const count=()=>games.filter((_,i)=>has('g'+i)).length;
  function award(i,star=false,items=[]){
   const earned=[];
   if(!Number.isInteger(i)||i<0||i>=games.length)return '';
   if(!has('g'+i))earned.push(games[i][0]+' stamp');
-  data['g'+i]=true;document.querySelectorAll('header button.passportLink').forEach(el=>el.textContent='Passport '+count()+'/6');
+  data['g'+i]=true;document.querySelectorAll('header button.passportLink').forEach(el=>el.textContent='Passport '+stamps()+'/3');
   if(star&&!has('s'+i)){data['s'+i]=true;earned.push('Gold star')}
   if(i===daily&&data.day!==today){data.day=today;earned.push('Daily lantern')}
   for(const k of ['souvenir',...items])if(goals[k])earned.push(badge(k));
@@ -44,7 +45,7 @@
  function link(root,msg=''){
   if(!root)return;
   const b=document.createElement('button');b.type='button';b.className='passportLink';
-  b.textContent=(msg?msg+'  ·  ':'')+(host?.fromLobby?'Back to ':'')+'Passport '+count()+'/6';
+  b.textContent=(msg?msg+'  ·  ':'')+(host?.fromLobby?'Back to ':'')+'Passport '+stamps()+'/3';
   b.onclick=()=>open();root.append(b);return b
  }
  function go(i){if(host?.fromLobby)return host.close();if(i===5&&host?.archon)return host.archon();location.assign(new URL(routes[i],base))}
@@ -56,16 +57,29 @@
   const leave=()=>{if(hub){if(host)return host.close();location.assign(new URL('../?experience=night-market&marketReturn=1',base))}else d.close()};
   buttons[0].onclick=leave;d.oncancel=e=>{e.preventDefault();leave()};d.onclose=()=>d.remove();
   const track=q('.fpTrack'),meter=document.createElement('progress');
-  meter.max=6;meter.value=count();meter.setAttribute('aria-label','Games stamped');
-  const gold=games.filter((_,i)=>has('s'+i)).length;
-  track.append(Math.round(count()/6*100)+'% stamped · '+count()+'/6 games',meter);
-  const stars=document.createElement('span');stars.textContent='★ '+gold+'/6 gold';track.append(stars);
-  const dailyLabel=document.createElement('small');
-  dailyLabel.textContent=data.day===today?'Daily lantern earned':'Today · '+games[daily][0];track.append(dailyLabel);
+  meter.max=main.length;meter.value=stamps();meter.setAttribute('aria-label','Available games stamped');
+  track.append(stamps()+' of 3 available games stamped',meter);
   const grid=q('.fpGrid'),panel=q('section');
-  games.forEach(([name,task,bonus,img],i)=>{
+  const extra=document.createElement('details');
+  extra.innerHTML='<summary>Extra games &amp; medal rules</summary>';
+
+  const outcomes={0:'Recall a full initiative phrase from memory.',1:'Spot initiative and tell actions from benefits.',5:'Choose a response and defend it with evidence.'};
+  const connect=document.createElement('button');
+  connect.className='fpGame connect';connect.disabled=true;
+  connect.innerHTML='<strong>Connect</strong><span>In development</span><span class="fpGoal">Explain how an action led to a benefit.</span>';
+  for(const i of main){
+   const rule=document.createElement('p');
+   rule.textContent=games[i][0]+' · Stamp — '+games[i][1]+'. Gold — '+games[i][2]+'.';extra.append(rule)
+  }
+  games.forEach(([name,,,img],i)=>{
    const b=document.createElement('button');b.className='fpGame';b.dataset.won=has('g'+i);
-   b.style.backgroundImage='linear-gradient(0deg,#041b27 3%,#041b27bb 40%,#041b2705 93%),url("'+new URL(img?'../../modules/archon-careers/hosted/art/'+img:'defend-the-quay/dragon.webp',base)+'")';
+   if(i!==1&&main.includes(i))b.style.backgroundImage='linear-gradient(0deg,#041b27 3%,#041b27c9 45%,#041b2705 93%),url("'+new URL('../../modules/archon-careers/hosted/art/'+img,base)+'")';
+   if(i===1){
+    b.style.backgroundImage='url("'+new URL(img,base)+'"),radial-gradient(ellipse at top,#86444a,#0b2131 75%)';
+    b.classList.add('wokCard')
+   }
+   if(!main.includes(i)){b.className='extraGame';b.textContent=name+(has('g'+i)?' ✓':'');b.onclick=()=>go(i);extra.append(b);return}
+   if(i===5)grid.append(connect);
    const stamped=has('g'+i),star=has('s'+i);
    const status=document.createElement('span');status.className='fpStatus';
    for(const [earned,text] of [[stamped,'Stamp'],[star,'Gold']]){
@@ -73,16 +87,19 @@
     item.textContent=(earned?(text==='Stamp'?'✓ ':'★ '):'○ ')+text;status.append(item)
    }
    const label=document.createElement('strong');label.textContent=name;
-   b.setAttribute('aria-label',name+' · '+(has('s'+i)?'Gold earned · Replay':has('g'+i)?'Stamped · '+bonus:task));
+
    const goal=document.createElement('span');goal.className='fpGoal';
-   goal.textContent=star?'Gold earned · Replay':stamped?bonus:task;
+
+   goal.textContent=outcomes[i];
+   b.setAttribute('aria-label',name+' · '+outcomes[i]+(star?' Gold earned':stamped?' Stamped':' Play'));
    b.append(label,status,goal);
    b.onclick=()=>go(i);grid.append(b)
   });
+  q('.fpFoot').before(extra);
   q('.fpFoot small').textContent=volatile?'Temporary practice':host?.persistent?'Saved for this profile on this device':'This session only';
   function toggle(n){
    const show=panel.hidden||panel.dataset.view!==n;
-   panel.dataset.view=n;panel.hidden=!show;grid.hidden=show;panel.replaceChildren();panel.className='';
+   panel.dataset.view=n;panel.hidden=!show;grid.hidden=show;extra.hidden=show;panel.replaceChildren();panel.className='';
    buttons[1].textContent=show&&n==='book'?'View games':'My rewards';buttons[2].textContent=show&&n==='friend'?'View games':'Challenge a friend';
    if(!show)return;
    if(n==='book'){
